@@ -1,0 +1,97 @@
+// Tiny World — página inicial: idioma, desenhos das próximas cidades, anúncio.
+import { setupAd } from './anuncio.js';
+import { drawAircraft } from './aircraft.js';
+
+const EN = {
+  h1: 'Which city do you want to fly over?',
+  lead: 'Real cities in pixel art, with streets, buildings and hills taken from open maps. Pick one and take off.',
+  lx: '128 thousand buildings, the seven hills, both bridges over the Tagus and 50 tiles to find.',
+  lxN: 'Lisbon', fly: 'Fly over Lisbon',
+  dc: 'A small town in São Paulo state, Brazil. From there the route goes on through Jaú to Bauru.',
+  next: 'Next city', sp: 'The capital, with the ABC region, Guarulhos and Osasco.', plan: 'Planned',
+  touch: 'Flying is keyboard only: open this on a computer to take the controls.',
+  howT: 'How to play',
+  how: 'Each city hides 50 historic places. Fly into the golden ring around one to keep its piece and read its story. In Lisbon the pieces are azulejos, the painted tiles. The game itself is still in Portuguese.',
+  k1: 'turn', k2: 'climb and descend', k3: 'speed, from 1 to 4 times', k4: 'barrel roll and loop', k5: 'switch between biplane, seaplane and flying saucer',
+  projT: 'A map that will grow',
+  proj: 'Tiny World starts with one city and grows stretch by stretch. Next is the countryside of São Paulo, until you can leave Dois Córregos and reach Bauru by air, with all the land in between below you.',
+  ad: 'Advertisement', cred: 'Maps ©', rel: 'terrain', insp: 'inspired by',
+};
+const els = [...document.querySelectorAll('[data-t]')], PT = Object.fromEntries(els.map(e => [e.dataset.t, e.textContent]));
+const TITLE = { pt: document.title, en: 'Tiny World · fly over miniature cities' };
+const KEY = 'tinyworld.idioma';
+
+function setLang(l) {
+  const D = l === 'en' ? EN : PT;
+  for (const e of els) e.textContent = D[e.dataset.t] ?? PT[e.dataset.t];
+  document.documentElement.lang = l === 'en' ? 'en' : 'pt-BR';
+  document.title = TITLE[l];
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
+}
+const read = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
+document.querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => { try { localStorage.setItem(KEY, b.dataset.lang); } catch (e) { /* sem gravação */ } setLang(b.dataset.lang); }; });
+
+// português para quem está no Brasil ou em Portugal; inglês para o resto.
+// A Cloudflare diz o país em /cdn-cgi/trace; sem ela, vale o idioma do navegador.
+const browserLang = (navigator.language || '').toLowerCase().startsWith('pt') ? 'pt' : 'en';
+const saved = read();
+if (saved === 'pt' || saved === 'en') setLang(saved);
+else {
+  setLang(browserLang);
+  fetch('/cdn-cgi/trace').then(r => r.ok ? r.text() : '').then(t => {
+    const m = /^loc=([A-Z]{2})$/m.exec(t);
+    if (m && !read()) setLang(m[1] === 'BR' || m[1] === 'PT' ? 'pt' : 'en');
+  }).catch(() => {});
+}
+
+// ------------------------------------------- cidades por fazer: só o traço
+function drawPlan(cv) {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  if (!r.width) return;
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  const g = cv.getContext('2d'), sp = cv.dataset.art === 'sp', u = sp ? 11.5 : 15;
+  g.scale(dpr, dpr); g.translate(r.width / 2, sp ? r.height * 0.6 : r.height * 0.3); g.lineWidth = 1.3; g.lineJoin = 'round';
+  const T = (x, y, z) => [(x - y) * u, (x + y) / 2 * u - z * u];
+  const poly = (pts, a, f = 0) => {
+    g.beginPath(); pts.forEach((p, i) => { const q = T(...p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath();
+    g.fillStyle = `rgba(48,102,134,${f})`; if (f) g.fill(); g.strokeStyle = `rgba(255,255,255,${a})`; g.stroke();
+  };
+  for (let i = -12; i <= 14; i += 2) { poly([[i, -12, 0], [i, 14, 0]], .16); poly([[-12, i, 0], [14, i, 0]], .16); }
+  const box = (x, y, w, d, h, roof) => {
+    poly([[x, y + d, 0], [x + w, y + d, 0], [x + w, y + d, h], [x, y + d, h]], .9, 1);
+    poly([[x + w, y, 0], [x + w, y + d, 0], [x + w, y + d, h], [x + w, y, h]], .9, 1);
+    if (!roof) return poly([[x, y, h], [x + w, y, h], [x + w, y + d, h], [x, y + d, h]], .9, 1);
+    const m = y + d / 2, t = h + roof;
+    poly([[x, y, h], [x + w, y, h], [x + w, m, t], [x, m, t]], .9, 1);
+    poly([[x + w, y, h], [x + w, y + d, h], [x + w, m, t]], .9, 1);
+    poly([[x, y + d, h], [x + w, y + d, h], [x + w, m, t], [x, m, t]], .9, 1);
+  };
+  const B = sp
+    ? [[-5, -4, 2, 2, 5], [-2, -5, 2, 2, 7], [1, -4, 2, 2, 4], [-5, -1, 2, 2, 3], [-2, -2, 2, 2, 8.4], [1, -1, 2, 2, 6], [4, -3, 2, 2, 5], [-4, 2, 2, 2, 4.6], [-1, 2, 2, 2, 3], [2, 2, 2, 2, 5], [5, 1, 2, 2, 2.6]]
+    : [[-3, -1, 2.4, 1.6, 1, .7], [0, -2, 2.4, 1.6, 1, .7], [3, -1, 2.4, 1.6, 1, .7], [-4, 2.4, 2.4, 1.6, 1, .7], [0, 2, 3.4, 2, 1.7, 1.1], [3.4, 2.4, 1.1, 1.1, 4, 0], [-3, 5.6, 2.4, 1.6, 1, .7], [1, 6, 2.4, 1.6, 1, .7], [5, 5, 2.4, 1.6, 1, .7]];
+  B.sort((a, b) => a[0] + a[1] - b[0] - b[1]).forEach(b => box(...b));
+}
+const plans = [...document.querySelectorAll('[data-art]')], redraw = () => plans.forEach(drawPlan);
+redraw(); addEventListener('resize', redraw);
+
+// ------------------------------------------- biplano a passar sobre Alfama
+const sky = document.getElementById('sky'), sg = sky.getContext('2d');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function drawSky(ms) {
+  const W = Math.ceil(sky.clientWidth / 2), H = Math.ceil(sky.clientHeight / 2), t = ms / 1000;
+  if (sky.width !== W || sky.height !== H) { sky.width = W; sky.height = H; }
+  sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(0, 0, W, H);
+  const span = W + 160, X = still ? W * 0.62 : ((t * 34 + W * 0.45) % span) - 80;
+  // X = x − y e Y = (x + y)/2: a voar para a direita, ligeiramente para baixo
+  const Y = H * 0.62 + X * 0.06, x = Y + X / 2, y = Y - X / 2, T = (a, b, c) => [a - b, (a + b) / 2 - c * 1.15];
+  const n = Math.hypot(0.56, -0.44);
+  drawAircraft(sg, T, 'biplano', x, y, 38 + Math.sin(t) * 2, 0.56 / n, -0.44 / n, Math.sin(t * 0.7) * 0.18, 0, t, 0, false, 1);
+}
+if (still) { drawSky(0); addEventListener('resize', () => drawSky(0)); }
+else { const loop = ms => { drawSky(ms); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+
+// sem teclado não há voo: abre a cidade em modo de passeio
+if (matchMedia('(hover: none) and (pointer: coarse)').matches) document.getElementById('lx').href = 'lisboa/';
+
+setupAd();
+if (document.getElementById('ad').classList.contains('hide')) document.getElementById('cols').classList.add('solo');
