@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tiny World · voe sobre cidades em miniatura</title>
-<meta name="description" content="Escolha uma cidade e voe sobre ela em pixel art isométrica, desenhada no navegador a partir de mapas abertos. Começa em Lisboa.">
+<meta name="description" content="Escolha uma cidade e voe sobre ela em pixel art isométrica, desenhada no navegador a partir de mapas abertos. Lisboa e Dois Córregos já estão no ar.">
 <meta property="og:title" content="Tiny World">
 <meta property="og:description" content="Escolha uma cidade e voe sobre ela em pixel art isométrica.">
 <meta property="og:image" content="img/partilha.jpg">
@@ -33,7 +33,7 @@
   h1 { font-size: clamp(32px, 5vw, 54px); line-height: 1.05; letter-spacing: -.02em; margin: 26px 0 10px; font-weight: 800; text-wrap: balance; }
   .lead { margin: 0 0 26px; max-width: 58ch; font-size: 18px; }
   /* cidades */
-  #cities { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 16px; list-style: none; margin: 0; padding: 0; }
+  #cities { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr; gap: 16px; list-style: none; margin: 0; padding: 0; }
   .city { display: flex; flex-direction: column; height: 100%; border-radius: 16px; overflow: hidden; text-decoration: none; position: relative; }
   .city .art { height: 210px; width: 100%; display: block; }
   .city .txt { padding: 14px 18px 18px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
@@ -41,6 +41,7 @@
   .city p { margin: 0; font-size: 15px; line-height: 1.45; }
   .open { background: var(--paper); color: var(--ink); box-shadow: 0 14px 34px rgba(10,30,48,.34); transition: transform .15s; }
   .open .art { background: url(img/lisboa.webp) 50% 45% / 900px auto; image-rendering: pixelated; }
+  .open .art.dc { background: url(img/doiscorregos.webp) 50% 50% / 640px auto; }
   .open p { color: var(--mut); }
   .open:hover { transform: translateY(-4px); }
   .go { margin-top: auto; padding-top: 12px; }
@@ -92,10 +93,10 @@
         <span class="art"></span>
         <span class="txt"><h2 data-t="lxN">Lisboa</h2><p data-t="lx">128 mil prédios, as sete colinas, as duas pontes do Tejo e 50 azulejos para encontrar.</p><span class="go"><b data-t="fly">Voar sobre Lisboa</b></span></span>
       </a></li>
-      <li><div class="city soon">
-        <canvas class="art" data-art="dc"></canvas>
-        <span class="txt"><h2>Dois Córregos</h2><p data-t="dc">Interior de São Paulo. Depois a rota segue por Jaú até Bauru.</p><span class="tag" data-t="next">Próxima cidade</span></span>
-      </div></li>
+      <li><a id="dcl" class="city open" href="doiscorregos/?voar=1">
+        <span class="art dc"></span>
+        <span class="txt"><h2>Dois Córregos</h2><p data-t="dc">Interior de São Paulo, com Mineiros do Tietê e Jaú no mesmo voo. 18 grãos de café para encontrar.</p><span class="go"><b data-t="dcF">Voar sobre Dois Córregos</b></span></span>
+      </a></li>
       <li><div class="city soon">
         <canvas class="art" data-art="sp"></canvas>
         <span class="txt"><h2>São Paulo</h2><p data-t="sp">A capital, com o ABC, Guarulhos e Osasco.</p><span class="tag" data-t="plan">Nos planos</span></span>
@@ -107,7 +108,7 @@
   <div class="land"><div class="w cols" id="cols">
     <section>
       <h2 data-t="howT">Como se joga</h2>
-      <p data-t="how">Cada cidade esconde 50 lugares históricos. Voe até o círculo dourado de cada um para guardar a peça e ler a história do lugar. Em Lisboa, as peças são azulejos.</p>
+      <p data-t="how">Cada cidade esconde lugares históricos. Voe até o círculo dourado de cada um para guardar a peça e ler a história do lugar. Em Lisboa são 50 azulejos; em Dois Córregos, 18 grãos de café.</p>
       <dl>
         <dt><kbd>←</kbd><kbd>→</kbd></dt><dd data-t="k1">virar</dd>
         <dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd data-t="k2">subir e descer</dd>
@@ -116,7 +117,7 @@
         <dt><kbd>V</kbd></dt><dd data-t="k5">trocar entre biplano, hidroavião e disco voador</dd>
       </dl>
       <h2 data-t="projT">Um mapa que vai crescer</h2>
-      <p data-t="proj">O Tiny World começa com uma cidade e cresce por trechos. O próximo é o interior de São Paulo, até dar para sair de Dois Córregos e chegar a Bauru voando, com todo o terreno do caminho embaixo.</p>
+      <p data-t="proj">O Tiny World cresce por trechos. Já dá para decolar em Dois Córregos e pousar em Jaú sem trocar de mapa. O próximo trecho segue até Bauru.</p>
       <svg id="route" viewBox="0 0 660 120" role="img" aria-label="Dois Córregos, Jaú, Bauru">
         <path d="M600 74 C 520 40, 470 96, 400 66 S 170 26, 60 62" fill="none" stroke="#c8583a" stroke-width="4" stroke-dasharray="2 11" stroke-linecap="round"/>
         <g fill="#c8583a" stroke="#fffdf7" stroke-width="4"><circle cx="600" cy="74" r="11"/><circle cx="400" cy="66" r="9"/><circle cx="60" cy="62" r="11"/></g>
@@ -126,7 +127,7 @@
     <aside id="ad" class="hide"><small data-t="ad">Publicidade</small><div id="ad-box"></div></aside>
   </div></div>
 </main>
-<footer><div class="w"><p><span data-t="cred">Mapas ©</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <span data-t="rel">relevo</span> Copernicus GLO-30 © DLR/Airbus, ESA · <span data-t="insp">inspirado no</span> <a href="https://tinygyn.com" target="_blank" rel="noopener">tinygyn</a></p></div></footer>
+<footer><div class="w"><p><span data-t="cred">Mapas ©</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <span data-t="rel">relevo</span> Copernicus GLO-30 © DLR/Airbus, ESA · <span data-t="bld">prédios do interior</span> <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps</a> · <span data-t="soil">solo</span> © ESA WorldCover 2021 · <span data-t="insp">inspirado no</span> <a href="https://tinygyn.com" target="_blank" rel="noopener">tinygyn</a></p></div></footer>
 <script type="module" src="js/inicio.js"></script>
 </body>
 </html>

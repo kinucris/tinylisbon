@@ -1,15 +1,15 @@
-// TinyLisbon — o jogo dos azulejos: 50 azulejos a girar sobre os lugares
-// históricos. Voe através deles para os apanhar e desbloquear a ficha do lugar.
+// Tiny World — o jogo: em cada lugar histórico gira uma peça (azulejo, grão de café…).
+// Entrar no círculo dela guarda a peça e abre a ficha do lugar.
 import { H } from './terrain.js';
 
-const KEY = 'tinylisbon.azulejos.v1';
-const NAMES = ['Gaivota', 'Andorinha', 'Pardal', 'Cacilheiro', 'Varina', 'Fadista', 'Alfacinha', 'Calceteiro', 'Guarda-rios', 'Pombo-correio'];
 const R_XY = 75;                    // raio do círculo de apanha (metros)
 
 export class Game {
   constructor(o) {
     Object.assign(this, o);
     this.t = 0;
+    this.it = this.city.item; this.key = `${this.city.chave}.${this.it.gravacao}.v1`;
+    const NAMES = this.city.pilotos;
     this.items = this.places.map(([n, lat, lon, txt], i) => {
       const [x, y] = this.LL2W(lat, lon);
       return { i, n, txt, x, y, z: null, zg: H(x, y), ph: i * 0.7 };
@@ -22,7 +22,7 @@ export class Game {
       it.x = d[0]; it.y = d[1]; it.zg = H(d[0], d[1]); it.z = d[2] + 18;
     }
     let st = null;
-    try { st = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* sem gravação */ }
+    try { st = JSON.parse(localStorage.getItem(this.key)); } catch (e) { /* sem gravação */ }
     this.st = st && Array.isArray(st.found) ? st : this.fresh();
     if (!this.st.name) this.st.name = NAMES[(Math.random() * NAMES.length) | 0] + ' ' + (100 + (Math.random() * 900 | 0));
     this.st.best = this.st.best || [];
@@ -33,7 +33,7 @@ export class Game {
     this.build();
   }
   fresh() { return { found: [], time: 0, points: 0, name: this.st && this.st.name, best: this.st ? this.st.best : [] }; }
-  save() { this.st.found = [...this.found]; try { localStorage.setItem(KEY, JSON.stringify(this.st)); } catch (e) { /* cheio */ } }
+  save() { this.st.found = [...this.found]; try { localStorage.setItem(this.key, JSON.stringify(this.st)); } catch (e) { /* cheio */ } }
 
   // altura do azulejo: acima do prédio mais alto à volta do lugar
   resolveZ(it) {
@@ -55,8 +55,8 @@ export class Game {
 
   startFlight() {
     this.flying = true;
-    if (this.found.size === 0 && this.st.time === 0) this.toast('Apanhe os 50 azulejos de Lisboa: voe através deles. ← → virar · ↑ ↓ altura · Shift acelerar', 6000);
-    else this.toast(`Azulejos: ${this.found.size}/50 · C abre a coleção`);
+    if (this.found.size === 0 && this.st.time === 0) this.toast(`${this.items.length} ${this.it.varios} em ${this.city.nome}: entre no círculo dourado de cada um. ← → virar · ↑ ↓ altura · Shift acelerar`, 6000);
+    else this.toast(`${cap(this.it.varios)}: ${this.found.size}/${this.items.length} · C abre a coleção`);
   }
   endFlight() { this.flying = false; this.save(); }
 
@@ -86,9 +86,9 @@ export class Game {
     this.save();
     this.chime();
     const n = this.found.size;
-    this.openCard(it.n, it.txt, undefined, undefined, `<b>🔷 Azulejo ${n}/50</b> · +${pts} pontos${combo ? ' (sequência!)' : ''}`);
+    this.openCard(it.n, it.txt, undefined, undefined, `<b>${this.it.icone} ${this.it.um} ${n}/${this.items.length}</b> · +${pts} pontos${combo ? ' (sequência!)' : ''}`);
     clearTimeout(this.cardT); this.cardT = setTimeout(() => { if (this.flying) document.getElementById('card').classList.add('hide'); }, 9000);
-    if (n === this.items.length) this.toast(`Lisboa completa! 50 azulejos em ${fmt(this.st.time)}.`, 8000);
+    if (n === this.items.length) this.toast(`${this.city.nome}: coleção completa! ${n} ${this.it.varios} em ${fmt(this.st.time)}.`, 8000);
   }
 
   record() {
@@ -121,9 +121,9 @@ export class Game {
   hud(pl) {
     const near = this.nearest(pl);
     const dist = near ? (near.d > 1000 ? (near.d / 1000).toFixed(1) + ' km' : Math.round(near.d) + ' m') : '';
-    return `<b>✈ ${Math.round(pl.z - pl.zg)} m</b> <span class="sep"></span> 🔷 <b>${this.found.size}/50</b> <span class="sep"></span> ⭐ ${this.st.points} <span class="sep"></span> ⏱ ${fmt(this.st.time)}` +
+    return `<b>✈ ${Math.round(pl.z - pl.zg)} m</b> <span class="sep"></span> ${this.it.icone} <b>${this.found.size}/${this.items.length}</b> <span class="sep"></span> ⭐ ${this.st.points} <span class="sep"></span> ⏱ ${fmt(this.st.time)}` +
       (near ? `<br><small>Próximo: ${near.it.n} · ${dist} · siga a seta</small>` : '') +
-      `<br><small><kbd>←</kbd><kbd>→</kbd> virar · <kbd>↑</kbd><kbd>↓</kbd> altura · <kbd>1</kbd>–<kbd>4</kbd> velocidade (${pl.mult || 1}×) · <kbd>R</kbd> tonneau · <kbd>L</kbd> looping · <kbd>V</kbd> aeronave · <kbd>C</kbd> coleção · <kbd>Esc</kbd> pousar</small>`;
+      `<br><small><kbd>←</kbd><kbd>→</kbd> virar · <kbd>↑</kbd><kbd>↓</kbd> altura · <kbd>1</kbd>–<kbd>4</kbd> velocidade (${pl.mult || 1}×) · <kbd>R</kbd> giro · <kbd>L</kbd> looping · <kbd>V</kbd> aeronave · <kbd>C</kbd> coleção · <kbd>Esc</kbd> pousar</small>`;
   }
 
   nearest(pl) {
@@ -202,9 +202,19 @@ export class Game {
     const front = Math.cos(a - 0.8) > 0;
     quad(-h - 0.5, h + 0.5, -h - 0.5, h + 0.5, '#f4c430');           // moldura dourada
     quad(-h, h, -h, h, front ? '#f7f4ea' : '#dcd6c4');
-    dia(h * 0.95, front ? '#1f5fae' : '#1a4c8a');
-    dia(h * 0.55, '#f7f4ea');
-    dia(h * 0.25, '#f4c430');
+    if (this.it.arte === 'cafe') {                                    // grão de café, com o sulco ao meio
+      const oval = (ru, rv, col) => {
+        ctx.fillStyle = col; ctx.beginPath();
+        for (let k = 0; k < 14; k++) { const w = k / 14 * 6.283, c = Q(Math.cos(w) * ru, Math.sin(w) * rv); k ? ctx.lineTo(c[0], c[1]) : ctx.moveTo(c[0], c[1]); }
+        ctx.closePath(); ctx.fill();
+      };
+      oval(h * 0.6, h * 0.85, front ? '#6f3f22' : '#573019');
+      quad(-h * 0.09, h * 0.09, -h * 0.75, h * 0.75, '#d9b98a');
+    } else {
+      dia(h * 0.95, front ? '#1f5fae' : '#1a4c8a');
+      dia(h * 0.55, '#f7f4ea');
+      dia(h * 0.25, '#f4c430');
+    }
     // brilho
     if (((this.t * 3 + it.ph) % 2) < 0.25) { const s = T(it.x, it.y, zz + h + 1.5); ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(s[0]) - 1, Math.round(s[1]), 3, 1); ctx.fillRect(Math.round(s[0]), Math.round(s[1]) - 1, 1, 3); }
   }
@@ -228,36 +238,37 @@ export class Game {
       if (t.dataset.tab) { this.tab = t.dataset.tab; this.renderPanel(); }
       else if (t.dataset.i !== undefined) {
         const it = this.items[+t.dataset.i];
-        if (this.found.has(it.i)) { this.closePanel(); this.openCard(it.n, it.txt, this.S.mode === 'free' ? it.x : undefined, it.y, '<b>🔷 Azulejo encontrado</b>'); }
+        if (this.found.has(it.i)) { this.closePanel(); this.openCard(it.n, it.txt, this.S.mode === 'free' ? it.x : undefined, it.y, `<b>${this.it.icone} ${this.it.um}: já na coleção</b>`); }
       } else if (t.dataset.act === 'x') this.closePanel();
       else if (t.dataset.act === 'save') { const v = el.querySelector('#pname').value.trim().slice(0, 24); if (v) { this.st.name = v; this.record(); this.save(); this.renderPanel(); } }
       else if (t.dataset.act === 'reset') { if (confirm('Começar uma coleção nova? O seu melhor resultado fica no ranking.')) { this.record(); const best = this.st.best, name = this.st.name; this.st = { found: [], time: 0, points: 0, name, best }; this.found = new Set(); this.save(); this.renderPanel(); } }
     });
   }
   panelOpen() { return !document.getElementById('panel').classList.contains('hide'); }
-  openPanel() { this.renderPanel(); document.getElementById('panel').classList.remove('hide'); }
+  openPanel() { document.getElementById('card').classList.add('hide'); this.renderPanel(); document.getElementById('panel').classList.remove('hide'); }
   closePanel() { document.getElementById('panel').classList.add('hide'); }
   panelKey(k) { if (k === '1') { this.tab = 'azulejos'; this.renderPanel(); } if (k === '2') { this.tab = 'ranking'; this.renderPanel(); } }
   renderPanel() {
     const el = document.getElementById('panel');
-    const tabs = `<nav><button data-tab="azulejos" class="${this.tab === 'azulejos' ? 'on' : ''}">Azulejos <kbd>1</kbd></button><button data-tab="ranking" class="${this.tab === 'ranking' ? 'on' : ''}">Ranking <kbd>2</kbd></button><button class="ib x" data-act="x" title="Fechar (Esc)">✕</button></nav>`;
+    const tabs = `<nav><button data-tab="azulejos" class="${this.tab === 'azulejos' ? 'on' : ''}">${cap(this.it.varios)} <kbd>1</kbd></button><button data-tab="ranking" class="${this.tab === 'ranking' ? 'on' : ''}">Ranking <kbd>2</kbd></button><button class="ib x" data-act="x" title="Fechar (Esc)">✕</button></nav>`;
     let body;
     if (this.tab === 'azulejos') {
-      body = `<p class="mut">${this.found.size} de 50 encontrados · ⭐ ${this.st.points} pontos · ⏱ ${fmt(this.st.time)} de voo</p><div class="grid">` +
+      body = `<p class="mut">${this.found.size} de ${this.items.length} na coleção · ⭐ ${this.st.points} pontos · ⏱ ${fmt(this.st.time)} de voo</p><div class="grid">` +
         this.items.map(it => {
           const f = this.found.has(it.i);
-          return `<button data-i="${it.i}" class="az ${f ? 'f' : ''}" title="${f ? it.n : 'Ainda por encontrar'}"><i></i><span>#${it.i + 1}</span><b>${f ? it.n : '?'}</b></button>`;
+          return `<button data-i="${it.i}" class="az ${this.it.arte} ${f ? 'f' : ''}" title="${f ? it.n : 'Ainda não coletado'}"><i></i><span>#${it.i + 1}</span><b>${f ? it.n : '?'}</b></button>`;
         }).join('') + '</div>';
     } else {
       const rows = this.st.best.map((r, k) => `<tr class="${r.name === this.st.name ? 'me' : ''}"><td>${k + 1}</td><td>${esc(r.name)}</td><td>${r.cards}</td><td>${r.points}</td><td>${fmt(r.time)}</td></tr>`).join('') ||
-        '<tr><td colspan="5" class="mut">Apanhe um azulejo para entrar no ranking.</td></tr>';
-      body = `<div class="pil"><label>Nome de piloto <input id="pname" maxlength="24" value="${esc(this.st.name)}"></label><button data-act="save">Guardar</button><button data-act="reset" class="sec">Nova coleção</button></div>
-        <table><thead><tr><th>#</th><th>Piloto</th><th>Azulejos</th><th>Pontos</th><th>Tempo</th></tr></thead><tbody>${rows}</tbody></table>
-        <p class="mut small">Ranking guardado neste navegador. Ganha quem encontra mais azulejos; no empate, quem voou menos tempo.</p>`;
+        '<tr><td colspan="5" class="mut">Colete uma peça para entrar no ranking.</td></tr>';
+      body = `<div class="pil"><label>Nome de piloto <input id="pname" maxlength="24" value="${esc(this.st.name)}"></label><button data-act="save">Salvar</button><button data-act="reset" class="sec">Nova coleção</button></div>
+        <table><thead><tr><th>#</th><th>Piloto</th><th>${cap(this.it.varios)}</th><th>Pontos</th><th>Tempo</th></tr></thead><tbody>${rows}</tbody></table>
+        <p class="mut small">Ranking salvo neste navegador. Ganha quem junta mais peças; no empate, quem voou menos tempo.</p>`;
     }
     el.innerHTML = tabs + body;
   }
 }
 
 function fmt(s) { s = Math.round(s); const m = Math.floor(s / 60); return m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m` : `${m}m ${String(s % 60).padStart(2, '0')}s`; }
+function cap(t) { return t[0].toUpperCase() + t.slice(1); }
 function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }

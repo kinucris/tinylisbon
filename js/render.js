@@ -10,7 +10,7 @@ const DAY = {
   land: '#e6dec8', sea: '#3d7ea6', seaHi: '#5c9cc2', seaLo: '#356f93', water: '#4689b0',
   park: '#93c05c', park2: '#82b14f', forest: '#5f9140', sand: '#ead59b', plaza: '#ddd3bf',
   resid: '#e2d8c3', indus: '#d3cfc6', cemet: '#a6b884', pitch: '#62a84c', parking: '#c8c3b8',
-  aero: '#b9c98f', apron: '#bab6ae', pier: '#c3baa8', farm: '#d0d49c',
+  aero: '#b9c98f', apron: '#bab6ae', pier: '#c3baa8', farm: '#d0d49c', campo: '#b9c987',
   case: '#9a9182', road: '#f6f3ec', major: '#f8e8b2', motor: '#f3c886', foot: '#e9dfca',
   rail: '#6e665d', tram: '#8b8276', runway: '#5d5b58', runMark: '#f2f2ee',
   tree1: '#4f8a39', tree2: '#3b6c2c', tree3: '#71ab4c', cypress: '#2f5a2c', trunk: '#6b4a30',
@@ -29,13 +29,13 @@ const FACADE = [
   ['#c26b49', '#9e5237'], ['#babdc1', '#979ba0'], ['#90b5ca', '#7095aa'], ['#e5ddcc', '#c4bba6'],
   ['#a0d1be', '#7faf9c'],
 ];
-const GROUND_KEYS = ['land', 'park', 'park2', 'forest', 'sand', 'plaza', 'resid', 'indus', 'cemet', 'pitch', 'parking', 'aero', 'apron', 'farm', 'case', 'road', 'major', 'motor', 'foot', 'rail', 'tram', 'water'];
+const GROUND_KEYS = ['land', 'park', 'park2', 'forest', 'sand', 'plaza', 'resid', 'indus', 'cemet', 'pitch', 'parking', 'aero', 'apron', 'farm', 'campo', 'case', 'road', 'major', 'motor', 'foot', 'rail', 'tram', 'water'];
 const NIGHT_TINT = [18, 22, 46];
 function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
 function toHex(r) { return '#' + r.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''); }
 function nightOf(c, k = 0.7) { const r = hex(c); return toHex(r.map((v, i) => v * (1 - k) + NIGHT_TINT[i] * k * 0.9 + (i === 2 ? 10 : 0))); }
 
-export function makePalette(night) {
+export function makePalette(night, fields = false) {
   const P = {}, F = [];
   for (const k in DAY) P[k] = night && !['lit', 'lamp'].includes(k) ? nightOf(DAY[k]) : DAY[k];
   if (night) { P.sea = '#14223c'; P.seaHi = '#1f3557'; P.seaLo = '#101b31'; P.water = '#172843'; P.win = '#232a3d'; }
@@ -43,6 +43,10 @@ export function makePalette(night) {
   P.facade = F;
   P.stone = [P.stoneA, P.stoneB, P.stoneT]; P.stoneDk = [P.stDkA, P.stDkB, P.stoneA];
   P.iron = [P.ironA, P.ironB, P.ironT]; P.ironDk = [P.ironDkA, P.ironDkB, P.ironA]; P.bronze = [P.bronzeA, P.bronzeB, P.bronzeA];
+  if (fields) {                       // cana nova, cana alta, terra roxa preparada, pasto
+    ['#d0d49c', '#a9c06a', '#c39a72', '#c3cf86'].forEach((c, i) => { P['fd' + i] = night ? nightOf(c) : c; });
+    ['#bcc584', '#8fab55', '#ad835d', '#b3c274'].forEach((c, i) => { P['rw' + i] = night ? nightOf(c) : c; });
+  }
   const list = new Set();
   for (const k in P) if (typeof P[k] === 'string') list.add(P[k]);
   for (const f of F) f.forEach(c => list.add(c));
@@ -128,9 +132,9 @@ function isoBox(rings, z0, z1) {
   return [X0, Y0 - z1 * KZ, X1, Y1 - z0 * KZ];
 }
 
-export const G = { SEA: 1, WATER: 2, PARK: 3, FOREST: 4, SAND: 5, PLAZA: 6, RESID: 7, INDUS: 8, CEMET: 9, PITCH: 10, PARKING: 11, AERO: 12, APRON: 13, PIER: 14, FARM: 15 };
-const G_ORDER = { 1: 0, 7: 1, 8: 1, 15: 1, 12: 1, 9: 2, 4: 2, 3: 3, 5: 3, 10: 4, 11: 4, 6: 4, 13: 4, 2: 5, 14: 6 };
-const G_COL = { 1: 'sea', 2: 'water', 3: 'park', 4: 'forest', 5: 'sand', 6: 'plaza', 7: 'resid', 8: 'indus', 9: 'cemet', 10: 'pitch', 11: 'parking', 12: 'aero', 13: 'apron', 14: 'pier', 15: 'farm' };
+export const G = { SEA: 1, WATER: 2, PARK: 3, FOREST: 4, SAND: 5, PLAZA: 6, RESID: 7, INDUS: 8, CEMET: 9, PITCH: 10, PARKING: 11, AERO: 12, APRON: 13, PIER: 14, FARM: 15, CAMPO: 16 };
+const G_ORDER = { 16: 0, 1: 0, 7: 1, 8: 1, 15: 1, 12: 1, 9: 2, 4: 2, 3: 3, 5: 3, 10: 4, 11: 4, 6: 4, 13: 4, 2: 5, 14: 6 };
+const G_COL = { 1: 'sea', 2: 'water', 3: 'park', 4: 'forest', 5: 'sand', 6: 'plaza', 7: 'resid', 8: 'indus', 9: 'cemet', 10: 'pitch', 11: 'parking', 12: 'aero', 13: 'apron', 14: 'pier', 15: 'farm', 16: 'campo' };
 
 // densifica um anel/linha (passos <= maxL m) e calcula a altitude de cada vértice
 function densify(r, closed, maxL = 16) {
@@ -437,6 +441,32 @@ function drawTower(ctx, t, T, p, P) {
 
 // --------------------------------------------------------------- ladrilho
 const L_COL = { 1: 'motor', 2: 'motor', 3: 'major', 4: 'major', 5: 'road', 6: 'road', 7: 'road', 8: 'plaza', 9: 'foot' };
+// lavoura: talhões de 240 m, cada um com o seu tom e a direção das fileiras
+const CELL = 240;
+function drawFields(ctx, SX, SY, ox, oy, p, P) {
+  const w = TS / p, i0 = Math.floor((oy + ox / 2) / CELL) - 1, X = [ox, ox + w], top = 340 * KZ;
+  const x0 = Math.floor((X[0] / 2 + oy) / CELL) - 1, x1 = Math.ceil((X[1] / 2 + oy + w + top) / CELL) + 1;
+  for (let i = Math.min(i0, x0); i <= x1; i++) {
+    const j0 = Math.floor((i * CELL - X[1]) / CELL) - 1, j1 = Math.ceil(((i + 1) * CELL - X[0]) / CELL) + 1;
+    for (let j = j0; j <= j1; j++) {
+      const x = i * CELL, y = j * CELL, zc = H(x + CELL / 2, y + CELL / 2), sy = SY(x + CELL / 2, y + CELL / 2, zc);
+      if (sy < -(CELL / 2 + 70) * p || sy > TS + (CELL / 2 + 70) * p) continue;
+      const h = Math.abs((i * 73856093) ^ (j * 19349663)) % 997, tone = h % 4, flip = (h >> 3) % 2;
+      const pt = (a, b) => { const X = x + (flip ? b : a), Y = y + (flip ? a : b); return [SX(X, Y), SY(X, Y, H(X, Y))]; };
+      const n = 6, q = [];
+      for (let k = 0; k <= n; k++) q.push(pt(k * CELL / n, 0));
+      for (let k = 1; k <= n; k++) q.push(pt(CELL, k * CELL / n));
+      for (let k = n - 1; k >= 0; k--) q.push(pt(k * CELL / n, CELL));
+      for (let k = n - 1; k > 0; k--) q.push(pt(0, k * CELL / n));
+      ctx.fillStyle = P['fd' + tone]; ctx.beginPath(); q.forEach((c, k) => (k ? ctx.lineTo(c[0], c[1]) : ctx.moveTo(c[0], c[1]))); ctx.closePath(); ctx.fill();
+      if (tone === 3) continue;
+      ctx.strokeStyle = P['rw' + tone]; ctx.lineWidth = Math.max(1, 1.6 * p); ctx.beginPath();
+      for (let b = 6; b < CELL; b += 12) for (let k = 0; k <= n; k++) { const c = pt(k * CELL / n, b); k ? ctx.lineTo(c[0], c[1]) : ctx.moveTo(c[0], c[1]); }
+      ctx.stroke();
+    }
+  }
+}
+
 export function renderTile(ctx, opt) {
   const { p, ox, oy, chunks, objs, P, overview } = opt;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -452,15 +482,19 @@ export function renderTile(ctx, opt) {
   const ground = [];
   for (const c of chunks) for (const g of c.ground) ground.push(g);
   ground.sort((a, b) => G_ORDER[a.kind] - G_ORDER[b.kind]);
-  for (const g of ground) {
+  const farm = !overview && p >= 1 && opt.fields ? new Path2D() : null;
+  for (let gi = 0; gi < ground.length; gi++) {
+    const g = ground[gi];
     ctx.fillStyle = (opt.cityPattern && (g.kind === 7 || g.kind === 8)) ? opt.cityPattern : (P[G_COL[g.kind]] || P.land);
     ctx.beginPath();
     for (const { pts: r, z } of g.dr || g.rings.map(r => ({ pts: r, z: new Float32Array(r.length / 2) }))) {
       ctx.moveTo(SX(r[0], r[1]), SY(r[0], r[1], z[0]));
       for (let i = 2; i < r.length; i += 2) ctx.lineTo(SX(r[i], r[i + 1]), SY(r[i], r[i + 1], z[i >> 1]));
       ctx.closePath();
+      if (farm && g.kind === G.FARM) { farm.moveTo(SX(r[0], r[1]), SY(r[0], r[1], z[0])); for (let i = 2; i < r.length; i += 2) farm.lineTo(SX(r[i], r[i + 1]), SY(r[i], r[i + 1], z[i >> 1])); farm.closePath(); }
     }
     ctx.fill('evenodd');
+    if (farm && g.kind === G.FARM && ground[gi + 1]?.kind !== G.FARM) { ctx.save(); ctx.clip(farm, 'evenodd'); drawFields(ctx, SX, SY, ox, oy, p, P); ctx.restore(); }
   }
   // linhas
   const lines = [];

@@ -16,7 +16,8 @@ baixa vetores compactos e pinta cada pedaço da cidade na hora. Não precisa ins
 | Cidade | Situação | O que tem |
 |---|---|---|
 | [Lisboa](https://tinyworldcity.elvismoraes.workers.dev/lisboa/) | No ar | 128 mil prédios, as colinas, as duas pontes do Tejo, elétricos, aeroporto e 50 azulejos |
-| Dois Córregos, Mineiros do Tietê e Jaú | Em construção | O interior de São Paulo; depois a rota segue até Bauru |
+| [Dois Córregos](https://tinyworldcity.elvismoraes.workers.dev/doiscorregos/) | No ar | O interior de São Paulo, com Mineiros do Tietê e Jaú no mesmo mapa: 92 mil prédios, lavouras, relevo e 18 grãos de café |
+| Jaú até Bauru | Próximo trecho | A continuação do mesmo terreno |
 | São Paulo | Nos planos | Capital, ABC, Guarulhos e Osasco |
 
 ## Como jogar
@@ -62,9 +63,10 @@ Abra `http://localhost:8000`. É preciso um servidor: abrir o `index.html` diret
 | Caminho | Conteúdo |
 |---|---|
 | `index.html` | página inicial, em português e inglês |
-| `js/` | o motor do jogo |
-| `lisboa/` | a página da cidade |
-| `lisboa/data/` | o mapa em blocos, o relevo e a rede de ruas e trilhos |
+| `js/` · `css/` | o motor, comum a todas as cidades |
+| `<cidade>/cidade.js` | o que é próprio dela: ponto de partida, peça da coleção, bandeira |
+| `<cidade>/lugares.js` | os lugares históricos e seus textos |
+| `<cidade>/data/` | o mapa em blocos, o relevo e a rede de ruas e trilhos |
 
 Este repositório guarda o site publicado. O pipeline que gera os mapas ainda não está aqui.
 
@@ -73,6 +75,10 @@ Este repositório guarda o site publicado. O pipeline que gera os mapas ainda n�
 - Mapas © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright), sob a ODbL.
 - Relevo: Copernicus GLO-30 © DLR e.V. 2010–2014 e © Airbus Defence and Space GmbH 2014–2018,
   fornecido no âmbito do programa Copernicus pela União Europeia e pela ESA.
+- Prédios de Dois Córregos: [Overture Maps Foundation](https://docs.overturemaps.org/attribution/) (ODbL), com contornos
+  do OpenStreetMap, do Google Open Buildings (CC BY 4.0) e da Microsoft. As alturas são estimadas.
+- Mata, lavoura e pasto de Dois Córregos: © ESA WorldCover project 2021, com dados Copernicus
+  Sentinel modificados (CC BY 4.0). O desenho dos talhões é ilustrativo.
 - Inspirado no [tinygyn](https://tinygyn.com), que faz isso com Goiânia.
 
 Encontrou um erro no mapa? O melhor conserto é no próprio
@@ -89,8 +95,8 @@ O código ainda não tem uma licença de uso definida.
 **[Play now](https://tinyworldcity.elvismoraes.workers.dev)**
 
 Streets, buildings, rivers and hills come from open maps. There are no pre-rendered map images: your browser
-downloads compact vectors and paints the city as you go. Lisbon is the first city; the countryside
-of São Paulo state, in Brazil, comes next.
+downloads compact vectors and paints the city as you go. You can fly over Lisbon and over
+Dois Córregos, Mineiros do Tietê and Jaú, in the countryside of São Paulo state, Brazil.
 
 Flying is keyboard only: `P` to take off, arrows to steer and climb, `1` to `4` for speed, `R` and
 `L` for a roll and a loop, `V` to switch aircraft. Fly into the golden ring over each historic
@@ -98,4 +104,5 @@ place to keep its piece and read its story. The home page is in Portuguese and E
 itself is still in Portuguese.
 
 To run it locally, clone the repository and serve the folder with `python3 -m http.server`.
-Map data © OpenStreetMap contributors (ODbL). Terrain: Copernicus GLO-30.
+Map data © OpenStreetMap contributors (ODbL). Terrain: Copernicus GLO-30. Dois Córregos also uses
+Overture Maps buildings and ESA WorldCover 2021.

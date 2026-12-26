@@ -1,8 +1,10 @@
-// TinyLisbon — relevo (Copernicus GLO-30, sem prédios, 20 m por célula).
+// Tiny World — relevo (Copernicus GLO-30, sem prédios, 20 m por célula).
+// PNG cinza: 1 nível = 1 m. Com `rel.escala` (cidades altas): (R·256 + G)·escala metros
+// acima de `rel.base`, para o mapa ficar perto do zero.
 // H(x, y) devolve a altitude do chão em metros, com interpolação bilinear.
-export const TER = { ready: false, cell: 20, x0: 0, y0: 0, nx: 1, ny: 1, a: new Uint8Array(1) };
+export const TER = { ready: false, cell: 20, x0: 0, y0: 0, nx: 1, ny: 1, a: new Float32Array(1) };
 
-export async function loadTerrain(world, cell = 20) {
+export async function loadTerrain(world, rel = null, cell = 20) {
   const img = new Image();
   img.src = 'data/relevo.png';
   await img.decode();
@@ -10,8 +12,8 @@ export async function loadTerrain(world, cell = 20) {
   const g = c.getContext('2d', { willReadFrequently: true });
   g.drawImage(img, 0, 0);
   const d = g.getImageData(0, 0, img.width, img.height).data;
-  const a = new Uint8Array(img.width * img.height);
-  for (let i = 0; i < a.length; i++) a[i] = d[i * 4];
+  const a = new Float32Array(img.width * img.height);
+  for (let i = 0; i < a.length; i++) a[i] = rel ? (d[i * 4] * 256 + d[i * 4 + 1]) * rel.escala : d[i * 4];
   Object.assign(TER, { ready: true, cell, x0: world[0], y0: world[1], nx: img.width, ny: img.height, a });
 }
 

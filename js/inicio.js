@@ -7,14 +7,14 @@ const EN = {
   lead: 'Real cities in pixel art, with streets, buildings and hills taken from open maps. Pick one and take off.',
   lx: '128 thousand buildings, the seven hills, both bridges over the Tagus and 50 tiles to find.',
   lxN: 'Lisbon', fly: 'Fly over Lisbon',
-  dc: 'A small town in São Paulo state, Brazil. From there the route goes on through Jaú to Bauru.',
-  next: 'Next city', sp: 'The capital, with the ABC region, Guarulhos and Osasco.', plan: 'Planned',
+  dc: 'Countryside of São Paulo state, Brazil, with Mineiros do Tietê and Jaú in the same flight. 18 coffee beans to find.', dcF: 'Fly over Dois Córregos',
+  bld: 'countryside buildings', soil: 'land cover', sp: 'The capital, with the ABC region, Guarulhos and Osasco.', plan: 'Planned',
   touch: 'Flying is keyboard only: open this on a computer to take the controls.',
   howT: 'How to play',
-  how: 'Each city hides 50 historic places. Fly into the golden ring around one to keep its piece and read its story. In Lisbon the pieces are azulejos, the painted tiles. The game itself is still in Portuguese.',
+  how: 'Each city hides historic places. Fly into the golden ring around one to keep its piece and read its story. Lisbon has 50 azulejos, the painted tiles; Dois Córregos has 18 coffee beans. The game itself is still in Portuguese.',
   k1: 'turn', k2: 'climb and descend', k3: 'speed, from 1 to 4 times', k4: 'barrel roll and loop', k5: 'switch between biplane, seaplane and flying saucer',
   projT: 'A map that will grow',
-  proj: 'Tiny World starts with one city and grows stretch by stretch. Next is the countryside of São Paulo, until you can leave Dois Córregos and reach Bauru by air, with all the land in between below you.',
+  proj: 'Tiny World grows stretch by stretch. You can already take off in Dois Córregos and land in Jaú on the same map. The next stretch goes on to Bauru.',
   ad: 'Advertisement', cred: 'Maps ©', rel: 'terrain', insp: 'inspired by',
 };
 const els = [...document.querySelectorAll('[data-t]')], PT = Object.fromEntries(els.map(e => [e.dataset.t, e.textContent]));
@@ -91,7 +91,7 @@ if (still) { drawSky(0); addEventListener('resize', () => drawSky(0)); }
 else { const loop = ms => { drawSky(ms); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
 
 // sem teclado não há voo: abre a cidade em modo de passeio
-if (matchMedia('(hover: none) and (pointer: coarse)').matches) document.getElementById('lx').href = 'lisboa/';
+if (matchMedia('(hover: none) and (pointer: coarse)').matches) { document.getElementById('lx').href = 'lisboa/'; document.getElementById('dcl').href = 'doiscorregos/'; }
 
 setupAd();
 if (document.getElementById('ad').classList.contains('hide')) document.getElementById('cols').classList.add('solo');

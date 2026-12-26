@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Dois Córregos · Tiny World</title>
+<meta name="description" content="Dois Córregos, Mineiros do Tietê e Jaú em pixel art isométrica, desenhadas no navegador a partir de mapas abertos. Voe sobre a terra roxa e colete os grãos de café.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%233d7ea6'/><rect x='3' y='6' width='10' height='5' fill='%23f7c613'/><rect x='3' y='5' width='10' height='2' fill='%23fbf3d9'/><rect x='4' y='8' width='2' height='2' fill='%233d4652'/><rect x='7' y='8' width='2' height='2' fill='%233d4652'/><rect x='10' y='8' width='2' height='2' fill='%233d4652'/></svg>">
+<link rel="stylesheet" href="../css/jogo.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div class="tilt-b" id="tilt-t"></div><div class="tilt-b" id="tilt-b"></div>
+<div id="pins"></div>
+
+<div id="top" class="panel">
+  <h1><a href="../" title="Escolher outra cidade">tiny<span>corregos</span></a></h1>
+  <div id="search"><input id="q" placeholder="Procurar um lugar…" autocomplete="off"><ul id="res"></ul></div>
+  <kbd>/</kbd>
+</div>
+
+<div id="tools" class="panel">
+  <button id="btn-home" title="Escolher outra cidade" data-k="M">🌍</button>
+  <hr>
+  <button id="btn-zin" title="Aproximar" data-k="+">＋</button>
+  <button id="btn-zout" title="Afastar" data-k="−">－</button>
+  <hr>
+  <button id="btn-night" title="Noite" data-k="N">🌙</button>
+  <button id="btn-tilt" title="Efeito maquete" data-k="T">🔍</button>
+  <button id="btn-coll" title="Coleção de grãos de café" data-k="C">☕</button>
+  <button id="btn-share" title="Copiar link deste lugar" data-k="link">🔗</button>
+  <button id="btn-info" title="Sobre e teclas" data-k="?">ⓘ</button>
+</div>
+
+<div id="modes">
+  <button id="btn-fly" class="pri" title="Voar e coletar grãos de café">✈️ Voar <span class="cnt" id="cnt">0</span> <kbd>P</kbd></button>
+  <button id="btn-tram" class="hide">🚋</button>
+</div>
+
+<div id="minip" class="panel"><canvas id="mini"></canvas></div>
+<div id="credit">Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · prédios <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps</a> · relevo © Copernicus · solo © ESA WorldCover</div>
+<div id="status">Carregando Dois Córregos…</div>
+<div id="hud" class="panel hide"></div>
+<div id="toast" class="panel hide"></div>
+<div id="panel" class="panel hide"></div>
+
+<div id="card" class="panel hide"><button class="ib x" id="card-x" title="Fechar (Esc)">✕</button><div id="card-e"></div><h2 id="card-t"></h2><p id="card-p"></p></div>
+
+<div id="about" class="panel hide">
+  <button class="ib x" id="about-x" title="Fechar">✕</button>
+  <h2>Dois Córregos</h2>
+  <p>Dois Córregos, Mineiros do Tietê e Jaú, no interior de São Paulo, em pixel art isométrica. Tudo é desenhado no seu navegador a partir de dados abertos, com o relevo real entre as três cidades.</p>
+  <p><b>O jogo:</b> grãos de café giram sobre os lugares históricos da região. Aperte <kbd>P</kbd> para voar e entre no círculo dourado de cada um. Cada grão abre a ficha do lugar e soma pontos; coletar dois em menos de um minuto dá bônus.</p>
+  <p><b>Teclas:</b> <kbd>←↑→↓</kbd> mover ou pilotar · <kbd>P</kbd> voar · <kbd>1</kbd>–<kbd>4</kbd> velocidade · <kbd>R</kbd> giro · <kbd>L</kbd> looping · <kbd>V</kbd> aeronave · <kbd>Shift</kbd> acelerar · <kbd>Enter</kbd> ficha do lugar · <kbd>Tab</kbd> próximo lugar · <kbd>C</kbd> coleção · <kbd>N</kbd> noite · <kbd>T</kbd> maquete · <kbd>/</kbd> procurar · <kbd>M</kbd> outra cidade · <kbd>Esc</kbd> sair</p>
+  <p style="font-size:12px;color:#7d7468">A altura das casas é estimada: as fontes trazem só o contorno. O desenho dos talhões é ilustrativo. Dados © colaboradores do OpenStreetMap e Overture Maps Foundation (ODbL), com contornos do Google Open Buildings (CC BY 4.0) e da Microsoft · Copernicus GLO-30 © DLR/Airbus, ESA · © ESA WorldCover project 2021, com dados Copernicus Sentinel (CC BY 4.0).</p>
+</div>
+
+<script type="module" src="../js/main.js"></script>
+</body>
+</html>

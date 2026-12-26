@@ -1,4 +1,4 @@
-// TinyLisbon — aeronaves do jogador: biplano com a bandeira do país, hidroavião e disco voador.
+// Tiny World — aeronaves do jogador: biplano com a bandeira do país, hidroavião e disco voador.
 // Cada uma é uma lista de polígonos em coordenadas locais (f frente, r direita, u cima),
 // o que deixa rodar o tonneau (roll) e o looping (pitch) só girando os pontos.
 export const CRAFTS = [
@@ -7,7 +7,24 @@ export const CRAFTS = [
   { id: 'disco', nome: 'Disco voador' },
 ];
 
-const PT = { green: '#046a38', red: '#da291c', gold: '#ffcc29' };
+// bandeira na deriva: a: faixa de trás, b: faixa da frente, c: centro, w: pontas das asas
+const FLAGS = {
+  pt: { a: '#046a38', b: '#da291c', c: '#ffcc29', w: '#da291c' },
+  br: { a: '#009739', b: '#009739', c: '#fedd00', d: '#012169', w: '#009739' },
+};
+let FL = FLAGS.pt;
+export function setFlag(id) { FL = FLAGS[id] || FLAGS.pt; }
+// f0..f1: comprimento da deriva; u0..u1: altura
+function flag(P, f0, f1, f1t, u0, u1) {
+  const m = f0 + (f1 - f0) * 0.4;
+  P.push({ c: FL.a, pts: [[f0, 0, u0], [m, 0, u0], [m, 0, u1], [f0, 0, u1]] });
+  P.push({ c: FL.b, pts: [[m, 0, u0], [f1, 0, u0], [f1t, 0, u1], [m, 0, u1]] });
+  const cf = FL.d ? (f0 + f1t) / 2 + 0.1 : m, cu = (u0 + u1) / 2;
+  if (FL.d) {                                               // losango amarelo e círculo azul
+    P.push({ c: FL.c, pts: [[cf - 1.2, 0, cu], [cf, 0, cu - 1.1], [cf + 1.2, 0, cu], [cf, 0, cu + 1.1]] });
+    P.push({ c: FL.d, pts: [[cf - 0.45, 0, cu - 0.45], [cf + 0.45, 0, cu - 0.45], [cf + 0.45, 0, cu + 0.45], [cf - 0.45, 0, cu + 0.45]] });
+  } else P.push({ c: FL.c, pts: [[cf - 0.3, 0, cu - 0.35], [cf + 0.3, 0, cu - 0.35], [cf + 0.3, 0, cu + 0.35], [cf - 0.3, 0, cu + 0.35]] });
+}
 
 function biplane(t, night) {
   const W = night ? '#b7a46a' : '#f2e3b3', Wd = night ? '#8f7f50' : '#d9c58e', F = night ? '#8a2a22' : '#c0392b', Fd = night ? '#6a1f19' : '#932a1f';
@@ -19,13 +36,10 @@ function biplane(t, night) {
   P.push({ c: Fd, pts: [[7, 1, 0], [-9, 0.4, 0.4], [-9, 0.4, 1.6], [7, 1, 1.8]] });
   P.push({ c: F, pts: [[7, -1, 1.8], [-9, -0.4, 1.6], [-9, 0.4, 1.6], [7, 1, 1.8]] });     // dorso
   P.push({ c: '#3a3a3a', pts: [[2.5, -0.7, 1.85], [0.5, -0.7, 1.85], [0.5, 0.7, 1.85], [2.5, 0.7, 1.85]] }); // cabine
-  // bandeira na deriva: verde 2/5, vermelho 3/5
-  P.push({ c: PT.green, pts: [[-9, 0, 1.6], [-7.8, 0, 1.6], [-7.8, 0, 4.6], [-9, 0, 4.6]] });
-  P.push({ c: PT.red, pts: [[-7.8, 0, 1.6], [-6, 0, 1.6], [-6.6, 0, 4.6], [-7.8, 0, 4.6]] });
-  P.push({ c: PT.gold, pts: [[-8.1, 0, 2.7], [-7.5, 0, 2.7], [-7.5, 0, 3.4], [-8.1, 0, 3.4]] });
+  flag(P, -9, -6, -6.6, 1.6, 4.6);
   rect(-1.6, 1.6, -10, 10, 3.2, W);                          // asa de cima
-  P.push({ c: PT.red, pts: [[-1.2, -9.6, 3.21], [1.2, -9.6, 3.21], [1.2, -7.6, 3.21], [-1.2, -7.6, 3.21]] });
-  P.push({ c: PT.red, pts: [[-1.2, 7.6, 3.21], [1.2, 7.6, 3.21], [1.2, 9.6, 3.21], [-1.2, 9.6, 3.21]] });
+  P.push({ c: FL.w, pts: [[-1.2, -9.6, 3.21], [1.2, -9.6, 3.21], [1.2, -7.6, 3.21], [-1.2, -7.6, 3.21]] });
+  P.push({ c: FL.w, pts: [[-1.2, 7.6, 3.21], [1.2, 7.6, 3.21], [1.2, 9.6, 3.21], [-1.2, 9.6, 3.21]] });
   const a = t * 40;                                          // hélice
   P.push({ line: true, c: '#555', pts: [[7.2, Math.cos(a) * 2.6, 0.9 + Math.sin(a) * 2.6], [7.2, -Math.cos(a) * 2.6, 0.9 - Math.sin(a) * 2.6]] });
   for (const r of [-6, 6]) P.push({ line: true, c: '#6b5a3a', pts: [[0, r, 0], [0, r, 3.2]] });   // montantes
@@ -42,8 +56,7 @@ function seaplane(t, night) {
   P.push({ c: B, pts: [[8, -1.1, 2], [-10, -0.4, 1.8], [-10, 0.4, 1.8], [8, 1.1, 2]] });
   P.push({ c: S, pts: [[8, -1.12, 1], [-10, -0.42, 1.1], [-10, -0.42, 1.3], [8, -1.12, 1.3]] });
   P.push({ c: B, pts: [[-10, -4, 1.7], [-8, -4, 1.7], [-8, 4, 1.7], [-10, 4, 1.7]] });
-  P.push({ c: PT.green, pts: [[-10, 0, 1.8], [-8.8, 0, 1.8], [-8.8, 0, 5], [-10, 0, 5]] });
-  P.push({ c: PT.red, pts: [[-8.8, 0, 1.8], [-7, 0, 1.8], [-7.8, 0, 5], [-8.8, 0, 5]] });
+  flag(P, -10, -7, -7.8, 1.8, 5);
   P.push({ c: B, pts: [[-1.8, -12, 2.6], [1.8, -12, 2.6], [1.8, 12, 2.6], [-1.8, 12, 2.6]] });   // asa alta
   P.push({ c: S, pts: [[-1.8, -12, 2.61], [1.8, -12, 2.61], [1.8, -10, 2.61], [-1.8, -10, 2.61]] });
   P.push({ c: S, pts: [[-1.8, 10, 2.61], [1.8, 10, 2.61], [1.8, 12, 2.61], [-1.8, 12, 2.61]] });

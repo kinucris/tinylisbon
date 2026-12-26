@@ -1,0 +1,21 @@
+// Fichas dos lugares. Coordenadas em graus. Fontes de cada fato em docs/FONTES-DOISCORREGOS.md.
+export const PLACES = [
+  ['Igreja Matriz do Divino Espírito Santo', -22.36667, -48.38091, 'A cidade nasceu em volta dela: em 1856, José Alves Mira e Mariano Lopes doaram terras para uma igreja do Divino. O prédio atual é da reconstrução de 1954 a 1962, com uma torre um andar mais alta que a antiga.'],
+  ['Estação Ferroviária de Dois Córregos', -22.37099, -48.37877, 'O trem chegou em 7 de setembro de 1886. Este prédio, com o relógio no topo, é de 1912. O último trem de passageiros passou em março de 2001, e desde 2016 a estação é museu.'],
+  ['Subestação Elétrica', -22.37206, -48.37994, 'Alimentava os trens elétricos da Companhia Paulista. A linha foi eletrificada na grande reforma do começo dos anos 1940; a subestação parou em 1999.'],
+  ['Pouso dos Dous Córregos', -22.36869, -48.38416, 'Antes da cidade havia aqui na região um pouso de viajantes a caminho dos sertões e do Mato Grosso. O povoado virou freguesia em 1865 e vila em 1874. Hoje é também a terra da macadâmia, plantada desde 1990.'],
+  ['Guarapuã', -22.24658, -48.38746, 'A vila mais ao norte deste mapa, no meio do campo. Suba um pouco antes de chegar: o relevo muda bastante entre ela e Dois Córregos.'],
+  ['Mineiros do Tietê', -22.40991, -48.45104, 'O nome vem das famílias de Minas Gerais que chegaram em meados do século XIX. Por volta de 1875, Vicente Valério dos Santos doou terras e ergueu a capela de Santa Cruz, em torno da qual a cidade cresceu.'],
+  ['Igreja de Santo Antônio', -22.40892, -48.45034, 'A festa de Santo Antônio acontece todo mês de junho desde 1904. A capela original foi demolida em 1954, e a nova começou a subir no mesmo ano.'],
+  ['Salto Dom Pedro II', -22.40399, -48.44764, 'Queda-d\'água de cerca de 10 metros no Ribeirão São João, dentro da cidade de Mineiros do Tietê, num parque ecológico. Dom Pedro II veio à região para a inauguração da estrada de ferro.'],
+  ['Portal de Mineiros do Tietê', -22.40326, -48.45838, 'O portal na entrada da cidade, para quem chega pela estrada. De avião, dá para passar por cima.'],
+  ['Campos Salles', -22.43095, -48.57195, 'O nome batizou um ramal de trem que saía de Dois Córregos: o ramal de Campos Salles funcionou de 1941 a 1966.'],
+  ['Catedral Nossa Senhora do Patrocínio', -22.29658, -48.55802, 'Quarta igreja erguida neste lugar, inaugurada em 1901, em estilo neogótico. Os vitrais vieram da Alemanha e as telhas, da França. O carrilhão tem cinco sinos e o órgão é de 1920.'],
+  ['Prefeitura de Jaú', -22.29707, -48.55900, 'O Paço Municipal foi projetado por Carlos Cascaldi, sócio de Vilanova Artigas, autor da rodoviária que fica a poucas quadras.'],
+  ['Rodoviária de Jaú', -22.29822, -48.56014, 'Obra do arquiteto Vilanova Artigas, um dos grandes nomes da arquitetura moderna brasileira.'],
+  ['Estação Ferroviária de Jaú', -22.30484, -48.55598, 'Aberta em novembro de 1941, no traçado novo da linha, no lugar da estação que vinha de 1887. O último trem de passageiros passou em 2001; no ano seguinte ela reabriu como sala de música.'],
+  ['Praça da República', -22.29439, -48.55460, 'O Jardim de Baixo dos jauenses. Jaú foi fundada em 15 de agosto de 1853, cresceu com o café e hoje é conhecida como a capital do calçado feminino.'],
+  ['Hospital Amaral Carvalho', -22.29162, -48.54932, 'As partes antigas do hospital são lembradas entre as construções históricas de Jaú.'],
+  ['Estádio Zezinho Magalhães', -22.29621, -48.57167, 'O Jauzão, casa do XV de Jaú.'],
+  ['Rio Jaú', -22.30053, -48.54416, 'O rio que corta a cidade. Jahú, na grafia antiga, foi também o hidroavião com que o jauense João Ribeiro de Barros atravessou o Atlântico em abril de 1927, de Cabo Verde a Fernando de Noronha.'],
+];

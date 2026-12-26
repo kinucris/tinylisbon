@@ -96,8 +96,8 @@ const CAR_COLS = [['#f2f2ee', '#cfcfca'], ['#b9bec4', '#959aa1'], ['#2d3137', '#
 const SPEED = { 1: 27, 2: 22, 3: 15, 4: 13, 5: 11 };
 
 export class Life {
-  constructor(data) {
-    this.data = data;
+  constructor(data, city = {}) {
+    this.data = data; this.city = city;
     this.t = 0;
     this.trams = [];
     this.ferries = [];
@@ -139,8 +139,9 @@ export class Life {
     const R = this.roads;
     const weights = R.edges.map(e => e.path.L * (e.cls <= 2 ? 3 : e.cls === 3 ? 1.6 : 1));
     const tot = weights.reduce((a, b) => a + b, 0);
+    if (!R.edges.length) return;
     const pick = r => { let acc = 0; for (let i = 0; i < weights.length; i++) { acc += weights[i]; if (acc >= r * tot) return i; } return 0; };
-    for (let i = 0; i < 2200; i++) {
+    for (let i = 0; i < (this.city.carros ?? 2200); i++) {
       const e = pick(hash(i, 11)), ed = R.edges[e];
       const fwd = ed.ow ? true : hash(i, 12) < 0.5;
       const c = new Runner(R, e, fwd, hash(i, 13) * ed.path.L, SPEED[ed.cls] * (0.8 + hash(i, 14) * 0.35));
@@ -150,7 +151,7 @@ export class Life {
     }
     const RL = this.rail;
     const long = RL.edges.map((e, i) => [e.path.L, i]).sort((a, b) => b[0] - a[0]);
-    for (let i = 0; i < 26 && i < long.length; i++) {
+    for (let i = 0; i < (this.city.comboios ?? 26) && i < long.length; i++) {
       const e = long[i % long.length][1];
       const tr = new Runner(RL, e, i % 2 === 0, RL.edges[e].path.L * hash(i, 21), 22);
       tr.cars = 4 + (i % 3);

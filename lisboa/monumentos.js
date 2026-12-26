@@ -1,7 +1,6 @@
 // TinyLisbon — miniaturas dos monumentos, montadas com caixas e pirâmides.
 // Cada uma substitui o prédio genérico do OSM no mesmo sítio (raio `cut`).
-import { drawBox, KZ } from './render.js';
-import { H } from './terrain.js';
+import { miniatures } from '../js/miniaturas.js';
 
 // [nome, lat, lon, raio de corte (m), altura total (m), desenho, rotação (rad)]
 const LIST = [
@@ -12,52 +11,7 @@ const LIST = [
   ['Arco da Rua Augusta', 38.70847, -9.13664, 16, 31, arco, 0.32],
 ];
 
-export function landmarkObjects(LL2W) {
-  const out = [];
-  for (const [n, lat, lon, cut, h, fn, rot] of LIST) {
-    if (!fn) continue;
-    const [x, y] = LL2W(lat, lon), z = H(x, y), r = cut + 6;
-    const o = { t: 'lm', n, x, y, z, h, cut, rot, fn, depth: x + y + 0.5,
-      ib: [x - y - r * 1.5, (x + y) / 2 - (z + h) * KZ - r, x - y + r * 1.5, (x + y) / 2 - z * KZ + r] };
-    o.draw = (ctx, T, p, P) => fn(ctx, T, o, p, P, kit(ctx, T, o, P));
-    out.push(o);
-  }
-  return out;
-}
-
-// desenho num referencial local: u ao longo de (ca, sa), v perpendicular
-function kit(ctx, T, o, P) {
-  const ca = Math.cos(o.rot), sa = Math.sin(o.rot);
-  const at = (u, v) => [o.x + ca * u - sa * v, o.y + sa * u + ca * v];
-  const box = (u, v, L, W, z0, z1, c = P.stone) => {
-    if (typeof c === 'string') c = [c, c, c];
-    const [x, y] = at(u, v);
-    drawBox(ctx, T, x, y, ca, sa, L, W, o.z + z0, o.z + z1, c[2] || c[0], c[0], c[1]);
-  };
-  const pyr = (u, v, L, W, z0, h, c = P.stone) => {
-    if (typeof c === 'string') c = [c, c, c];
-    const hl = L / 2, hw = W / 2, base = [[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw]].map(([a, b]) => at(u + a, v + b));
-    const [ax, ay] = at(u, v), apex = T(ax, ay, o.z + z0 + h);
-    for (let i = 0; i < 4; i++) {
-      const a = base[i], b = base[(i + 1) % 4], ex = b[0] - a[0], ey = b[1] - a[1];
-      if (ey - ex <= 0) continue;
-      const pa = T(a[0], a[1], o.z + z0), pb = T(b[0], b[1], o.z + z0);
-      ctx.fillStyle = -ex > ey ? c[0] : c[1];
-      ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); ctx.lineTo(apex[0], apex[1]); ctx.closePath(); ctx.fill();
-    }
-  };
-  // ameias à volta de um retângulo
-  const crenels = (u, v, L, W, z, s = 1.2, c = P.stone) => {
-    const pts = [];
-    for (let a = -L / 2 + s / 2; a <= L / 2 - s / 2 + 0.01; a += s * 2) { pts.push([a, -W / 2 + s / 2]); pts.push([a, W / 2 - s / 2]); }
-    for (let b = -W / 2 + s * 2.5; b <= W / 2 - s * 2.5 + 0.01; b += s * 2) { pts.push([-L / 2 + s / 2, b]); pts.push([L / 2 - s / 2, b]); }
-    pts.sort((p, q) => (at(u + p[0], v + p[1])[0] + at(u + p[0], v + p[1])[1]) - (at(u + q[0], v + q[1])[0] + at(u + q[0], v + q[1])[1]));
-    for (const [a, b] of pts) box(u + a, v + b, s, s, z, z + s * 1.1, c);
-  };
-  // janela/arco escuro numa face (u fixo = face leste se sinal +)
-  const dot = (u, v, z, col, w = 1, h = 1) => { const [x, y] = at(u, v); const [sx, sy] = T(x, y, o.z + z); ctx.fillStyle = col; ctx.fillRect(Math.round(sx), Math.round(sy), w, h); };
-  return { box, pyr, crenels, dot, at };
-}
+export const landmarkObjects = LL2W => miniatures(LIST, LL2W);
 
 // Torre de Belém: baluarte hexagonal virado ao rio (sul) e torre de 4 pisos a norte
 function belem(ctx, T, o, p, P, k) {

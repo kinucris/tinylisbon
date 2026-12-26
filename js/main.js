@@ -1,11 +1,14 @@
 // TinyLisbon — câmara, ladrilhos, entrada, interface.
 import { decode, prepareChunk, bridgeObjects, renderTile, makePalette, makeT, drawBuilding, pip, TS, KZ, CUTS } from './render.js';
-import { landmarkObjects } from './landmarks.js';
-import { CRAFTS } from './aircraft.js';
+import { CRAFTS, setFlag } from './aircraft.js';
 import { Life } from './life.js';
-import { PLACES } from './places.js';
 import { loadTerrain, H } from './terrain.js';
 import { Game } from './game.js';
+
+// cada cidade tem a sua pasta, com cidade.js e data/ ao lado do index.html
+const { CITY } = await import(new URL('cidade.js', document.baseURI).href);
+const PLACES = CITY.lugares;
+setFlag(CITY.bandeira);
 
 const LODS = [2, 1, 0.5, 0.25, 0.125, 0.0625, 0.03125];
 const DETAIL_MIN = 0.5;           // abaixo disto usa a visão geral leve
@@ -13,7 +16,7 @@ const ZMIN = 1, ZMAX = 4;        // sem afastar: Lisboa vê-se sempre de perto
 const $ = id => document.getElementById(id);
 const cv = $('view'), ctx = cv.getContext('2d');
 
-let info, life, game, ov, bridgeObjs, P = makePalette(false), cityPat = null;
+let info, life, game, ov, bridgeObjs, P = makePalette(false, CITY.interior), cityPat = null;
 const chunkIdx = new Set();
 const chunks = new Map();         // "ix_iy" -> {state, data}
 const tiles = new Map();          // "p|tx|ty|night" -> canvas
@@ -30,24 +33,24 @@ const lodFor = z => { for (const p of LODS) if (p <= z * 1.0001) return p; retur
 async function boot() {
   const [lj, ob] = await Promise.all([fetch('data/life.json').then(r => r.json()), fetch('data/overview.bin').then(r => r.arrayBuffer())]);
   info = lj.info;
-  await loadTerrain(info.world);
+  await loadTerrain(info.world, info.relevo);
   for (const [ix, iy] of lj.chunks) chunkIdx.add(ix + '_' + iy);
   ov = decode(ob); ov.objs = [];
   ov.ground.sort((a, b) => (a.kind === 1 ? -1 : 0) - (b.kind === 1 ? -1 : 0));
   bridgeObjs = bridgeObjects(lj.bridges);
-  const lms = landmarkObjects(LL2W);
+  const lms = CITY.monumentos ? CITY.monumentos(LL2W) : [];
   for (const o of lms) { CUTS.push([o.x, o.y, o.cut]); bridgeObjs.push(o); }
   for (const b of lj.bridges) for (const t of b.towers) CUTS.push([t[0], t[1], 30]);
-  life = new Life(lj);
-  life.craft = localStorage.getItem('tinylisbon.aeronave') || 'biplano';
-  game = new Game({ life, places: PLACES, LL2W, W2I, chunks, info, toast, openCard, flyTo, S, cam });
+  life = new Life(lj, CITY);
+  life.craft = localStorage.getItem(CITY.chave + '.aeronave') || 'biplano';
+  game = new Game({ life, city: CITY, places: PLACES, LL2W, W2I, chunks, info, toast, openCard, flyTo, S, cam });
   life.after = (g, T, v) => game.draw(g, T, v);
   game.lms = lms;
   window.tl = { life, game, cam, S, info };
   makeCityPattern();
   setupPins(lj);
   buildMinimap();
-  if (!applyHash()) { const [x, y] = LL2W(38.7085, -9.1372); [cam.X, cam.Y] = W2I(x, y, H(x, y)); cam.z = 1.5; }
+  if (!applyHash()) { const [la, lo, z] = CITY.inicio, [x, y] = LL2W(la, lo); [cam.X, cam.Y] = W2I(x, y, H(x, y)); cam.z = z; }
   const q = new URLSearchParams(location.search);
   if (q.has('noite')) toggleNight();
   if (q.has('maquete')) toggleTilt();
@@ -106,7 +109,7 @@ function makeTile(p, tx, ty) {
   const g = c.getContext('2d', { willReadFrequently: true });
   let pat = null;
   if (!detail && cityPat) { pat = g.createPattern(cityPat, 'repeat'); pat.setTransform(new DOMMatrix().scale(1 / p)); }
-  renderTile(g, { p, ox: tx * TS / p, oy: ty * TS / p, tx, ty, chunks: cs, objs: bridgeObjs, P, overview: !detail, cityPattern: pat, world: info.world });
+  renderTile(g, { p, ox: tx * TS / p, oy: ty * TS / p, tx, ty, chunks: cs, objs: bridgeObjs, P, overview: !detail, cityPattern: pat, world: info.world, fields: CITY.interior });
   tiles.set(tileKey(p, tx, ty), c);
   if (tiles.size > 420) tiles.delete(tiles.keys().next().value);
   return true;
@@ -148,7 +151,7 @@ function drawFrame(now) {
   const ox = left / p, oy = top / p;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = P.sea; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = CITY.interior ? P.campo : P.sea; ctx.fillRect(0, 0, W, H);
   const tx0 = Math.floor(left / TS), ty0 = Math.floor(top / TS), tx1 = Math.floor((left + W) / TS), ty1 = Math.floor((top + H) / TS);
   const need = [];
   for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
@@ -175,11 +178,11 @@ function drawFrame(now) {
   life.occ = p >= 0.5 ? (x, y, z) => occlude(x, y, z, T, p) : null;
   life.draw(ctx, T, view, P);
   if (!firstDone && !need.length) { firstDone = true; $('status').classList.add('hide'); }
-  $('status').textContent = need.length ? `A desenhar Lisboa… ${need.length}` : '';
+  $('status').textContent = need.length ? `Desenhando ${CITY.nome}… ${need.length}` : '';
   updatePins(view);
   drawMiniView(view);
   updateHud();
-  $('cnt').textContent = game.found.size + '/50';
+  $('cnt').textContent = game.found.size + '/' + game.items.length;
   if (now - S.lastHash > 600 && S.mode === 'free' && !life.player) {
     S.lastHash = now;
     const [x, y] = I2W(cam.X, cam.Y);
@@ -322,7 +325,7 @@ addEventListener('keydown', e => {
     if (['1', '2', '3', '4'].includes(k)) { pl.mult = +k; return toast(`Velocidade ${k}×`); }
     if (k === 'v') {
       const i = (CRAFTS.findIndex(c => c.id === pl.craft) + 1) % CRAFTS.length;
-      pl.craft = life.craft = CRAFTS[i].id; localStorage.setItem('tinylisbon.aeronave', pl.craft);
+      pl.craft = life.craft = CRAFTS[i].id; localStorage.setItem(CITY.chave + '.aeronave', pl.craft);
       return toast(`Aeronave: ${CRAFTS[i].nome}`);
     }
   }
@@ -354,9 +357,10 @@ function toggleFly() {
   game.startFlight();
 }
 function toggleTram() {
+  if (!CITY.eletrico) return;
   if (S.mode === 'tram') return exitMode();
   exitMode();
-  const list = life.trams.filter(t => t.ref === '28E');
+  const list = life.trams.filter(t => t.ref === CITY.eletrico);
   S.follow = list[(S.tramIdx = ((S.tramIdx ?? -1) + 1) % list.length)];
   S.mode = 'tram'; document.body.classList.add('playing'); $('btn-tram').classList.add('on');
   cam.z = ZMAX;
@@ -371,7 +375,7 @@ function exitMode() {
   game.endFlight();
 }
 function toggleNight() {
-  S.night = !S.night; P = makePalette(S.night); makeCityPattern();
+  S.night = !S.night; P = makePalette(S.night, CITY.interior); makeCityPattern();
   document.body.classList.toggle('night', S.night); $('btn-night').classList.toggle('on', S.night);
 }
 function toggleTilt() { S.tilt = !S.tilt; document.body.classList.toggle('tilt', S.tilt); $('btn-tilt').classList.toggle('on', S.tilt); }
@@ -380,7 +384,7 @@ function updateHud() {
   if (S.mode === 'tram' && S.follow) {
     h.classList.remove('hide');
     const t = S.follow, dest = t.dir > 0 ? 'Prazeres' : 'Martim Moniz';
-    h.innerHTML = `<b>🚋 Elétrico 28E</b> · rumo a ${dest}${t.stop > 0 ? ' · paragem' : ''} · <kbd>E</kbd> próximo elétrico · <kbd>Esc</kbd> sair`;
+    h.innerHTML = `<b>🚋 Elétrico 28E</b> · rumo a ${dest}${t.stop > 0 ? ' · parada' : ''} · <kbd>E</kbd> próximo elétrico · <kbd>Esc</kbd> sair`;
     return;
   }
   if (!pl) {
@@ -458,9 +462,9 @@ function buildMinimap() {
   const MW = 240, m = MW / (X1 - X0), MH = Math.round((Y1 - Y0) * m);
   const base = document.createElement('canvas'); base.width = MW; base.height = MH;
   const g = base.getContext('2d');
-  g.fillStyle = '#3d7ea6'; g.fillRect(0, 0, MW, MH);
+  g.fillStyle = CITY.interior ? '#e9e3d2' : '#3d7ea6'; g.fillRect(0, 0, MW, MH);
   g.setTransform(m, m / 2, -m, m / 2, -X0 * m, -Y0 * m);
-  const cols = { 1: '#3d7ea6', 2: '#4689b0', 3: '#93c05c', 4: '#5f9140', 7: '#d9c3a8', 8: '#cfcac0', 12: '#b9c98f', 13: '#a9a59d', 5: '#ead59b', 9: '#a6b884' };
+  const cols = { 1: '#3d7ea6', 2: '#4689b0', 3: '#93c05c', 4: '#5f9140', 7: '#d9c3a8', 8: '#cfcac0', 12: '#b9c98f', 13: '#a9a59d', 5: '#ead59b', 15: '#d0d49c', 16: '#b9c987', 9: '#a6b884' };
   // terra: tudo o que não é mar
   g.fillStyle = '#e6dec8';
   g.fillRect(w[0], w[1], w[2] - w[0], w[3] - w[1]);
@@ -495,6 +499,7 @@ $('btn-fly').onclick = toggleFly;
 $('btn-home').onclick = () => { game.save(); location.href = '../'; };
 $('btn-coll').onclick = () => game.openPanel();
 $('btn-tram').onclick = toggleTram;
+if (!CITY.eletrico) $('btn-tram').classList.add('hide');
 $('btn-night').onclick = toggleNight;
 $('btn-tilt').onclick = toggleTilt;
 $('btn-share').onclick = () => {
