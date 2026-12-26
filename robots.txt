@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://elvismoraes.com/sitemap.xml
+Sitemap: https://elvismoraes.com/tinyworldcity/sitemap.xml

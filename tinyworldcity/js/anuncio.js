@@ -2,8 +2,8 @@
 // Preencha os dois códigos quando a conta aprovar o site. Enquanto estiverem
 // vazios nada é pedido ao Google: em localhost aparece só a marcação do lugar.
 export const ADS = {
-  client: '',   // 'ca-pub-0000000000000000'
-  slot: '',     // '0000000000'
+  client: 'ca-pub-8983617285216814',
+  slot: '',     // número do bloco 300×250, criado no AdSense
 };
 
 export function setupAd() {

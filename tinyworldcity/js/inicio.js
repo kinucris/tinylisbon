@@ -15,6 +15,7 @@ const EN = {
   k1: 'turn', k2: 'climb and descend', k3: 'speed, from 1 to 4 times', k4: 'barrel roll and loop', k5: 'switch between biplane, seaplane and flying saucer',
   projT: 'A map that will grow',
   proj: 'Tiny World grows stretch by stretch. You can already take off in Dois Córregos and land in Jaú on the same map. The next stretch goes on to Bauru.',
+  g1: 'Lisbon guide (Portuguese)', g2: 'Dois Córregos guide (Portuguese)', ab: 'About (Portuguese)', pv: 'Privacy',
   ad: 'Advertisement', cred: 'Maps ©', rel: 'terrain', insp: 'inspired by',
 };
 const els = [...document.querySelectorAll('[data-t]')], PT = Object.fromEntries(els.map(e => [e.dataset.t, e.textContent]));

@@ -15,7 +15,7 @@ export const PLACES = [
   ['Cais do Sodré', 38.7060, -9.1446, 'Estação de comboios e de cacilheiros: daqui partem os barcos para Cacilhas, do outro lado do Tejo.'],
   ['Basílica da Estrela', 38.7133, -9.1600, 'Igreja barroca com cúpula branca, mandada construir por D. Maria I. Em frente fica o Jardim da Estrela.'],
   ['LX Factory', 38.7032, -9.1786, 'Antigo complexo fabril de Alcântara, hoje cheio de lojas, livrarias e restaurantes, mesmo debaixo da ponte.'],
-  ['Ponte 25 de Abril', 38.6916, -9.1771, 'Ponte suspensa inaugurada em 1966, com 2,3 km e torres de 190 m. Por cima passam carros; por baixo, no tabuleiro inferior, os comboios. Experimente atravessá-la no modo Dirigir.'],
+  ['Ponte 25 de Abril', 38.6916, -9.1771, 'Ponte suspensa inaugurada em 1966, com 2,3 km e torres de 190 m. Por cima passam carros; por baixo, no tabuleiro inferior, os comboios. Experimente atravessá-la voando.'],
   ['Cristo Rei', 38.6786, -9.1711, 'Santuário em Almada com uma estátua de 28 m sobre um pórtico de 75 m, virado para Lisboa do outro lado do rio.'],
   ['MAAT', 38.6957, -9.1946, 'Museu de Arte, Arquitetura e Tecnologia, com a cobertura ondulada à beira-rio ao lado da antiga Central Tejo.'],
   ['Padrão dos Descobrimentos', 38.6936, -9.2057, 'Monumento de 1960 em forma de proa de caravela, com figuras dos navegadores portugueses.'],

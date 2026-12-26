@@ -2,9 +2,9 @@
 
 **Voe sobre cidades de verdade em pixel art isométrica, direto no navegador.**
 
-### ▶ [Jogar agora](https://tinyworldcity.elvismoraes.workers.dev)
+### ▶ [Jogar agora](https://elvismoraes.com/tinyworldcity/)
 
-[![Alfama, em Lisboa, desenhada pelo Tiny World](img/partilha.jpg)](https://tinyworldcity.elvismoraes.workers.dev)
+[![Alfama, em Lisboa, desenhada pelo Tiny World](tinyworldcity/img/partilha.jpg)](https://elvismoraes.com/tinyworldcity/)
 
 Ruas, prédios, rios e relevo vêm de mapas abertos. Não há imagens prontas do mapa: o navegador
 baixa vetores compactos e pinta cada pedaço da cidade na hora. Não precisa instalar nem criar conta.
@@ -15,8 +15,8 @@ baixa vetores compactos e pinta cada pedaço da cidade na hora. Não precisa ins
 
 | Cidade | Situação | O que tem |
 |---|---|---|
-| [Lisboa](https://tinyworldcity.elvismoraes.workers.dev/lisboa/) | No ar | 128 mil prédios, as colinas, as duas pontes do Tejo, elétricos, aeroporto e 50 azulejos |
-| [Dois Córregos](https://tinyworldcity.elvismoraes.workers.dev/doiscorregos/) | No ar | O interior de São Paulo, com Mineiros do Tietê e Jaú no mesmo mapa: 92 mil prédios, lavouras, relevo e 18 grãos de café |
+| [Lisboa](https://elvismoraes.com/tinyworldcity/lisboa/) | No ar | 128 mil prédios, as colinas, as duas pontes do Tejo, elétricos, aeroporto e 50 azulejos |
+| [Dois Córregos](https://elvismoraes.com/tinyworldcity/doiscorregos/) | No ar | O interior de São Paulo, com Mineiros do Tietê e Jaú no mesmo mapa: 92 mil prédios, lavouras, relevo e 18 grãos de café |
 | Jaú até Bauru | Próximo trecho | A continuação do mesmo terreno |
 | São Paulo | Nos planos | Capital, ABC, Guarulhos e Osasco |
 
@@ -56,9 +56,11 @@ cd tinylisbon
 python3 -m http.server 8000
 ```
 
-Abra `http://localhost:8000`. É preciso um servidor: abrir o `index.html` direto do disco não funciona.
+Abra `http://localhost:8000/tinyworldcity/`. É preciso um servidor: abrir o `index.html` direto do disco não funciona.
 
 ## Estrutura
+
+O jogo fica dentro de `tinyworldcity/`; a raiz é a página de elvismoraes.com.
 
 | Caminho | Conteúdo |
 |---|---|
@@ -92,7 +94,7 @@ O código ainda não tem uma licença de uso definida.
 ## English
 
 **Fly over real cities in isometric pixel art, right in your browser.**
-**[Play now](https://tinyworldcity.elvismoraes.workers.dev)**
+**[Play now](https://elvismoraes.com/tinyworldcity/)**
 
 Streets, buildings, rivers and hills come from open maps. There are no pre-rendered map images: your browser
 downloads compact vectors and paints the city as you go. You can fly over Lisbon and over
