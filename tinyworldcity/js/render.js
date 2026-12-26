@@ -1,7 +1,7 @@
 // TinyLisbon — paleta, decodificação dos blocos e desenho isométrico em pixel art.
 // Mundo em metros: x para leste, y para sul. Isométrico 2:1:
 //   X = x - y      Y = (x + y)/2 - z*KZ
-import { H, Hn, TER } from './terrain.js';
+import { H, Hn, TER, faixa } from './terrain.js';
 export const KZ = 1.15;
 export const TS = 256;                       // lado do ladrilho em pixels de arte
 
@@ -154,6 +154,8 @@ function densify(r, closed, maxL = 16) {
 export const CUTS = [];
 export const DECKS = [];          // pontos (de 20 em 20 m) dos tabuleiros das grandes pontes
 export function prepareChunk(d, cx, cy) {
+  // mapa contínuo: cada bloco traz o seu quadrado de terra, porque fora dos blocos só há papel
+  if (TER.folha) { const x = d.ox, y = d.oy, C = 1000; d.base = densify([x, y, x + C, y, x + C, y + C, x, y + C], true, 40); }
   const objs = [];
   d.buildings = d.buildings.filter(b => { const r = b.rings[0]; let sx = 0, sy = 0; for (let k = 0; k < r.length; k += 2) { sx += r[k]; sy += r[k + 1]; } sx /= r.length / 2; sy /= r.length / 2; return !CUTS.some(([x, y, c]) => (sx - x) ** 2 + (sy - y) ** 2 < c * c || (b.h > 12 && (sx - x) ** 2 + (sy - y) ** 2 < 4 * c * c && pip(b.rings, x, y))); });
   for (const g of d.ground) {
@@ -452,7 +454,10 @@ const L_COL = { 1: 'motor', 2: 'motor', 3: 'major', 4: 'major', 5: 'road', 6: 'r
 // lavoura: talhões de 240 m, cada um com o seu tom e a direção das fileiras
 const CELL = 240;
 function drawFields(ctx, SX, SY, ox, oy, p, P) {
-  const w = TS / p, i0 = Math.floor((oy + ox / 2) / CELL) - 1, X = [ox, ox + w], top = 340 * KZ;
+  const w = TS / p, X = [ox, ox + w];
+  const [zl, zh] = TER.folha ? faixa(ox, ox + w, oy, oy + w, KZ) : [0, 340], top = (zh - zl) * KZ;
+  oy += zl * KZ;
+  const i0 = Math.floor((oy + ox / 2) / CELL) - 1;
   const x0 = Math.floor((X[0] / 2 + oy) / CELL) - 1, x1 = Math.ceil((X[1] / 2 + oy + w + top) / CELL) + 1;
   for (let i = Math.min(i0, x0); i <= x1; i++) {
     const j0 = Math.floor((i * CELL - X[1]) / CELL) - 1, j1 = Math.ceil(((i + 1) * CELL - X[0]) / CELL) + 1;
@@ -480,7 +485,17 @@ export function renderTile(ctx, opt) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = P.land; ctx.fillRect(0, 0, TS, TS);
   const SX = (x, y) => ((x - y) - ox) * p, SY = (x, y, z) => ((x + y) / 2 - z * KZ - oy) * p;
-  if (opt.world) { // fora do recorte do mapa: papel
+  if (TER.folha) {
+    ctx.fillStyle = P.edge; ctx.fillRect(0, 0, TS, TS);
+    ctx.fillStyle = P.land; ctx.beginPath();
+    for (const c of chunks) {
+      const { pts: r, z } = c.base;
+      ctx.moveTo(SX(r[0], r[1]), SY(r[0], r[1], z[0]));
+      for (let i = 2; i < r.length; i += 2) ctx.lineTo(SX(r[i], r[i + 1]), SY(r[i], r[i + 1], z[i >> 1]));
+      ctx.closePath();
+    }
+    ctx.fill();
+  } else if (opt.world) { // fora do recorte do mapa: papel
     const w = opt.world;
     ctx.fillStyle = P.edge; ctx.beginPath(); ctx.rect(-10, -10, TS + 20, TS + 20);
     const c = [[w[0], w[1]], [w[2], w[1]], [w[2], w[3]], [w[0], w[3]]];
@@ -532,7 +547,7 @@ export function renderTile(ctx, opt) {
     else if (l.kind === 11 && p >= 0.5) stroke(l, 1.4, P.tram);
     else if (l.kind === 12 && p >= 0.25) { ctx.setLineDash([30 * p, 30 * p]); stroke(l, 1, P.runMark); ctx.setLineDash([]); }
   }
-  if (!overview) shadeHills(ctx, ox, oy, p);
+  if (!overview) shadeHills(ctx, ox, oy, p, opt.dentro);
   // lampiões à noite
   if (P.night && p >= 0.5) {
     ctx.fillStyle = P.lamp;
@@ -573,27 +588,34 @@ export function renderTile(ctx, opt) {
 // sombreado das colinas: cada célula de 20 m do relevo escurece (multiply) ou
 // clareia (screen) o chão já pintado; a quantização devolve tudo à paleta.
 const LIGHT = (() => { const v = [-0.62, -0.2, 0.76], n = Math.hypot(...v); return v.map(c => c / n); })();
-function shadeHills(ctx, ox, oy, p) {
+function shadeHills(ctx, ox, oy, p, dentro) {
   if (!TER.ready) return;
-  const c = TER.cell, X0 = ox, X1 = ox + TS / p, Y0 = oy, Y1 = oy + TS / p + 300;
+  const rx = TER.folha ? 0 : TER.x0, ry = TER.folha ? 0 : TER.y0, c = TER.folha ? TER.fina : TER.cell;
+  const [zl, zh] = faixa(ox, ox + TS / p, oy, oy + TS / p, KZ);
+  const X0 = ox, X1 = ox + TS / p, Y0 = oy + zl * KZ, Y1 = oy + TS / p + zh * KZ;
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const [X, Y] of [[X0, Y0], [X1, Y0], [X0, Y1], [X1, Y1]]) {
     const x = Y + X / 2, y = Y - X / 2;
     x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
   }
-  const i0 = Math.max(0, Math.floor((x0 - TER.x0) / c)), i1 = Math.min(TER.nx - 2, Math.ceil((x1 - TER.x0) / c));
-  const j0 = Math.max(0, Math.floor((y0 - TER.y0) / c)), j1 = Math.min(TER.ny - 2, Math.ceil((y1 - TER.y0) / c));
+  const livre = !!TER.folha;
+  const i0 = Math.max(livre ? -1e6 : 0, Math.floor((x0 - rx) / c)), i1 = Math.min(livre ? 1e6 : TER.nx - 2, Math.ceil((x1 - rx) / c));
+  const j0 = Math.max(livre ? -1e6 : 0, Math.floor((y0 - ry) / c)), j1 = Math.min(livre ? 1e6 : TER.ny - 2, Math.ceil((y1 - ry) / c));
   const paths = [new Path2D(), new Path2D(), new Path2D()];
   const flat = LIGHT[2];
   let any = false;
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    if (livre) {                                  // folha guardada, sem chão desenhado: fica papel
+      const x = i * c, y = j * c, X = x - y;
+      if (X < X0 - 2 * c || X > X1 + 2 * c || !dentro(x + c / 2, y + c / 2)) continue;
+    }
     const z00 = Hn(i, j), z10 = Hn(i + 1, j), z01 = Hn(i, j + 1), z11 = Hn(i + 1, j + 1);
     if (z00 + z10 + z01 + z11 < 2) continue;
     const gx = (z10 + z11 - z00 - z01) / (2 * c), gy = (z01 + z11 - z00 - z10) / (2 * c);
     const d = (-gx * LIGHT[0] - gy * LIGHT[1] + LIGHT[2]) / Math.hypot(gx, gy, 1) - flat;
     const lv = d < -0.16 ? 1 : d < -0.05 ? 0 : d > 0.05 ? 2 : -1;
     if (lv < 0) continue;
-    const xa = TER.x0 + i * c, ya = TER.y0 + j * c;
+    const xa = rx + i * c, ya = ry + j * c;
     const q = [[xa, ya, z00], [xa + c, ya, z10], [xa + c, ya + c, z11], [xa, ya + c, z01]].map(([x, y, z]) => [((x - y) - ox) * p, ((x + y) / 2 - z * KZ - oy) * p]);
     if (Math.max(q[0][0], q[1][0], q[2][0], q[3][0]) < 0 || Math.min(q[0][0], q[1][0], q[2][0], q[3][0]) > TS) continue;
     if (Math.max(q[0][1], q[1][1], q[2][1], q[3][1]) < 0 || Math.min(q[0][1], q[1][1], q[2][1], q[3][1]) > TS) continue;

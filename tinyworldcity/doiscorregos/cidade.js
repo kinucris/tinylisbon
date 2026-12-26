@@ -1,12 +1,7 @@
-// Tiny World — o que é próprio do interior paulista: de Dois Córregos a Bauru, por Jaú e Pederneiras.
-import { PLACES } from './lugares.js';
-import { landmarkObjects } from './monumentos.js';
+// Tiny World — entrada por Dois Córregos no mapa contínuo de São Paulo.
+import { estado } from '../sp/estado.js';
 
-export const CITY = {
-  nome: 'Dois Córregos', chave: 'tinyworld.doiscorregos', bandeira: 'br',
-  inicio: [-22.3686, -48.3808, 1.5],
-  lugares: PLACES, monumentos: landmarkObjects,
-  item: { um: 'Grão de café', varios: 'grãos de café', icone: '☕', arte: 'cafe', gravacao: 'graos' },
-  pilotos: ['Tropeiro', 'Curió', 'Bem-te-vi', 'Ferroviário', 'Cafeicultor', 'Sabiá', 'Tucano', 'Violeiro', 'Maquinista', 'João-de-barro'],
-  interior: true, carros: 1300, comboios: 6,
-};
+export const CITY = estado({
+  nome: 'Dois Córregos', inicio: [-22.3686, -48.3808, 1.5],
+  antigo: { lon0: -48.3803, lat0: -22.3658, kx: 102945.76718402382, ky: 110574 },   // origem dos links de quando este mapa era só dela
+});

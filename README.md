@@ -16,8 +16,12 @@ baixa vetores compactos e pinta cada pedaço da cidade na hora. Não precisa ins
 | Cidade | Situação | O que tem |
 |---|---|---|
 | [Lisboa](https://elvismoraes.com/tinyworldcity/lisboa/) | No ar | 128 mil prédios, as colinas, as duas pontes do Tejo, elétricos, aeroporto e 50 azulejos |
-| [Dois Córregos](https://elvismoraes.com/tinyworldcity/doiscorregos/) | No ar | O interior de São Paulo, até Bauru no mesmo mapa, por Jaú e Pederneiras: 347 mil prédios, o Rio Tietê, lavouras, relevo e 36 grãos de café |
-| [São Paulo](https://elvismoraes.com/tinyworldcity/saopaulo/) | No ar | A capital, o ABC, Guarulhos e Osasco no mesmo mapa: 4,3 milhões de prédios, os dois aeroportos, a Ponte Estaiada, as represas e 57 pisos paulistas |
+| [Dois Córregos](https://elvismoraes.com/tinyworldcity/doiscorregos/) | No ar | O interior de São Paulo, com Jaú, Pederneiras, Bauru, o Rio Tietê e lavouras |
+| [Campinas](https://elvismoraes.com/tinyworldcity/campinas/) | No ar | O caminho do trem do café: Brotas, Rio Claro, Limeira, Americana, Campinas, Viracopos e Jundiaí |
+| [São Paulo](https://elvismoraes.com/tinyworldcity/saopaulo/) | No ar | A capital, o ABC, Guarulhos e Osasco: 4,3 milhões de prédios, os dois aeroportos, a Ponte Estaiada e as represas |
+
+Dois Córregos, Campinas e São Paulo são entradas para **um mapa só**: mais de 8 mil km² contínuos, de Bauru à capital,
+com 6,1 milhões de prédios e 131 peças para encontrar. O plano é completar o estado aos poucos.
 
 ## Como jogar
 
@@ -29,6 +33,7 @@ O voo é todo pelo teclado, então abra num computador. No celular dá para pass
 | `←` `→` | virar |
 | `↑` `↓` | subir e descer |
 | `1` a `4` | velocidade |
+| `5` | cruzeiro, 10×, para ir de cidade em cidade (mapa de São Paulo) |
 | `R` · `L` | giro no eixo · looping |
 | `V` | trocar de aeronave: biplano, hidroavião ou disco voador |
 | `C` | coleção e ranking |
@@ -44,7 +49,7 @@ ler a história do lugar. A coleção e o ranking ficam salvos só no seu navega
 - **Dados:** um pipeline em Python lê os mapas abertos, projeta tudo em metros e grava blocos
   binários de 1 km. O navegador só baixa os blocos que aparecem na tela.
 - **Desenho:** Canvas 2D e JavaScript puro, sem framework, sem biblioteca e sem etapa de build.
-- **Relevo:** células de 20 ou 30 m, e tudo se apoia nele: prédios, ruas, trilhos e aviões.
+- **Relevo:** células de 20 m em Lisboa e 40 m em São Paulo, onde vem em folhas de 10 km conforme se voa, e tudo se apoia nele: prédios, ruas, trilhos e aviões.
 - **Vida:** carros, trens, barcos, aviões e pássaros são simulados sobre a rede real de cada cidade.
 
 ## Rodar no seu computador
@@ -67,7 +72,8 @@ O jogo fica dentro de `tinyworldcity/`; a raiz é a página de elvismoraes.com.
 | `js/` · `css/` | o motor, comum a todas as cidades |
 | `<cidade>/cidade.js` | o que é próprio dela: ponto de partida, peça da coleção, bandeira |
 | `<cidade>/lugares.js` | os lugares históricos e seus textos |
-| `<cidade>/data/` | o mapa em blocos, o relevo e a rede de ruas e trilhos |
+| `lisboa/data/` · `sp/data/` | os mapas em blocos, o relevo e a rede de ruas e trilhos |
+| `sp/estado.js` | o mapa contínuo de São Paulo, comum às entradas `doiscorregos/`, `campinas/` e `saopaulo/` |
 
 Este repositório guarda o site publicado. O pipeline que gera os mapas ainda não está aqui.
 
@@ -97,9 +103,9 @@ O código ainda não tem uma licença de uso definida.
 
 Streets, buildings, rivers and hills come from open maps. There are no pre-rendered map images: your browser
 downloads compact vectors and paints the city as you go. You can fly over Lisbon and over
-the countryside of São Paulo state, Brazil, from Dois Córregos to Bauru, and Greater São Paulo itself.
+the countryside of São Paulo state, Brazil, in one continuous map from Bauru to Greater São Paulo, through Dois Córregos and Campinas.
 
-Flying is keyboard only: `P` to take off, arrows to steer and climb, `1` to `4` for speed, `R` and
+Flying is keyboard only: `P` to take off, arrows to steer and climb, `1` to `4` for speed (`5` to cruise at 10x on the São Paulo map), `R` and
 `L` for a roll and a loop, `V` to switch aircraft. Fly into the golden ring over each historic
 place to keep its piece and read its story. The home page is in Portuguese and English; the game
 itself is still in Portuguese.

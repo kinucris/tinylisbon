@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tiny World · voe sobre cidades em miniatura</title>
-<meta name="description" content="Escolha uma cidade e voe sobre ela em pixel art isométrica, desenhada no navegador a partir de mapas abertos. Lisboa e Dois Córregos já estão no ar.">
+<meta name="description" content="Escolha uma cidade e voe sobre ela em pixel art isométrica, desenhada no navegador a partir de mapas abertos. Lisboa e um mapa contínuo de São Paulo, de Bauru à capital, já estão no ar.">
 <meta property="og:title" content="Tiny World">
 <meta property="og:description" content="Escolha uma cidade e voe sobre ela em pixel art isométrica.">
 <meta property="og:image" content="https://elvismoraes.com/tinyworldcity/img/partilha.jpg">
@@ -36,7 +36,7 @@
   h1 { font-size: clamp(32px, 5vw, 54px); line-height: 1.05; letter-spacing: -.02em; margin: 26px 0 10px; font-weight: 800; text-wrap: balance; }
   .lead { margin: 0 0 26px; max-width: 58ch; font-size: 18px; }
   /* cidades */
-  #cities { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; list-style: none; margin: 0; padding: 0; }
+  #cities { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; list-style: none; margin: 0; padding: 0; }
   .city { display: flex; flex-direction: column; height: 100%; border-radius: 16px; overflow: hidden; text-decoration: none; position: relative; }
   .city .art { height: 210px; width: 100%; display: block; }
   .city .txt { padding: 14px 18px 18px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
@@ -45,11 +45,12 @@
   .open { background: var(--paper); color: var(--ink); box-shadow: 0 14px 34px rgba(10,30,48,.34); transition: transform .15s; }
   .open .art { background: url(img/lisboa.webp) 50% 45% / 900px auto; image-rendering: pixelated; }
   .open .art.sp { background: url(img/saopaulo.webp) 50% 50% / 640px auto; }
+  .open .art.cp { background: url(img/campinas.webp) 60% 50% / 640px auto; }
   .open .art.dc { background: url(img/doiscorregos.webp) 50% 50% / 640px auto; }
   .open p { color: var(--mut); }
   .open:hover { transform: translateY(-4px); }
   .go { margin-top: auto; padding-top: 12px; }
-  .go b { display: inline-block; background: var(--yl); border-radius: 99px; padding: 9px 20px; }
+  .go b { display: inline-block; background: var(--yl); border-radius: 99px; padding: 9px 16px; white-space: nowrap; }
   .soon { border: 2px dashed rgba(255,255,255,.55); background: rgba(22,54,74,.28); }
   .soon .tag { margin-top: auto; padding-top: 12px; font-size: 14px; font-weight: 700; }
   :focus-visible { outline: 4px solid var(--yl); outline-offset: 3px; }
@@ -76,6 +77,7 @@
   footer p { margin: 0; }
   footer nav { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-bottom: 14px; font-size: 16px; }
   .hide { display: none !important; }
+  @media (max-width: 1100px) { #cities { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 860px) {
     #cities { grid-template-columns: 1fr; } .city .art { height: 170px; }
     .cols { grid-template-columns: minmax(0, 1fr); } #ad { margin-inline: auto; }
@@ -103,39 +105,45 @@
       </a></li>
       <li><a id="dcl" class="city open" href="doiscorregos/?voar=1">
         <span class="art dc"></span>
-        <span class="txt"><h2>Dois Córregos</h2><p data-t="dc">Interior de São Paulo, com Jaú, Pederneiras e Bauru no mesmo voo. 36 grãos de café para encontrar.</p><span class="go"><b data-t="dcF">Voar sobre Dois Córregos</b></span></span>
+        <span class="txt"><h2>Dois Córregos</h2><p data-t="dc">No interior, entre lavouras e matas. Vá para oeste até Jaú e Bauru, ou siga o trem até São Paulo.</p><span class="go"><b data-t="dcF">Voar sobre Dois Córregos</b></span></span>
+      </a></li>
+      <li><a id="cpl" class="city open" href="campinas/?voar=1">
+        <span class="art cp"></span>
+        <span class="txt"><h2>Campinas</h2><p data-t="cp">No meio do caminho: a Estação Cultura, o anel do Sirius, os aviões de Viracopos e a Ponte Torta de Jundiaí.</p><span class="go"><b data-t="cpF">Voar sobre Campinas</b></span></span>
       </a></li>
       <li><a id="spl" class="city open" href="saopaulo/?voar=1">
         <span class="art sp"></span>
-        <span class="txt"><h2>São Paulo</h2><p data-t="sp">A capital, o ABC, Guarulhos e Osasco: 4,3 milhões de prédios num mapa só. 57 pisos paulistas para encontrar.</p><span class="go"><b data-t="spF">Voar sobre São Paulo</b></span></span>
+        <span class="txt"><h2>São Paulo</h2><p data-t="sp">A capital, o ABC, Guarulhos e Osasco: 4,3 milhões de prédios, da Paulista à Billings.</p><span class="go"><b data-t="spF">Voar sobre São Paulo</b></span></span>
       </a></li>
     </ul>
+    <p class="hint" data-t="one">Dois Córregos, Campinas e São Paulo são o mesmo mapa: dá para voar de uma à outra sem parar.</p>
     <p class="hint touch" data-t="touch">O voo é todo pelo teclado: abra num computador para pilotar.</p>
   </div>
 
   <div class="land"><div class="w cols" id="cols">
     <section>
       <h2 data-t="howT">Como se joga</h2>
-      <p data-t="how">Cada cidade esconde lugares históricos. Voe até o círculo dourado de cada um para guardar a peça e ler a história do lugar. Em Lisboa são 50 azulejos; de Dois Córregos a Bauru, 36 grãos de café; em São Paulo, 57 pisos paulistas, a calçada típica da cidade.</p>
+      <p data-t="how">Cada cidade esconde lugares históricos. Voe até o círculo dourado de cada um para guardar a peça e ler a história do lugar. Em Lisboa são 50 azulejos. No mapa de São Paulo são 131 peças: grãos de café no interior e pisos paulistas, a calçada típica da cidade, na capital.</p>
       <dl>
         <dt><kbd>←</kbd><kbd>→</kbd></dt><dd data-t="k1">virar</dd>
         <dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd data-t="k2">subir e descer</dd>
         <dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd data-t="k3">velocidade, de 1 a 4 vezes</dd>
+        <dt><kbd>5</kbd></dt><dd data-t="k6">cruzeiro, 10 vezes, para ir de uma cidade a outra em São Paulo</dd>
         <dt><kbd>R</kbd><kbd>L</kbd></dt><dd data-t="k4">giro no eixo e looping</dd>
         <dt><kbd>V</kbd></dt><dd data-t="k5">trocar entre biplano, hidroavião e disco voador</dd>
       </dl>
       <h2 data-t="projT">Um mapa que vai crescer</h2>
-      <p data-t="proj">O Tiny World cresce por trechos. Já dá para decolar em Dois Córregos, passar por Jaú, cruzar o Rio Tietê e chegar a Bauru sem trocar de mapa. São Paulo acabou de entrar, com o ABC, Guarulhos e Osasco.</p>
-      <svg id="route" viewBox="0 0 660 120" role="img" aria-label="Dois Córregos, Jaú, Bauru">
-        <path d="M600 74 C 520 40, 470 96, 400 66 S 170 26, 60 62" fill="none" stroke="#c8583a" stroke-width="4" stroke-dasharray="2 11" stroke-linecap="round"/>
-        <g fill="#c8583a" stroke="#fffdf7" stroke-width="4"><circle cx="600" cy="74" r="11"/><circle cx="400" cy="66" r="9"/><circle cx="60" cy="62" r="11"/></g>
-        <g font-size="17" font-weight="700" fill="#23211d" text-anchor="middle"><text x="592" y="110">Dois Córregos</text><text x="400" y="102">Jaú</text><text x="60" y="98">Bauru</text></g>
+      <p data-t="proj">Dois Córregos e São Paulo agora estão ligadas. O mapa segue a linha do trem do café: são mais de 8 mil km² e 6,1 milhões de prédios, de Bauru à capital. O plano é completar o estado de São Paulo aos poucos.</p>
+      <svg id="route" viewBox="0 0 660 120" role="img" aria-label="Bauru, Jaú, Dois Córregos, Rio Claro, Campinas, Jundiaí, São Paulo">
+        <path d="M40 46 L148 62 L222 44 L352 70 L446 52 L530 74 L618 56" fill="none" stroke="#c8583a" stroke-width="4" stroke-linejoin="round" stroke-dasharray="2 11" stroke-linecap="round"/>
+        <g fill="#c8583a" stroke="#fffdf7" stroke-width="4"><circle cx="40" cy="46" r="10"/><circle cx="148" cy="62" r="7"/><circle cx="222" cy="44" r="10"/><circle cx="352" cy="70" r="7"/><circle cx="446" cy="52" r="10"/><circle cx="530" cy="74" r="7"/><circle cx="618" cy="56" r="10"/></g>
+        <g font-size="16" font-weight="700" fill="#23211d" text-anchor="middle"><text x="40" y="26">Bauru</text><text x="148" y="94">Jaú</text><text x="222" y="24">Dois Córregos</text><text x="352" y="102">Rio Claro</text><text x="446" y="32">Campinas</text><text x="530" y="106">Jundiaí</text><text x="618" y="36">São Paulo</text></g>
       </svg>
     </section>
     <aside id="ad" class="hide"><small data-t="ad">Publicidade</small><div id="ad-box"></div></aside>
   </div></div>
 </main>
-<footer><div class="w"><nav><a href="guia-lisboa" data-t="g1">Guia de Lisboa</a><a href="guia-dois-corregos" data-t="g2">Guia de Dois Córregos</a><a href="guia-sao-paulo" data-t="g3">Guia de São Paulo</a><a href="sobre" data-t="ab">Sobre</a><a href="/privacidade/" data-t="pv">Privacidade</a></nav><p><span data-t="cred">Mapas ©</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <span data-t="rel">relevo</span> Copernicus GLO-30 © DLR/Airbus, ESA · <span data-t="bld">prédios do interior</span> <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps</a> · <span data-t="soil">solo</span> © ESA WorldCover 2021 · <span data-t="insp">inspirado no</span> <a href="https://tinygyn.com" target="_blank" rel="noopener">tinygyn</a></p></div></footer>
+<footer><div class="w"><nav><a href="guia-lisboa" data-t="g1">Guia de Lisboa</a><a href="guia-dois-corregos" data-t="g2">Guia de Dois Córregos</a><a href="guia-campinas" data-t="g4">Guia de Campinas</a><a href="guia-sao-paulo" data-t="g3">Guia de São Paulo</a><a href="sobre" data-t="ab">Sobre</a><a href="/privacidade/" data-t="pv">Privacidade</a></nav><p><span data-t="cred">Mapas ©</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <span data-t="rel">relevo</span> Copernicus GLO-30 © DLR/Airbus, ESA · <span data-t="bld">prédios do interior</span> <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps</a> · <span data-t="soil">solo</span> © ESA WorldCover 2021 · <span data-t="insp">inspirado no</span> <a href="https://tinygyn.com" target="_blank" rel="noopener">tinygyn</a></p></div></footer>
 <script type="module" src="js/inicio.js"></script>
 </body>
 </html>

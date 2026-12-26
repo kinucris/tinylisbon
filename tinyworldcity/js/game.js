@@ -10,9 +10,9 @@ export class Game {
     this.t = 0;
     this.it = this.city.item; this.key = `${this.city.chave}.${this.it.gravacao}.v1`;
     const NAMES = this.city.pilotos;
-    this.items = this.places.map(([n, lat, lon, txt], i) => {
+    this.items = this.places.map(([n, lat, lon, txt, arte], i) => {
       const [x, y] = this.LL2W(lat, lon);
-      return { i, n, txt, x, y, z: null, zg: H(x, y), ph: i * 0.7 };
+      return { i, n, txt, arte: arte || this.it.arte, x, y, z: null, zg: H(x, y), ph: i * 0.7 };
     });
     // nas pontes o azulejo fica sobre o tabuleiro, a meio caminho
     for (const it of this.items) {
@@ -23,7 +23,9 @@ export class Game {
     }
     let st = null;
     try { st = JSON.parse(localStorage.getItem(this.key)); } catch (e) { /* sem gravação */ }
+    if (!st && this.city.herda) st = this.city.herda();          // coleções dos mapas que se juntaram neste
     this.st = st && Array.isArray(st.found) ? st : this.fresh();
+    this.cidades = (this.city.cidades || []).map(([n, la, lo, r]) => [n, ...this.LL2W(la, lo), r * 1000]);
     if (!this.st.name) this.st.name = NAMES[(Math.random() * NAMES.length) | 0] + ' ' + (100 + (Math.random() * 900 | 0));
     this.st.best = this.st.best || [];
     this.found = new Set(this.st.found);
@@ -37,6 +39,7 @@ export class Game {
 
   // altura do azulejo: acima do prédio mais alto à volta do lugar
   resolveZ(it) {
+    it.zg = H(it.x, it.y);
     const C = this.info.chunk, ix = Math.floor((it.x - this.info.gx0) / C), iy = Math.floor((it.y - this.info.gy0) / C);
     const c = this.chunks.get(ix + '_' + iy);
     if (!c) return it.zg + 30;
@@ -66,6 +69,8 @@ export class Game {
     const pl = this.life.player;
     if (!pl || !this.flying) return;
     if (this.found.size < this.items.length) this.st.time += dt;
+    const c = this.cidades.find(([, x, y, r]) => Math.hypot(pl.x - x, pl.y - y) < r);
+    if (c && c[0] !== this.cidade) { if (this.cidade !== undefined) this.toast(`📍 ${c[0]}`, 3500); this.cidade = c[0]; } else if (this.cidade === undefined) this.cidade = '';
     for (const it of this.items) {
       if (this.found.has(it.i)) continue;
       if (it.pull !== undefined) { it.pull += dt / 0.45; if (it.pull >= 1) { it.pull = undefined; this.catch(it); } continue; }
@@ -124,7 +129,7 @@ export class Game {
     const dist = near ? (near.d > 1000 ? (near.d / 1000).toFixed(1) + ' km' : Math.round(near.d) + ' m') : '';
     return `<b>✈ ${Math.round(pl.z - pl.zg)} m</b> <span class="sep"></span> ${this.it.icone} <b>${this.found.size}/${this.items.length}</b> <span class="sep"></span> ⭐ ${this.st.points} <span class="sep"></span> ⏱ ${fmt(this.st.time)}` +
       (near ? `<br><small>Próximo: ${near.it.n} · ${dist} · siga a seta</small>` : '') +
-      `<small class="teclas"><br><kbd>←</kbd><kbd>→</kbd> virar · <kbd>↑</kbd><kbd>↓</kbd> altura · <kbd>1</kbd>–<kbd>4</kbd> velocidade (${pl.mult || 1}×) · <kbd>R</kbd> giro · <kbd>L</kbd> looping · <kbd>V</kbd> aeronave · <kbd>C</kbd> coleção · <kbd>Esc</kbd> pousar</small>`;
+      `<small class="teclas"><br><kbd>←</kbd><kbd>→</kbd> virar · <kbd>↑</kbd><kbd>↓</kbd> altura · <kbd>1</kbd>–<kbd>${this.city.continuo ? 5 : 4}</kbd> velocidade (${pl.mult || 1}×) · <kbd>R</kbd> giro · <kbd>L</kbd> looping · <kbd>V</kbd> aeronave · <kbd>C</kbd> coleção · <kbd>Esc</kbd> pousar</small>`;
   }
 
   nearest(pl) {
@@ -203,7 +208,7 @@ export class Game {
     const front = Math.cos(a - 0.8) > 0;
     quad(-h - 0.5, h + 0.5, -h - 0.5, h + 0.5, '#f4c430');           // moldura dourada
     quad(-h, h, -h, h, front ? '#f7f4ea' : '#dcd6c4');
-    if (this.it.arte === 'cafe') {                                    // grão de café, com o sulco ao meio
+    if (it.arte === 'cafe') {                                    // grão de café, com o sulco ao meio
       const oval = (ru, rv, col) => {
         ctx.fillStyle = col; ctx.beginPath();
         for (let k = 0; k < 14; k++) { const w = k / 14 * 6.283, c = Q(Math.cos(w) * ru, Math.sin(w) * rv); k ? ctx.lineTo(c[0], c[1]) : ctx.moveTo(c[0], c[1]); }
@@ -211,7 +216,7 @@ export class Game {
       };
       oval(h * 0.6, h * 0.85, front ? '#6f3f22' : '#573019');
       quad(-h * 0.09, h * 0.09, -h * 0.75, h * 0.75, '#d9b98a');
-    } else if (this.it.arte === 'piso') {                             // piso paulista: o mapa do estado em degraus
+    } else if (it.arte === 'piso') {                             // piso paulista: o mapa do estado em degraus
       const c = front ? '#23211d' : '#1a1916';
       quad(-h, -h * 0.2, 0, h * 0.62, c); quad(-h * 0.2, h * 0.45, -h * 0.3, h * 0.3, c); quad(h * 0.45, h, -h * 0.62, 0, c);
     } else {
@@ -226,6 +231,7 @@ export class Game {
   drawMini(g, M) {
     for (const it of this.items) {
       const [x, y] = M(it.x, it.y), f = this.found.has(it.i);
+      if (x < -5 || y < -5 || x > 260 || y > 400) continue;
       g.fillStyle = f ? '#9aa3ad' : '#f4c430'; g.fillRect(Math.round(x) - 2, Math.round(y) - 2, 4, 4);
       if (!f) { g.strokeStyle = '#1f5fae'; g.lineWidth = 1; g.strokeRect(Math.round(x) - 2.5, Math.round(y) - 2.5, 5, 5); }
     }
@@ -260,7 +266,7 @@ export class Game {
       body = `<p class="mut">${this.found.size} de ${this.items.length} na coleção · ⭐ ${this.st.points} pontos · ⏱ ${fmt(this.st.time)} de voo</p><div class="grid">` +
         this.items.map(it => {
           const f = this.found.has(it.i);
-          return `<button data-i="${it.i}" class="az ${this.it.arte} ${f ? 'f' : ''}" title="${f ? it.n : 'Ainda não coletado'}"><i></i><span>#${it.i + 1}</span><b>${f ? it.n : '?'}</b></button>`;
+          return `<button data-i="${it.i}" class="az ${it.arte} ${f ? 'f' : ''}" title="${f ? it.n : 'Ainda não coletado'}"><i></i><span>#${it.i + 1}</span><b>${f ? it.n : '?'}</b></button>`;
         }).join('') + '</div>';
     } else {
       const rows = this.st.best.map((r, k) => `<tr class="${r.name === this.st.name ? 'me' : ''}"><td>${k + 1}</td><td>${esc(r.name)}</td><td>${r.cards}</td><td>${r.points}</td><td>${fmt(r.time)}</td></tr>`).join('') ||

@@ -1,6 +1,6 @@
 // TinyLisbon — vida na cidade: elétricos, carros, comboios, cacilheiros, aviões e pássaros.
 import { drawBox, KZ, hash } from './render.js';
-import { H } from './terrain.js';
+import { H, TER } from './terrain.js';
 import { drawAircraft } from './aircraft.js';
 
 // ------------------------------------------------------------- caminhos
@@ -133,23 +133,42 @@ export class Life {
   }
 
   setNet(net) {
-    this.roads = new Graph(net.roads, this.data.bridges);
     this.rail = new Graph(net.rail, this.data.bridges);
-    const R = this.roads;
+    this.addCars(net.roads, this.city.carros ?? 2200);
+    this.addTrains();
+  }
+  // mapa contínuo: a rede de trens vem inteira, as ruas e os pássaros vêm por células
+  setRail(rail) { this.rail = new Graph(rail, null); this.addTrains(); }
+  addCell(k, c) {
+    this.addCars(c.roads, c.carros, k);
+    for (const [x, y, r, t] of c.birds) this.flocks.push({ x, y, r: Math.max(6, r * 0.45), k: t, birds: null, state: 'ground', t: 0, cool: 0, zg: null, cel: k });
+  }
+  dropCell(k) { this.cars = this.cars.filter(c => c.cel !== k); this.flocks = this.flocks.filter(f => f.cel !== k); }
+
+  addCars(roads, n, cel) {
+    const R = new Graph(roads, this.data.bridges);
     const weights = R.edges.map(e => e.path.L * (e.cls <= 2 ? 3 : e.cls === 3 ? 1.6 : 1));
     const tot = weights.reduce((a, b) => a + b, 0);
     if (!R.edges.length) return;
     const pick = r => { let acc = 0; for (let i = 0; i < weights.length; i++) { acc += weights[i]; if (acc >= r * tot) return i; } return 0; };
-    for (let i = 0; i < (this.city.carros ?? 2200); i++) {
+    for (let i = 0; i < n; i++) {
       const e = pick(hash(i, 11)), ed = R.edges[e];
       const fwd = ed.ow ? true : hash(i, 12) < 0.5;
       const c = new Runner(R, e, fwd, hash(i, 13) * ed.path.L, SPEED[ed.cls] * (0.8 + hash(i, 14) * 0.35));
       c.col = CAR_COLS[(hash(i, 15) * CAR_COLS.length) | 0];
-      c.bus = hash(i, 16) < 0.06;
+      c.bus = hash(i, 16) < 0.06; c.cel = cel;
       this.cars.push(c);
     }
+  }
+  addTrains() {
     const RL = this.rail;
-    const long = RL.edges.map((e, i) => [e.path.L, i]).sort((a, b) => b[0] - a[0]);
+    let long = RL.edges.map((e, i) => [e.path.L, i]).sort((a, b) => b[0] - a[0]);
+    if (this.city.continuo) {                 // espalhados pela linha toda, por quilômetro
+      const tot = long.reduce((a, b) => a + b[0], 0), n = this.city.comboios, out = [];
+      let acc = 0;
+      for (const l of long) { acc += l[0]; while (out.length < n && acc > (out.length + 0.5) * tot / n) out.push(l); }
+      long = out;
+    }
     for (let i = 0; i < (this.city.comboios ?? 26) && i < long.length; i++) {
       const e = long[i % long.length][1];
       const tr = new Runner(RL, e, i % 2 === 0, RL.edges[e].path.L * hash(i, 21), 22);
@@ -204,9 +223,10 @@ export class Life {
     // uma pista [A, B] (Lisboa) ou várias [[A, B], …] (São Paulo): cada uma com o seu tráfego
     if (!this.runways) this.runways = (typeof rw[0][0] === 'number' ? [rw] : rw).map(([A, B], i) => {
       const rx = B[0] - A[0], ry = B[1] - A[1], RL = Math.hypot(rx, ry);
-      return { A, RL, ux: rx / RL, uy: ry / RL, z: (H(A[0], A[1]) + H(B[0], B[1])) / 2, next: 4 + i * 7, idx: 0 };
+      return { A, B, RL, ux: rx / RL, uy: ry / RL, z: (H(A[0], A[1]) + H(B[0], B[1])) / 2, v: TER.v, next: 4 + i * 7, idx: 0 };
     });
     for (const r of this.runways) {
+      if (r.v !== TER.v) { r.v = TER.v; r.z = (H(r.A[0], r.A[1]) + H(r.B[0], r.B[1])) / 2; }
       r.next -= dt;
       if (r.next > 0 || this.planes.filter(p => p.r === r).length >= 3) continue;
       const { A, RL, ux, uy } = r, land = r.idx++ % 2 === 1;
@@ -237,7 +257,7 @@ export class Life {
     if (!view) return;
     for (const f of this.flocks) {
       f.cool -= dt;
-      if (f.zg === null) f.zg = H(f.x, f.y);
+      if (f.zv !== TER.v) { f.zv = TER.v; f.zg = H(f.x, f.y); }
       const sx = (f.x - f.y - view.ox) * view.p, sy = ((f.x + f.y) / 2 - f.zg * KZ - view.oy) * view.p;
       const vis = sx > -50 && sy > -50 && sx < view.W + 50 && sy < view.H + 50;
       if (!vis || view.p < 0.5) { if (f.state === 'ground' && f.birds && !vis) f.birds = null; continue; }
@@ -301,7 +321,16 @@ export class Life {
     pl.dx = Math.cos(pl.hd); pl.dy = Math.sin(pl.hd);
     pl.x += pl.dx * pl.v * dt; pl.y += pl.dy * pl.v * dt;
     const w = this.data.info.world;
-    if (pl.x < w[0] || pl.x > w[2] || pl.y < w[1] || pl.y > w[3]) {
+    if (this.dentro) {                        // borda irregular: vira para o lado onde ainda há mapa
+      if (!this.dentro(pl.x, pl.y)) {
+        pl.x -= pl.dx * pl.v * dt; pl.y -= pl.dy * pl.v * dt;
+        if (!pl.vira) {
+          const ve = s => { let n = 0; for (let a = 0.4; a < 2.6; a += 0.4) for (const r of [600, 1500]) if (this.dentro(pl.x + Math.cos(pl.hd + s * a) * r, pl.y + Math.sin(pl.hd + s * a) * r)) n++; return n; };
+          pl.vira = ve(1) >= ve(-1) ? 1 : -1;
+        }
+        pl.hd += pl.vira * Math.PI * dt;
+      } else pl.vira = 0;
+    } else if (pl.x < w[0] || pl.x > w[2] || pl.y < w[1] || pl.y > w[3]) {
       pl.x = Math.max(w[0], Math.min(w[2], pl.x)); pl.y = Math.max(w[1], Math.min(w[3], pl.y));
       pl.hd += Math.PI * dt;
     }

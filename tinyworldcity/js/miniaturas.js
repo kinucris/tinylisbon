@@ -9,9 +9,11 @@ export function miniatures(LIST, LL2W) {
   const out = [];
   for (const [n, lat, lon, cut, h, fn, rot] of LIST) {
     if (!fn) continue;
-    const [x, y] = LL2W(lat, lon), z = H(x, y), r = cut + 6;
-    const o = { t: 'lm', n, x, y, z, h, cut, rot, fn, depth: x + y + 0.5,
-      ib: [x - y - r * 1.5, (x + y) / 2 - (z + h) * KZ - r, x - y + r * 1.5, (x + y) / 2 - z * KZ + r] };
+    const [x, y] = LL2W(lat, lon), r = cut + 6;
+    const o = { t: 'lm', n, x, y, h, cut, rot, fn, depth: x + y + 0.5 };
+    // refeito quando chega o relevo fino do sítio
+    o.assenta = () => { const z = o.z = H(x, y); o.ib = [x - y - r * 1.5, (x + y) / 2 - (z + h) * KZ - r, x - y + r * 1.5, (x + y) / 2 - z * KZ + r]; };
+    o.assenta();
     o.draw = (ctx, T, p, P) => fn(ctx, T, o, p, P, kit(ctx, T, o, P));
     out.push(o);
   }

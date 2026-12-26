@@ -2,12 +2,14 @@
 import { decode, prepareChunk, bridgeObjects, renderTile, makePalette, makeT, drawBuilding, pip, TS, KZ, CUTS } from './render.js';
 import { CRAFTS, setFlag } from './aircraft.js';
 import { Life } from './life.js';
-import { loadTerrain, H } from './terrain.js';
+import { loadTerrain, terreno, faixa, H } from './terrain.js';
 import { Game } from './game.js';
 
 // cada cidade tem a sua pasta, com cidade.js e data/ ao lado do index.html
 const { CITY } = await import(new URL('cidade.js', document.baseURI).href);
 const PLACES = CITY.lugares;
+// mapa contínuo (o estado de São Paulo): várias entradas, os mesmos dados, só o que está perto é carregado
+const CONT = !!CITY.continuo, DADOS = CITY.dados || 'data/';
 setFlag(CITY.bandeira);
 
 const LODS = [2, 1, 0.5, 0.25, 0.125, 0.0625, 0.03125];
@@ -32,17 +34,26 @@ const lodFor = z => { for (const p of LODS) if (p <= z * 1.0001) return p; retur
 
 // ------------------------------------------------------------ carregamento
 async function boot() {
-  const [lj, ob] = await Promise.all([fetch('data/life.json').then(r => r.json()), fetch('data/overview.bin').then(r => r.arrayBuffer())]);
+  let lj;
+  if (CONT) {
+    lj = await fetch(DADOS + 'mapa.json').then(r => r.json());
+    for (const [i, a, b] of lj.colunas) for (let j = a; j < b; j++) chunkIdx.add(i + '_' + j);
+    celulas = new Set(lj.vida.map(c => c.join('_')));
+  } else {
+    let ob;
+    [lj, ob] = await Promise.all([fetch(DADOS + 'life.json').then(r => r.json()), fetch(DADOS + 'overview.bin').then(r => r.arrayBuffer())]);
+    for (const [ix, iy] of lj.chunks) chunkIdx.add(ix + '_' + iy);
+    ov = decode(ob); ov.objs = [];
+    ov.ground.sort((a, b) => (a.kind === 1 ? -1 : 0) - (b.kind === 1 ? -1 : 0));
+  }
   info = lj.info;
-  await loadTerrain(info.world, info.relevo);
-  for (const [ix, iy] of lj.chunks) chunkIdx.add(ix + '_' + iy);
-  ov = decode(ob); ov.objs = [];
-  ov.ground.sort((a, b) => (a.kind === 1 ? -1 : 0) - (b.kind === 1 ? -1 : 0));
+  await loadTerrain(info.world, info.relevo, DADOS);
   bridgeObjs = bridgeObjects(lj.bridges);
   const lms = CITY.monumentos ? CITY.monumentos(LL2W) : [];
   for (const o of lms) { CUTS.push([o.x, o.y, o.cut]); bridgeObjs.push(o); }
   for (const b of lj.bridges) for (const t of b.towers) CUTS.push([t[0], t[1], 30]);
   life = new Life(lj, CITY);
+  if (CONT) life.dentro = dentro;
   life.craft = localStorage.getItem(CITY.chave + '.aeronave') || 'biplano';
   game = new Game({ life, city: CITY, places: PLACES, LL2W, W2I, chunks, info, toast, openCard, flyTo, S, cam });
   life.after = (g, T, v) => game.draw(g, T, v);
@@ -51,7 +62,7 @@ async function boot() {
   makeCityPattern();
   setupPins(lj);
   buildMinimap();
-  if (!applyHash()) { const [la, lo, z] = CITY.inicio, [x, y] = LL2W(la, lo); [cam.X, cam.Y] = W2I(x, y, H(x, y)); cam.z = z; }
+  if (!await applyHash()) { const [la, lo, z] = CITY.inicio, [x, y] = LL2W(la, lo); await terreno(x - 500, y - 500, x + 500, y + 500); [cam.X, cam.Y] = W2I(x, y, H(x, y)); cam.z = z; }
   const q = new URLSearchParams(location.search);
   if (q.has('noite')) toggleNight();
   if (q.has('maquete')) toggleTilt();
@@ -59,12 +70,27 @@ async function boot() {
   if (q.has('eletrico')) toggleTram();
   if (q.has('colecao')) game.openPanel();
   requestAnimationFrame(frame);
-  fetch('data/net.json').then(r => r.json()).then(net => { life.setNet(net); });
+  if (CONT) {
+    fetch(DADOS + 'trilhos.json').then(r => r.json()).then(t => life.setRail(t));
+    fetch(DADOS + 'nomes.json').then(r => r.json()).then(addNames);
+  } else fetch(DADOS + 'net.json').then(r => r.json()).then(net => { life.setNet(net); });
 }
 
-function applyHash() {
+const dentro = (x, y) => chunkIdx.has(Math.floor((x - info.gx0) / info.chunk) + '_' + Math.floor((y - info.gy0) / info.chunk));
+// ponto do chão no centro do ecrã
+function centro() {
+  let [x, y] = I2W(cam.X, cam.Y);
+  for (let k = 0, x0 = x, y0 = y; k < 4; k++) { const d = H(x, y) * KZ; x = x0 + d; y = y0 + d; }
+  return [x, y];
+}
+
+// #x,y,zoom em metros; no mapa contínuo com um 4.º número. Os links antigos de Dois Córregos usavam outra origem.
+async function applyHash() {
   const h = location.hash.slice(1).split(',').map(Number);
-  if (h.length !== 3 || !h.every(isFinite)) return false;
+  if (h.length !== 3 && h.length !== 4 || !h.every(isFinite)) return false;
+  if (h.length === 3 && CITY.antigo) { const a = CITY.antigo; [h[0], h[1]] = LL2W(a.lat0 - h[1] / a.ky, a.lon0 + h[0] / a.kx); }
+  if (CONT && !dentro(h[0], h[1])) return false;
+  await terreno(h[0] - 500, h[1] - 500, h[0] + 500, h[1] + 500);
   const [X, Y] = W2I(h[0], h[1], H(h[0], h[1])); cam.X = X; cam.Y = Y; cam.z = Math.max(ZMIN, Math.min(ZMAX, h[2]));
   return true;
 }
@@ -75,9 +101,29 @@ function loadChunk(key) {
   chunks.set(key, c);
   trimChunks();
   const [ix, iy] = key.split('_').map(Number);
-  fetch(`data/c/${key}.bin`).then(r => r.arrayBuffer()).then(b => {
+  const cx = info.gx0 + ix * info.chunk, cy = info.gy0 + iy * info.chunk;
+  Promise.all([fetch(`${DADOS}c/${key}.bin`).then(r => r.arrayBuffer()), terreno(cx - 200, cy - 200, cx + 1200, cy + 1200)]).then(([b]) => {
+    if (CONT) for (const o of game.lms) if (o.x > cx - 300 && o.x < cx + 1300 && o.y > cy - 300 && o.y < cy + 1300) o.assenta();
     c.data = prepareChunk(decode(b), ix, iy); c.state = 'ready';
-  }).catch(() => { c.state = 'error'; c.data = { ground: [], lines: [], objs: [] }; });
+  }).catch(() => { c.state = 'error'; c.data = { ground: [], lines: [], objs: [], base: { pts: [0, 0], z: [0] } }; });
+}
+
+// trânsito e pássaros por células de 20 km: entram ao chegar a 5 km, saem a 12 km
+let celulas = null, celT = 0;
+const CEL = 20000, vivas = new Set();
+function celulasPerto(now) {
+  if (!CONT || now - celT < 500) return;
+  celT = now;
+  const [x, y] = life.player ? [life.player.x, life.player.y] : centro();
+  const longe = (i, j) => Math.hypot(Math.max(i * CEL - x, 0, x - (i + 1) * CEL), Math.max(j * CEL - y, 0, y - (j + 1) * CEL));
+  terreno(x - 3000, y - 3000, x + 3000, y + 3000);
+  for (let i = Math.floor(x / CEL) - 1; i <= Math.floor(x / CEL) + 1; i++) for (let j = Math.floor(y / CEL) - 1; j <= Math.floor(y / CEL) + 1; j++) {
+    const k = i + '_' + j;
+    if (!celulas.has(k) || vivas.has(k) || longe(i, j) > 5000) continue;
+    vivas.add(k);
+    fetch(`${DADOS}v/${k}.json`).then(r => r.json()).then(c => { if (vivas.has(k)) life.addCell(k, c); }, () => vivas.delete(k));
+  }
+  for (const k of vivas) if (longe(...k.split('_').map(Number)) > 12000) { vivas.delete(k); life.dropCell(k); }
 }
 
 // Guarda só os blocos perto da câmara: num mapa grande, ficar com todos enche a memória.
@@ -97,7 +143,9 @@ function trimChunks() {
 }
 
 function tileChunks(p, tx, ty) {
-  const X0 = tx * TS / p, X1 = X0 + TS / p, Y0 = ty * TS / p, Y1 = Y0 + TS / p + 490;
+  const X0 = tx * TS / p, X1 = X0 + TS / p;
+  let Y0 = ty * TS / p, Y1 = Y0 + TS / p + 490;
+  if (CONT) { const [a, b] = faixa(X0, X1, Y0, Y0 + TS / p, KZ); Y1 = Y0 + TS / p + b * KZ + 200; Y0 += a * KZ; }
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   for (const [X, Y] of [[X0, Y0], [X1, Y0], [X0, Y1], [X1, Y1]]) {
     const [x, y] = I2W(X, Y);
@@ -127,7 +175,7 @@ function makeTile(p, tx, ty) {
   const g = c.getContext('2d', { willReadFrequently: true });
   let pat = null;
   if (!detail && cityPat) { pat = g.createPattern(cityPat, 'repeat'); pat.setTransform(new DOMMatrix().scale(1 / p)); }
-  renderTile(g, { p, ox: tx * TS / p, oy: ty * TS / p, tx, ty, chunks: cs, objs: bridgeObjs, P, overview: !detail, cityPattern: pat, world: info.world, fields: CITY.interior });
+  renderTile(g, { p, ox: tx * TS / p, oy: ty * TS / p, tx, ty, chunks: cs, objs: bridgeObjs, P, overview: !detail, cityPattern: pat, world: info.world, fields: CITY.interior, dentro });
   tiles.set(tileKey(p, tx, ty), c);
   if (tiles.size > 420) tiles.delete(tiles.keys().next().value);
   return true;
@@ -199,13 +247,13 @@ function drawFrame(now) {
   $('status').textContent = need.length ? `Desenhando ${CITY.nome}… ${need.length}` : '';
   updatePins(view);
   drawMiniView(view);
+  celulasPerto(now);
   updateHud();
   $('cnt').textContent = game.found.size + '/' + game.items.length;
   if (now - S.lastHash > 600 && S.mode === 'free' && !life.player) {
     S.lastHash = now;
-    const [x, y] = I2W(cam.X, cam.Y);
-    const hz = groundZ(x, y), [x2, y2] = [x + hz * KZ, y + hz * KZ];
-    const h = `#${Math.round(x2)},${Math.round(y2)},${cam.z.toFixed(2)}`;
+    const [x2, y2] = centro();
+    const h = `#${Math.round(x2)},${Math.round(y2)},${cam.z.toFixed(2)}${CONT ? ',1' : ''}`;
     if (location.hash !== h) history.replaceState(null, '', h);
   }
 }
@@ -245,6 +293,8 @@ function stepCamera(dt) {
   const w = info.world;
   const xs = [w[0] - w[3], w[2] - w[1]], ys = [(w[0] + w[1]) / 2, (w[2] + w[3]) / 2];
   cam.X = Math.max(xs[0], Math.min(xs[1], cam.X)); cam.Y = Math.max(ys[0] - 3000, Math.min(ys[1] + 2000, cam.Y));
+  // no mapa contínuo a câmara não passeia sobre o papel
+  if (CONT && !pl && !S.anim) { if (dentro(...centro())) S.ok = [cam.X, cam.Y]; else if (S.ok) [cam.X, cam.Y] = S.ok; }
 }
 
 // redesenha por cima de um veículo os prédios que o escondem de quem olha
@@ -291,6 +341,11 @@ function occlude(x, y, z, T, p) {
 
 function flyTo(x, y, z = 2, d = 1.4) {
   const [X, Y] = W2I(x, y, H(x, y));
+  if (Math.hypot(X - cam.X, Y - cam.Y) > 15000) {        // longe demais para deslizar: chega já perto
+    S.anim = null; S.ok = null;
+    Promise.resolve(terreno(x - 1000, y - 1000, x + 1000, y + 1000)).then(() => { [cam.X, cam.Y] = W2I(x, y, H(x, y)); cam.z = z; });
+    return;
+  }
   S.anim = { X0: cam.X, Y0: cam.Y, z0: cam.z, X1: X, Y1: Y, z1: z, t: 0, d };
 }
 
@@ -340,6 +395,7 @@ addEventListener('keydown', e => {
     const pl = life.player;
     if (k === 'r') return life.maneuver('roll');
     if (k === 'l') return life.maneuver('loop');
+    if (k === '5' && CONT) { pl.mult = 10; return toast('Velocidade de cruzeiro: 10×, para ir de cidade em cidade'); }
     if (['1', '2', '3', '4'].includes(k)) { pl.mult = +k; return toast(`Velocidade ${k}×`); }
     if (k === 'v') {
       const i = (CRAFTS.findIndex(c => c.id === pl.craft) + 1) % CRAFTS.length;
@@ -364,7 +420,7 @@ addEventListener('keyup', e => { S.keys.delete(e.key.length === 1 ? e.key.toLowe
 addEventListener('blur', () => S.keys.clear());
 
 // ------------------------------------------------------------- modos
-function centerWorld() { return I2W(cam.X, cam.Y); }
+function centerWorld() { return centro(); }
 function toggleFly() {
   if (S.mode === 'fly') return exitMode();
   exitMode();
@@ -426,7 +482,11 @@ function setupPins(lj) {
     wrap.appendChild(el);
     allPlaces.push({ n, x, y, txt, el, cur: true });
   }
-  for (const [n, x, y, k] of lj.places) if (!allPlaces.some(p => p.n === n)) allPlaces.push({ n, x, y, k });
+  addNames(lj.places);
+}
+function addNames(list) {
+  const tem = new Set(allPlaces.map(p => p.n));
+  for (const [n, x, y, k] of list) if (!tem.has(n)) allPlaces.push({ n, x, y, k });
 }
 function updatePins(v) {
   const show = S.mode === 'free';
@@ -447,6 +507,14 @@ function nearestPlace() {
 let placeIdx = -1;
 function nextPlace(d) {
   const list = allPlaces.filter(p => p.cur);
+  if (CONT) {                                 // segue a linha do trem a partir do lugar mais próximo
+    list.sort((a, b) => a.x + a.y - b.x - b.y);
+    const [x, y] = centro();
+    if (placeIdx < 0 || Math.hypot(list[placeIdx].x - x, list[placeIdx].y - y) > 3000) {
+      let bd = 1e12; list.forEach((p, i) => { const q = Math.hypot(p.x - x, p.y - y); if (q < bd) { bd = q; placeIdx = i; } });
+      if (bd > 400) return list[placeIdx];
+    }
+  }
   placeIdx = (placeIdx + d + list.length) % list.length;
   return list[placeIdx];
 }
@@ -477,7 +545,19 @@ $('q').addEventListener('keydown', e => { if (e.key === 'Enter') { const li = $(
 
 // --------------------------------------------------------------- minimapa
 let mini;
+// mapa contínuo: a imagem já vem pronta e mostra-se uma janela de 30 km à volta da câmara
+function buildMiniLocal() {
+  const o = info.mini, base = new Image();
+  mini = { base, m: o.e, X0: 0, Y0: 0, MW: 240, MH: 160, o };
+  base.src = DADOS + 'mini.png';
+  const c = $('mini'); c.width = mini.MW; c.height = mini.MH;
+  let j = null;
+  const go = e => { if (life.player) return; const r = c.getBoundingClientRect(); S.anim = null; cam.X = j[0] + (e.clientX - r.left) / r.width * mini.MW / o.e; cam.Y = j[1] + (e.clientY - r.top) / r.height * mini.MH / o.e; };
+  c.addEventListener('pointerdown', e => { j = [mini.X0, mini.Y0]; go(e); c.setPointerCapture(e.pointerId); c.onpointermove = go; });
+  c.addEventListener('pointerup', () => { c.onpointermove = null; });
+}
 function buildMinimap() {
+  if (CONT) return buildMiniLocal();
   const w = info.world, corners = [[w[0], w[1]], [w[2], w[1]], [w[0], w[3]], [w[2], w[3]]].map(([x, y]) => W2I(x, y));
   const X0 = Math.min(...corners.map(c => c[0])), X1 = Math.max(...corners.map(c => c[0]));
   const Y0 = Math.min(...corners.map(c => c[1])), Y1 = Math.max(...corners.map(c => c[1]));
@@ -508,7 +588,12 @@ function buildMinimap() {
 function drawMiniView(v) {
   if (!mini) return;
   const g = $('mini').getContext('2d');
-  g.drawImage(mini.base, 0, 0);
+  if (mini.o) {
+    const o = mini.o, px = Math.round((cam.X - o.x) * o.e - mini.MW / 2), py = Math.round((cam.Y - o.y) * o.e - mini.MH / 2);
+    mini.X0 = o.x + px / o.e; mini.Y0 = o.y + py / o.e;
+    g.fillStyle = '#e9e3d2'; g.fillRect(0, 0, mini.MW, mini.MH);
+    if (mini.base.complete && mini.base.naturalWidth) g.drawImage(mini.base, -px, -py);
+  } else g.drawImage(mini.base, 0, 0);
   const w = innerWidth / cam.z * mini.m, h = innerHeight / cam.z * mini.m;
   const x = (cam.X - mini.X0) * mini.m - w / 2, y = (cam.Y - mini.Y0) * mini.m - h / 2;
   game.drawMini(g, (wx, wy) => { const [X, Y] = W2I(wx, wy); return [(X - mini.X0) * mini.m, (Y - mini.Y0) * mini.m]; });
