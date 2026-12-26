@@ -63,8 +63,9 @@ function kit(ctx, T, o, P) {
     if (end) face(end, P3(e * l, -w, z0), P3(e * l, w, z0), P3(e * l, 0, z0 + h));
   };
   // retângulo pintado numa face vertical: 'u' (face virada a ±u, em u fixo) ou 'v'
-  const pane = (side, u, v, w, z0, z1, col) => {
-    const n = side === 'u' ? (ca + sa) * Math.sign(u || 1) : (ca - sa) * Math.sign(v || 1);
+  // `lado` (±1): para que lado a face olha, quando a peça não está no centro
+  const pane = (side, u, v, w, z0, z1, col, lado) => {
+    const n = side === 'u' ? (ca + sa) * (lado || Math.sign(u || 1)) : (ca - sa) * (lado || Math.sign(v || 1));
     if (n <= 0) return;
     const a = side === 'u' ? at(u, v - w / 2) : at(u - w / 2, v), b = side === 'u' ? at(u, v + w / 2) : at(u + w / 2, v);
     const q = [T(a[0], a[1], o.z + z0), T(b[0], b[1], o.z + z0), T(b[0], b[1], o.z + z1), T(a[0], a[1], o.z + z1)];

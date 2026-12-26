@@ -15,6 +15,9 @@ const LIST = [
   ['Bondinho do Monte Serrat', -23.93842, -46.32978, 0.1, 40, bondinho, 0, 110],
   ['Cassino do Monte Serrat', -23.93919, -46.33024, 16, 18, cassino, 0.64, 34],
   ['Ponte Pênsil', -23.97546, -46.38883, 60, 24, pensil, 1.67, 125],
+  ['Basílica de Aparecida', -22.85046, -45.23376, 75, 109, basilica, 0.165, 125],
+  ['Passarela da Fé', -22.8485, -45.23165, 0.1, 40, passarela, 0, 260],
+  ['Basílica Velha', -22.84740, -45.22968, 14, 32, basilicaVelha, 1.19, 30],
 ];
 export const landmarkObjects = LL2W => miniatures(LIST, LL2W);
 
@@ -99,9 +102,9 @@ function museuCafe(ctx, T, o, p, P, k) {
   for (const [a, b, w, c] of G) k.box(u, v, w, w, a, b, c);
   k.pyr(u, v, 5.6, 5.6, 36.8, 5.4, D); k.box(u, v, 0.4, 0.4, 41, 44, P.stoneDk);
   if (p >= 1) {
-    for (const [f, a, b, w] of [['u', u + 4.85, v, 3], ['v', u, v - 4.85, 3]]) { k.pane(f, a, b, w, 0, 4.6, V); k.pane(f, a, b, 2, 8, 11, V); k.pane(f, a, b, 2, 13, 18, V); }
-    for (const [f, a, b] of [['u', u + 3.85, v], ['v', u, v - 3.85]]) { k.pane(f, a, b, 4, 23.4, 27.4, night(P) ? P.lit : '#fffdf4'); k.pane(f, a, b, 0.6, 25.2, 27, '#3a3a3a'); }
-    for (const [f, a, b] of [['u', u + 2.95, v], ['v', u, v - 2.95]]) k.pane(f, a, b, 2, 30.6, 35, V);
+    for (const [f, a, b, w] of [['u', u + 4.85, v, 3], ['v', u, v - 4.85, 3]]) { const s = f === 'u' ? 1 : -1; k.pane(f, a, b, w, 0, 4.6, V, s); k.pane(f, a, b, 2, 8, 11, V, s); k.pane(f, a, b, 2, 13, 18, V, s); }
+    for (const [f, a, b] of [['u', u + 3.85, v], ['v', u, v - 3.85]]) { const s = f === 'u' ? 1 : -1; k.pane(f, a, b, 4, 23.4, 27.4, night(P) ? P.lit : '#fffdf4', s); k.pane(f, a, b, 0.6, 25.2, 27, '#3a3a3a', s); }
+    for (const [f, a, b] of [['u', u + 2.95, v], ['v', u, v - 2.95]]) k.pane(f, a, b, 2, 30.6, 35, V, f === 'u' ? 1 : -1);
   }
 }
 
@@ -151,4 +154,61 @@ function pensil(ctx, T, o, p, P, k) {
     fio([q(u, -4.6, 9), q(u, 4.6, 19)], 0.35); fio([q(u, 4.6, 9), q(u, -4.6, 19)], 0.35); fio([q(u, -4.6, 20), q(u, 4.6, 20)], 0.6); fio([q(u, -4.6, 9), q(u, 4.6, 9)], 0.6);
   };
   torre(-90); lado(3.9); k.box(0, 0, 188, 7.6, 0.2, 1.4, M); lado(-3.9); torre(90);
+}
+
+// Basílica de Aparecida: cruz grega de tijolo com quatro fachadas claras de mosaico, cúpula de cobre a 70 m e torre de 109 m
+function basilica(ctx, T, o, p, P, k) {
+  const C = tom(P, ['#b98a68', '#d0a27e', '#dcb492'], ['#4d3a30', '#5b463a', '#665045']), M = tom(P, ['#d9cdb8', '#efe6d4', '#f7f0e2'], ['#59544a', '#676156', '#716b5f']);
+  const R = tom(P, ['#8b8f98', '#6f737c'], ['#363941', '#2c2f36']), V = vidro(P, '#4a5a70'), G = tom(P, ['#5f7f74', '#76988b', '#8fae9f'], ['#2c3f3a', '#354b45', '#3f5650']);
+  // roda = corte redondo da cúpula: elipse escura com a metade iluminada por cima
+  const roda = (r, z, h, c) => {
+    const [x, y] = T(o.x, o.y, o.z + z), [, y1] = T(o.x, o.y, o.z + z + h), a = r * Math.SQRT2 * p, b = a / 2;
+    for (const [f, d, e] of [[0, Math.PI, c[0]], [Math.PI * 0.42, Math.PI, c[1]]]) { ctx.fillStyle = e; ctx.beginPath(); ctx.ellipse(x, y, a, b, 0, f, d); ctx.ellipse(x, y1, a, b, 0, d, f, true); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle = c[2]; ctx.beginPath(); ctx.ellipse(x, y1, a, b, 0, 0, 7); ctx.fill();
+  };
+  k.box(0, 0, 122, 122, -5, 7, C);                                    // capelas baixas entre os braços
+  const braco = (u, v, L, W, eixo) => {
+    k.box(u, v, eixo ? W + 18 : L, eixo ? L : W + 18, 7, 18, C);
+    k.box(u, v, eixo ? W : L, eixo ? L : W, 7, 32, C);
+    // telhado: a cumeeira acompanha o braço
+    if (eixo) { for (let i = 0; i < 6; i++) k.box(u, v, W * (1 - i / 6), L, 32 + i * 1.6, 33.6 + i * 1.6, i === 5 ? R[0] : [R[1], R[0], R[0]]); } else k.gable(u, v, L, W, 32, 9.6, R, M[1]);
+  };
+  const fachada = (f, s) => {                                          // moldura clara e o grande vitral em arco
+    const u = f === 'u' ? s * 82 : 0, v = f === 'v' ? s * 82 : 0;
+    k.box(u, v, f === 'u' ? 5 : 45, f === 'u' ? 45 : 5, -3, 33, M);
+    for (let i = 0; i < 6; i++) { const w = 45 * (1 - (i + 0.5) / 6); k.box(u, v, f === 'u' ? 5 : w, f === 'u' ? w : 5, 33 + i * 1.6, 34.6 + i * 1.6, M); }
+    const a = f === 'u' ? u + s * 2.55 : 0, b = f === 'v' ? v + s * 2.55 : 0;
+    for (const [w, z0, z1] of [[21, 3, 24], [18, 24, 27], [13, 27, 29.4], [6, 29.4, 30.6]]) k.pane(f, a, b, w, z0, z1, V);
+    if (p >= 1) for (const d of [-16, 16]) for (let z = 5; z < 30; z += 6) k.pane(f, f === 'u' ? a : d, f === 'v' ? b : d, 5, z, z + 3.4, tom(P, z % 12 < 6 ? '#b98f5e' : '#8fa3a8', '#4a463e'));
+  };
+  fachada('v', -1); braco(0, -51, 60, 40, true); fachada('u', -1); braco(-51, 0, 60, 40, false);
+  // a torre fica atrás, junto ao braço norte
+  k.box(-54, -70, 24, 24, -3, 98, C); k.box(-54, -70, 26, 26, 98, 100, C); k.box(-54, -70, 25, 25, 100, 101, R[0]); k.box(-54, -70, 0.8, 0.8, 101, 109, P.stoneDk); k.box(-54, -70, 4, 0.8, 106, 106.8, P.stoneDk);
+  if (p >= 0.5) for (let z = 8; z < 94; z += 7) for (const d of [-8, -4, 0, 4, 8]) { k.pane('u', -41.95, -70 + d, 2, z, z + 4.6, V, 1); k.pane('v', -54 + d, -57.95, 2, z, z + 4.6, V, 1); }
+  braco(51, 0, 60, 40, false); braco(0, 51, 60, 40, true);
+  k.box(0, 0, 40, 40, 30, 39, C);
+  roda(20, 38, 10, C); if (p >= 1) for (let a = 0.15; a < Math.PI; a += 0.3) { const [x, y] = T(o.x, o.y, o.z + 41); ctx.fillStyle = V; ctx.fillRect(Math.round(x + Math.cos(a) * 20 * Math.SQRT2 * p) - p, Math.round(y + Math.sin(a) * 10 * Math.SQRT2 * p - 4 * p), 2 * p, 3.4 * p); }
+  for (let i = 0; i < 12; i++) roda(20 * Math.cos(i / 12 * 1.45), 48 + 17 * Math.sin(i / 12 * 1.45), 17 * (Math.sin((i + 1) / 12 * 1.45) - Math.sin(i / 12 * 1.45)) + 0.2, G);
+  roda(3, 64.5, 4.5, C); k.box(0, 0, 0.5, 0.5, 69, 74, P.stoneDk);
+  fachada('u', 1); fachada('v', 1);
+}
+basilica.livre = [[0, 0, 125], [70, 70, 60]];
+
+// Passarela da Fé: 392 m em curva, com grades azuis, da igreja velha à nova
+const FE = [[317, -360], [299, -356], [288, -354], [277, -352], [266, -348], [257, -343], [247, -335], [237, -325], [229, -314], [223, -301], [219, -289], [215, -262], [211, -235], [207, -208], [203, -181], [199, -154], [194, -124], [191, -110], [186, -100], [180, -90], [173, -84], [163, -77], [125, -60]];
+function passarela(ctx, T, o, p, P) {
+  const Q = FE.map(([x, y]) => [o.x + x - 220, o.y + y + 210]), z0 = H(...Q[0]) + 3, z1 = H(...Q.at(-1)) + 4, n = Q.length;
+  const S = Q.map(([x, y], i) => [x, y, Math.max(H(x, y) + 3, z0 + (z1 - z0) * i / (n - 1))]);
+  const linha = (dz, larg, cor, dx = 0) => { ctx.strokeStyle = cor; ctx.lineWidth = Math.max(1, larg * p); ctx.lineJoin = 'round'; ctx.beginPath(); S.forEach((s, i) => { const [a, b] = T(s[0] + dx, s[1] - dx, s[2] + dz); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.stroke(); };
+  for (let i = 2; i < n; i += 3) { const [x, y, z] = S[i], a = T(x, y, z - 1), b = T(x, y, H(x, y)); if (b[1] - a[1] < 3 * p) continue; ctx.fillStyle = tom(P, '#b9b5ab', '#4b4a46'); ctx.fillRect(Math.round(a[0] - 1.6 * p), a[1], Math.max(1, 3.2 * p), b[1] - a[1]); }
+  linha(-1.2, 8, tom(P, '#a9a59b', '#45443f')); linha(0, 7, tom(P, '#cbc6ba', '#575550')); linha(1.6, 1, tom(P, '#2f5f9e', '#1d3557'), -2.6); linha(1.6, 1, tom(P, '#3d74b8', '#24426c'), 2.6);
+}
+
+// Basílica Velha: fachada branca com cantos de pedra e duas torres
+function basilicaVelha(ctx, T, o, p, P, k) {
+  const W = tom(P, ['#e2ddd0', '#f6f2e8', '#fdfbf5'], ['#625e55', '#716d63', '#7b776c']), D = tom(P, ['#a8926c', '#bfa980', '#cdb88f'], ['#494030', '#554a39', '#5f5441']), R = TELHA(P), V = vidro(P);
+  k.box(-3, 0, 38, 17, 0, 12, W); k.gable(-3, 0, 39, 18, 12, 5, R, W[1]);
+  k.box(19, 0, 5, 8, 0, 14, W); k.gable(19, 0, 5.4, 9, 14, 4.5, D, W[1]);
+  for (const v of [-7, 7]) { k.box(19, v, 6, 6, 0, 20, W); for (const z of [12.6, 20]) k.box(19, v, 6.9, 6.9, z, z + 0.9, D); k.pyr(19, v, 4.6, 4.6, 20.9, 8, D); k.box(19, v, 0.3, 0.3, 28, 31, P.stoneDk); if (p >= 1) for (const [a, b] of [[1, 5], [7, 10.5], [15, 18.5]]) { k.pane('u', 22.05, v, 2, a, b, V); k.pane('v', 19, v - 3.05, 2, a, b, V, -1); } }
+  if (p >= 1) { k.pane('u', 21.55, 0, 3, 0, 5, '#5a3a26'); k.pane('u', 21.55, 0, 2, 8, 11, V); for (let u = -20; u < 14; u += 5) k.pane('v', u, -8.55, 1.8, 5, 9, V); }
 }
