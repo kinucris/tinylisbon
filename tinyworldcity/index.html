@@ -78,6 +78,7 @@
   @media (max-width: 860px) {
     #cities { grid-template-columns: 1fr; } .city .art { height: 170px; }
     .cols { grid-template-columns: minmax(0, 1fr); } #ad { margin-inline: auto; }
+    #ad:has(ins):not(:has(ins[data-ad-status=filled])) { height: 0; padding: 0; margin-top: -28px; overflow: hidden; }
     .land { margin-top: 44px; padding: 40px 0; }
   }
   @media (prefers-reduced-motion: reduce) { .open { transition: none; } }
