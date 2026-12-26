@@ -67,7 +67,9 @@
   #route { display: block; width: 100%; max-width: 660px; height: auto; margin-top: 8px; }
   #ad { background: var(--paper); border-radius: 12px; padding: 4px 8px 8px; width: 316px; max-width: 100%; }
   #ad small { display: block; text-align: center; font-size: 11px; color: var(--mut); }
-  #ad-box { width: 300px; height: 250px; max-width: 100%; }
+  #ad-box { width: 300px; min-height: 250px; max-width: 100%; }
+  #ad:has(ins):not(:has(ins[data-ad-status=filled])) { visibility: hidden; }
+  #ad:has(ins[data-ad-status=unfilled]) { display: none; }
   #ad-box.demo { display: grid; place-items: center; border: 2px dashed #cfc4ad; border-radius: 6px; color: var(--mut); font-size: 14px; }
   footer { background: var(--deep); padding: 24px 0 30px; font-size: 14px; }
   footer p { margin: 0; }
