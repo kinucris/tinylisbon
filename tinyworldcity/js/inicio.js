@@ -11,7 +11,7 @@ const EN = {
   bld: 'countryside buildings', soil: 'land cover', sp: 'The capital, the ABC region, Guarulhos and Osasco: 4.3 million buildings, from Paulista Avenue to the Billings reservoir.', spF: 'Fly over São Paulo',
   cp: 'Halfway there: the 1888 railway station, the Sirius particle accelerator, the planes at Viracopos and the Crooked Bridge in Jundiaí.', cpF: 'Fly over Campinas',
   one: 'Dois Córregos, Campinas and São Paulo share one map: you can fly from one to the other without stopping.',
-  touch: 'Flying is keyboard only: open this on a computer to take the controls.',
+  touch: 'On your phone, fly with the on-screen stick. The full-screen button sits next to the speed bar.',
   howT: 'How to play',
   how: 'Each city hides historic places. Fly into the golden ring around one to keep its piece and read its story. Lisbon has 50 azulejos, the painted tiles. The São Paulo map has 131 pieces: coffee beans in the countryside and pisos paulistas, the city\'s own paving tiles, in the capital. The game itself is still in Portuguese.',
   k1: 'turn', k2: 'climb and descend', k3: 'speed, from 1 to 4 times', k6: 'cruise, 10 times, to go from city to city on the São Paulo map', k4: 'barrel roll and loop', k5: 'switch between biplane, seaplane and flying saucer',
@@ -92,9 +92,6 @@ function drawSky(ms) {
 }
 if (still) { drawSky(0); addEventListener('resize', () => drawSky(0)); }
 else { const loop = ms => { drawSky(ms); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
-
-// sem teclado não há voo: abre a cidade em modo de passeio
-if (matchMedia('(hover: none) and (pointer: coarse)').matches) { document.getElementById('lx').href = 'lisboa/'; document.getElementById('dcl').href = 'doiscorregos/'; document.getElementById('spl').href = 'saopaulo/'; document.getElementById('cpl').href = 'campinas/'; }
 
 setupAd();
 if (document.getElementById('ad').classList.contains('hide')) document.getElementById('cols').classList.add('solo');

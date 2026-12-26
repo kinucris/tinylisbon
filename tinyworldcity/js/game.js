@@ -58,7 +58,7 @@ export class Game {
 
   startFlight() {
     this.flying = true;
-    if (matchMedia('(hover: none) and (pointer: coarse)').matches) this.toast('No celular o avião segue em frente. Para pilotar, abra num computador com teclado.', 6000);
+    if (matchMedia('(hover: none) and (pointer: coarse)').matches) this.toast('Aponte o manche para onde quer ir e entre nos círculos dourados.', 5000);
     else if (this.found.size === 0 && this.st.time === 0) this.toast(`${this.items.length} ${this.it.varios} em ${this.city.nome}: entre no círculo dourado de cada um. ← → virar · ↑ ↓ altura · Shift acelerar`, 6000);
     else this.toast(`${cap(this.it.varios)}: ${this.found.size}/${this.items.length} · C abre a coleção`);
   }
@@ -128,7 +128,7 @@ export class Game {
     const near = this.nearest(pl);
     const dist = near ? (near.d > 1000 ? (near.d / 1000).toFixed(1) + ' km' : Math.round(near.d) + ' m') : '';
     return `<b>✈ ${Math.round(pl.z - pl.zg)} m</b> <span class="sep"></span> ${this.it.icone} <b>${this.found.size}/${this.items.length}</b> <span class="sep"></span> ⭐ ${this.st.points} <span class="sep"></span> ⏱ ${fmt(this.st.time)}` +
-      (near ? `<br><small>Próximo: ${near.it.n} · ${dist} · siga a seta</small>` : '') +
+      (near ? `<br><small>Próximo: ${near.it.n} · ${dist}<span class="seta"> · siga a seta</span></small>` : '') +
       `<small class="teclas"><br><kbd>←</kbd><kbd>→</kbd> virar · <kbd>↑</kbd><kbd>↓</kbd> altura · <kbd>1</kbd>–<kbd>${this.city.continuo ? 5 : 4}</kbd> velocidade (${pl.mult || 1}×) · <kbd>R</kbd> giro · <kbd>L</kbd> looping · <kbd>V</kbd> aeronave · <kbd>C</kbd> coleção · <kbd>Esc</kbd> pousar</small>`;
   }
 

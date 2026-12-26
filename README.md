@@ -25,7 +25,7 @@ com 6,1 milhões de prédios e 131 peças para encontrar. O plano é completar o
 
 ## Como jogar
 
-O voo é todo pelo teclado, então abra num computador. No celular dá para passear pelo mapa.
+No celular, pilote pelo manche na tela. No computador, pelo teclado:
 
 | Tecla | Ação |
 |---|---|
@@ -38,6 +38,7 @@ O voo é todo pelo teclado, então abra num computador. No celular dá para pass
 | `V` | trocar de aeronave: biplano, hidroavião ou disco voador |
 | `C` | coleção e ranking |
 | `N` · `T` | noite · efeito maquete |
+| `F` | tela cheia |
 | `/` | procurar um lugar |
 | `M` | escolher outra cidade |
 
@@ -105,7 +106,7 @@ Streets, buildings, rivers and hills come from open maps. There are no pre-rende
 downloads compact vectors and paints the city as you go. You can fly over Lisbon and over
 the countryside of São Paulo state, Brazil, in one continuous map from Bauru to Greater São Paulo, through Dois Córregos and Campinas.
 
-Flying is keyboard only: `P` to take off, arrows to steer and climb, `1` to `4` for speed (`5` to cruise at 10x on the São Paulo map), `R` and
+On a phone, use the on-screen stick. On a computer: `P` to take off, arrows to steer and climb, `1` to `4` for speed (`5` to cruise at 10x on the São Paulo map), `R` and
 `L` for a roll and a loop, `V` to switch aircraft. Fly into the golden ring over each historic
 place to keep its piece and read its story. The home page is in Portuguese and English; the game
 itself is still in Portuguese.

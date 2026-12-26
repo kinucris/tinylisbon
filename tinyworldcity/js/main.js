@@ -1,4 +1,5 @@
 // TinyLisbon — câmara, ladrilhos, entrada, interface.
+import { controles, telaCheia, virar } from './toque.js';
 import { decode, prepareChunk, bridgeObjects, renderTile, makePalette, makeT, drawBuilding, pip, TS, KZ, CUTS } from './render.js';
 import { CRAFTS, setFlag } from './aircraft.js';
 import { Life } from './life.js';
@@ -275,8 +276,8 @@ function stepCamera(dt) {
   } else if (pl) {
     const k = S.keys;
     const L = k.has('ArrowLeft') || k.has('a'), R = k.has('ArrowRight') || k.has('d'), U = k.has('ArrowUp') || k.has('w'), D = k.has('ArrowDown') || k.has('s');
-    pl.steer = (R ? 1 : 0) - (L ? 1 : 0);
-    pl.thr = (U ? 1 : 0) - (D ? 1 : 0);
+    pl.steer = S.stick ? virar(S.stick, pl.hd) : (R ? 1 : 0) - (L ? 1 : 0);
+    pl.thr = S.sobe || (U ? 1 : 0) - (D ? 1 : 0);
     const [X, Y] = W2I(pl.x, pl.y, pl.z);
     const f = Math.min(1, dt * 4);
     cam.X += (X - cam.X) * f; cam.Y += (Y - cam.Y) * f;
@@ -397,17 +398,14 @@ addEventListener('keydown', e => {
     if (k === 'l') return life.maneuver('loop');
     if (k === '5' && CONT) { pl.mult = 10; return toast('Velocidade de cruzeiro: 10×, para ir de cidade em cidade'); }
     if (['1', '2', '3', '4'].includes(k)) { pl.mult = +k; return toast(`Velocidade ${k}×`); }
-    if (k === 'v') {
-      const i = (CRAFTS.findIndex(c => c.id === pl.craft) + 1) % CRAFTS.length;
-      pl.craft = life.craft = CRAFTS[i].id; localStorage.setItem(CITY.chave + '.aeronave', pl.craft);
-      return toast(`Aeronave: ${CRAFTS[i].nome}`);
-    }
+    if (k === 'v') return trocaAeronave();
   }
   if (k === 'p') toggleFly();
   else if (k === 'm') { game.save(); location.href = '../'; }
   else if (k === 'e') { if (S.mode === 'tram') { S.mode = 'free'; } toggleTram(); }
   else if (k === 'n') toggleNight();
   else if (k === 't') toggleTilt();
+  else if (k === 'f') cheia.alterna();
   else if (k === 'c') game.openPanel();
   else if (k === 'Escape') { if (!$('card').classList.contains('hide')) closeCard(); else exitMode(); }
   else if (k === '/') { e.preventDefault(); $('q').focus(); }
@@ -421,6 +419,12 @@ addEventListener('blur', () => S.keys.clear());
 
 // ------------------------------------------------------------- modos
 function centerWorld() { return centro(); }
+function trocaAeronave() {
+  const pl = life.player; if (!pl) return;
+  const i = (CRAFTS.findIndex(c => c.id === pl.craft) + 1) % CRAFTS.length;
+  pl.craft = life.craft = CRAFTS[i].id; localStorage.setItem(CITY.chave + '.aeronave', pl.craft);
+  toast(`Aeronave: ${CRAFTS[i].nome}`);
+}
 function toggleFly() {
   if (S.mode === 'fly') return exitMode();
   exitMode();
@@ -428,6 +432,7 @@ function toggleFly() {
   life.startFly(x, y);
   S.mode = 'fly'; document.body.classList.add('playing');
   $('btn-fly').classList.add('on');
+  if (TOQUE) (toque ||= controles({ S, life, game, city: CITY, sair: exitMode, aeronave: trocaAeronave, cheia })).comeca();
   game.startFlight();
 }
 function toggleTram() {
@@ -608,6 +613,9 @@ $('btn-coll').onclick = () => game.openPanel();
 $('btn-tram').onclick = toggleTram;
 if (!CITY.eletrico) $('btn-tram').classList.add('hide');
 $('btn-night').onclick = toggleNight;
+let toque = null;
+const cheia = telaCheia(toast);
+{ const b = document.createElement('button'); b.id = 'btn-cheia'; b.title = 'Tela cheia'; b.dataset.k = 'F'; $('btn-tilt').after(b); cheia.liga(b); }
 $('btn-tilt').onclick = toggleTilt;
 $('btn-share').onclick = () => {
   const url = `${location.origin}${location.pathname}${location.hash}`;

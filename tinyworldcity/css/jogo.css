@@ -102,5 +102,33 @@ body.night { background: #14223c; }
   #card h2, #card-e { margin-right: 44px; }
   #hud { width: max-content; max-width: calc(100vw - 24px); }
   body:not(.playing) #hud { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  body.playing #tools { display: none; }
+  body.playing #tools, body.playing #modes, body.playing #minip { display: none; }
+  #panel, #about { z-index: 5; }
+  #hud .seta { display: none; } #hud small { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+  #panel { max-height: calc(100dvh - 24px); }
+  #tools { max-height: calc(100dvh - 24px); overflow-y: auto; }
+  /* durante o voo os avisos ficam em cima, longe dos dedos */
+  body.playing #hud { top: calc(8px + env(safe-area-inset-top)); padding: 6px 14px; font-size: 13px; }
+  body.playing #card { top: calc(128px + env(safe-area-inset-top)); bottom: auto; padding: 10px 12px 12px; font-size: 13px; }
+  body.playing #toast { top: calc(128px + env(safe-area-inset-top)); bottom: auto; width: max-content; }
+}
+/* controles na tela (js/toque.js) */
+#toque { display: none; }
+body.playing #toque { display: block; }
+#toque, #toque * { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+#toque button { border: 0; background: var(--ui); color: var(--ink); display: grid; place-items: center; font-size: 19px; }
+#tq-topo { top: calc(70px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 3px 5px; border-radius: 99px; }
+#toque #tq-topo button { width: 44px; height: 44px; border-radius: 50%; background: transparent; }
+#tq-topo label { display: flex; align-items: center; gap: 6px; height: 44px; }
+#tq-vel { width: 96px; height: 44px; margin: 0; accent-color: var(--az); } #tq-v { width: 28px; font-size: 13px; }
+#tq-m { position: fixed; left: calc(20px + env(safe-area-inset-left)); bottom: calc(26px + env(safe-area-inset-bottom)); width: 136px; height: 136px; border-radius: 50%; background: rgba(255,253,247,.55); box-shadow: var(--sh), inset 0 0 0 3px rgba(255,253,247,.9); display: grid; place-items: center; }
+#tq-m i { width: 62px; height: 62px; border-radius: 50%; background: var(--yl); box-shadow: 0 3px 8px #0005; pointer-events: none; }
+#tq-b { position: fixed; right: calc(18px + env(safe-area-inset-right)); bottom: calc(26px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: 58px 58px; gap: 12px; }
+#toque #tq-b button { width: 58px; height: 58px; border-radius: 50%; box-shadow: var(--sh); }
+#toque #tq-b button:active, #toque #tq-b button.on { background: var(--yl); }
+@media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+  body.playing #hud { left: calc(12px + env(safe-area-inset-left)); transform: none; max-width: calc(50vw - 24px); }
+  #tq-topo { top: calc(8px + env(safe-area-inset-top)); left: auto; right: calc(12px + env(safe-area-inset-right)); transform: none; }
+  body.playing #card, body.playing #toast { top: 72px; width: min(460px, calc(100vw - 350px)); }
+  #card p { max-height: 40vh; overflow: auto; }
 }
