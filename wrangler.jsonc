@@ -1,7 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tinyworldcity",
+  "main": "servidor/ranking.js",
   "compatibility_date": "2026-12-17",
   "observability": { "enabled": true },
-  "assets": { "directory": ".", "not_found_handling": "404-page" }
+  // só o ranking passa pelo programa; o mapa e as páginas são ficheiros, servidos direto e sem limite
+  "assets": { "directory": ".", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/tinyworldcity/api/*"] },
+  "d1_databases": [{ "binding": "BANCO", "database_name": "tinyworld-ranking", "database_id": "64ece845-6706-45a4-8d7a-faaeeada18c9" }],
+  "ratelimits": [{ "name": "LIMITE", "namespace_id": "4001", "simple": { "limit": 20, "period": 60 } }]
 }

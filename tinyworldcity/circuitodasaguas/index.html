@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tiny World">
+<title>Atibaia e o Circuito das Águas · Tiny World</title>
+<meta name="description" content="Atibaia, Bragança Paulista, Socorro, Águas de Lindóia, Serra Negra, Amparo e Pedreira em pixel art isométrica, com o relevo da serra. Voe sobre elas de graça.">
+<meta name="google-adsense-account" content="ca-pub-8983617285216814">
+<link rel="canonical" href="https://elvismoraes.com/tinyworldcity/circuitodasaguas/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%233d7ea6'/><rect x='3' y='6' width='10' height='5' fill='%23f7c613'/><rect x='3' y='5' width='10' height='2' fill='%23fbf3d9'/><rect x='4' y='8' width='2' height='2' fill='%233d4652'/><rect x='7' y='8' width='2' height='2' fill='%233d4652'/><rect x='10' y='8' width='2' height='2' fill='%233d4652'/></svg>">
+<link rel="stylesheet" href="../css/jogo.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div class="tilt-b" id="tilt-t"></div><div class="tilt-b" id="tilt-b"></div>
+<div id="pins"></div>
+
+<div id="top" class="panel">
+  <h1><a href="../" title="Escolher outra cidade">tiny<span>águas</span></a></h1>
+  <div id="search"><input id="q" placeholder="Procurar um lugar…" autocomplete="off"><ul id="res"></ul></div>
+  <kbd>/</kbd>
+</div>
+
+<div id="tools" class="panel">
+  <button id="btn-home" title="Escolher outra cidade" data-k="M">🌍</button>
+  <hr>
+  <button id="btn-zin" title="Aproximar" data-k="+">＋</button>
+  <button id="btn-zout" title="Afastar" data-k="−">－</button>
+  <hr>
+  <button id="btn-night" title="Noite" data-k="N">🌙</button>
+  <button id="btn-tilt" title="Efeito maquete" data-k="T">🔍</button>
+  <button id="btn-coll" title="Coleção de peças paulistas" data-k="C">☕</button>
+  <button id="btn-share" title="Copiar link deste lugar" data-k="link">🔗</button>
+  <button id="btn-info" title="Sobre e teclas" data-k="?">ⓘ</button>
+</div>
+
+<div id="modes">
+  <button id="btn-fly" class="pri" title="Voar e coletar peças paulistas">✈️ Voar <span class="cnt" id="cnt">0</span> <kbd>P</kbd></button>
+  <button id="btn-tram" class="hide">🚋</button>
+</div>
+
+<div id="minip" class="panel"><canvas id="mini"></canvas></div>
+<div id="credit">Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · prédios <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps</a> · relevo © Copernicus · solo © ESA WorldCover</div>
+<div id="status">Carregando Atibaia…</div>
+<div id="hud" class="panel hide"></div>
+<div id="toast" class="panel hide"></div>
+<div id="panel" class="panel hide"></div>
+
+<div id="card" class="panel hide"><button class="ib x" id="card-x" title="Fechar (Esc)">✕</button><div id="card-e"></div><h2 id="card-t"></h2><p id="card-p"></p></div>
+
+<div id="about" class="panel hide">
+  <button class="ib x" id="about-x" title="Fechar">✕</button>
+  <h2>Atibaia e o Circuito das Águas</h2>
+  <p>Um mapa só, pelos caminhos do trem. São mais de 56 mil km² do estado de São Paulo, do rio Paraná ao mar e de Santa Fé do Sul a Cananéia. Dá para voar de uma cidade a outra sem parar; entre os caminhos ainda há partes por desenhar. Tudo é desenhado no seu navegador a partir de dados abertos, com o relevo real.</p>
+  <p><b>O jogo:</b> 339 peças giram sobre lugares históricos: grãos de café no interior, no litoral e no Vale, e pisos paulistas, a calçada criada por Mirthes Bernardes, na capital. Aperte <kbd>P</kbd> para voar e entre no círculo dourado de cada uma. Cada peça abre a ficha do lugar e soma pontos; coletar duas em menos de um minuto dá bônus.</p>
+  <p><b>No celular:</b> toque em Voar e aponte o manche para onde quer ir. Os botões da direita sobem, descem e fazem as manobras; a barra de cima muda a velocidade.</p>
+  <p><b>Teclas:</b> <kbd>←↑→↓</kbd> mover ou pilotar · <kbd>P</kbd> voar · <kbd>1</kbd>–<kbd>4</kbd> velocidade · <kbd>R</kbd> giro · <kbd>L</kbd> looping · <kbd>V</kbd> aeronave · <kbd>Shift</kbd> acelerar · <kbd>Enter</kbd> ficha do lugar · <kbd>Tab</kbd> próximo lugar · <kbd>C</kbd> coleção · <kbd>N</kbd> noite · <kbd>T</kbd> maquete · <kbd>F</kbd> tela cheia · <kbd>/</kbd> procurar · <kbd>M</kbd> outra cidade · <kbd>Esc</kbd> sair</p>
+  <p style="font-size:12px;color:#7d7468">A altura vem dos dados para boa parte dos prédios da capital; onde falta, e em quase todo o interior, é estimada pela área. O desenho dos talhões é ilustrativo. Dados © colaboradores do OpenStreetMap e Overture Maps Foundation (ODbL), com contornos do Google Open Buildings (CC BY 4.0) e da Microsoft · Copernicus GLO-30 © DLR/Airbus, ESA · © ESA WorldCover project 2021, com dados Copernicus Sentinel (CC BY 4.0).</p>
+</div>
+
+<script type="module" src="../js/main.js"></script>
+</body>
+</html>

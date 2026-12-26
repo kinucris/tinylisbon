@@ -24,9 +24,16 @@ baixa vetores compactos e pinta cada pedaço da cidade na hora. Não precisa ins
 | [Sorocaba e Itu](https://elvismoraes.com/tinyworldcity/sorocaba/) | No ar | Barueri, São Roque, Sorocaba, Itu, Salto, Indaiatuba e Piracicaba |
 | [Araraquara e Barretos](https://elvismoraes.com/tinyworldcity/araraquara/) | No ar | São Carlos, Araraquara, Matão, Taquaritinga, Bebedouro e o Parque do Peão |
 | [Marília e Araçatuba](https://elvismoraes.com/tinyworldcity/marilia/) | No ar | Garça, Marília, Assis, Ourinhos, Lins, Penápolis, Birigui e Araçatuba |
+| [Ribeirão Preto e Franca](https://elvismoraes.com/tinyworldcity/ribeiraopreto/) | No ar | O Theatro Pedro II, o moinho de Holambra, a casa de Portinari e a academia dos pilotos da Força Aérea |
+| [Circuito das Águas](https://elvismoraes.com/tinyworldcity/circuitodasaguas/) | No ar | A Pedra Grande de Atibaia, Bragança, Socorro, Águas de Lindóia, Serra Negra, Amparo e Pedreira |
+| [São José do Rio Preto](https://elvismoraes.com/tinyworldcity/riopreto/) | No ar | A represa e a catedral de Rio Preto, Catanduva, Olímpia do folclore, Votuporanga e Santa Fé do Sul |
+| [Presidente Prudente](https://elvismoraes.com/tinyworldcity/prudente/) | No ar | O extremo oeste: Tupã, Dracena, Andradina e Ilha Solteira, até as praias do rio Paraná |
+| [Botucatu e Itapetininga](https://elvismoraes.com/tinyworldcity/botucatu/) | No ar | A serra de Botucatu, Avaré, a Barra Bonita do Tietê, Boituva, Tatuí da música e o sul até Itararé |
+| [Litoral norte](https://elvismoraes.com/tinyworldcity/litoralnorte/) | No ar | Ubatuba, Caraguatatuba, São Sebastião e as montanhas de Ilhabela, entre a serra e o mar |
+| [Vale do Ribeira](https://elvismoraes.com/tinyworldcity/valedoribeira/) | No ar | Registro, Iguape, Ilha Comprida, Cananéia e a Caverna do Diabo, entre o rio, a mata e o mar |
 
-Todas, menos Lisboa, são entradas para **um mapa só**: quase 25 mil km² contínuos, de Araçatuba e Barretos ao mar e a Cruzeiro,
-com mais de 10 milhões de prédios e 245 peças para encontrar. O plano é completar o estado aos poucos.
+Todas, menos Lisboa, são entradas para **um mapa só**: mais de 56 mil km² contínuos, do rio Paraná ao mar e de Santa Fé do Sul a Cananéia,
+com cerca de 14 milhões de prédios e 339 peças para encontrar. O mapa segue os trilhos e as estradas; o campo entre eles ainda falta.
 
 ## Como jogar
 
@@ -48,7 +55,8 @@ No celular, pilote pelo manche na tela. No computador, pelo teclado:
 | `M` | escolher outra cidade |
 
 Em cada lugar histórico gira uma peça da cidade. Entre no círculo dourado para guardar a peça e
-ler a história do lugar. A coleção e o ranking ficam salvos só no seu navegador.
+ler a história do lugar. A coleção fica salva só no seu navegador.
+Quem quiser pode participar do ranking geral (`C`, aba Ranking): ganha quem junta mais peças e, no empate, quem voou menos tempo.
 
 ## Como funciona
 
@@ -79,7 +87,7 @@ O jogo fica dentro de `tinyworldcity/`; a raiz é a página de elvismoraes.com.
 | `<cidade>/cidade.js` | o que é próprio dela: ponto de partida, peça da coleção, bandeira |
 | `<cidade>/lugares.js` | os lugares históricos e seus textos |
 | `lisboa/data/` · `sp/data/` | os mapas em blocos, o relevo e a rede de ruas e trilhos |
-| `sp/estado.js` | o mapa contínuo de São Paulo, comum às entradas `doiscorregos/`, `campinas/`, `saopaulo/`, `santos/`, `valedoparaiba/`, `sorocaba/`, `araraquara/` e `marilia/` |
+| `sp/estado.js` | o mapa contínuo de São Paulo, comum às entradas `doiscorregos/`, `campinas/`, `saopaulo/`, `santos/`, `valedoparaiba/`, `sorocaba/`, `araraquara/`, `marilia/`, `ribeiraopreto/`, `circuitodasaguas/`, `riopreto/`, `prudente/`, `botucatu/`, `litoralnorte/` e `valedoribeira/` |
 
 Este repositório guarda o site publicado. O pipeline que gera os mapas ainda não está aqui.
 
@@ -109,7 +117,7 @@ O código ainda não tem uma licença de uso definida.
 
 Streets, buildings, rivers and hills come from open maps. There are no pre-rendered map images: your browser
 downloads compact vectors and paints the city as you go. You can fly over Lisbon and over
-the countryside of São Paulo state, Brazil, in one continuous map from Araçatuba, Marília and Barretos to the sea at Santos and Peruíbe and up the Paraíba Valley to Cruzeiro, through Dois Córregos, Campinas and São Paulo.
+the countryside of São Paulo state, Brazil, in one continuous map of more than 56,000 km², from the Paraná River to the sea.
 
 On a phone, use the on-screen stick. On a computer: `P` to take off, arrows to steer and climb, `1` to `4` for speed (`5` to cruise at 10x on the São Paulo map), `R` and
 `L` for a roll and a loop, `V` to switch aircraft. Fly into the golden ring over each historic

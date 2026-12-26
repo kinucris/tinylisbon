@@ -4,11 +4,15 @@ import { H } from './terrain.js';
 
 const R_XY = 75;                    // raio do círculo de apanha (metros)
 
+const API = new URL('../api/ranking', import.meta.url).href;
+const ROBO = /Headless/.test(navigator.userAgent);      // os testes automáticos não entram no ranking
+
 export class Game {
   constructor(o) {
     Object.assign(this, o);
     this.t = 0;
     this.it = this.city.item; this.key = `${this.city.chave}.${this.it.gravacao}.v1`;
+    this.mapa = this.city.continuo ? 'estado' : 'lisboa';
     const NAMES = this.city.pilotos;
     this.items = this.places.map(([n, lat, lon, txt, arte], i) => {
       const [x, y] = this.LL2W(lat, lon);
@@ -62,7 +66,28 @@ export class Game {
     else if (this.found.size === 0 && this.st.time === 0) this.toast(`${this.items.length} ${this.it.varios} em ${this.city.nome}: entre no círculo dourado de cada um. ← → virar · ↑ ↓ altura · Shift acelerar`, 6000);
     else this.toast(`${cap(this.it.varios)}: ${this.found.size}/${this.items.length} · C abre a coleção`);
   }
-  endFlight() { this.flying = false; this.save(); }
+  endFlight() { this.flying = false; this.save(); this.envia(); }
+
+  // ---- ranking geral: só para quem apertou "Participar" (publico/servidor/ranking.js)
+  resultado() { return { mapa: this.mapa, id: this.st.geral, nome: this.st.name, pecas: this.found.size, segundos: Math.max(Math.round(this.st.time), this.found.size * 2), pontos: this.st.points }; }
+  async api(metodo, corpo) {
+    const r = await fetch(API + (corpo ? '' : `?mapa=${this.mapa}`), { method: metodo, body: corpo && JSON.stringify(corpo), keepalive: !!corpo });
+    const o = await r.json().catch(() => ({ erro: 'servidor' }));
+    if (!r.ok) throw new Error(o.erro);
+    return o;
+  }
+  async envia(jaVisto) {
+    if (!this.st.geral || !this.found.size || ROBO) return;
+    const marca = this.found.size + this.st.name;
+    if (!jaVisto && marca === this.enviado) return;
+    try { this.geral = await this.api('POST', this.resultado()); this.enviado = marca; } catch (e) { this.geral = { ...(this.geral || {}), erro: e.message }; }
+    if (this.panelOpen() && this.tab === 'ranking') this.renderPanel();
+  }
+  async abreGeral() {
+    if (this.st.geral && this.found.size) return this.envia(true);
+    try { this.geral = await this.api('GET'); } catch (e) { this.geral = { erro: 'servidor' }; }
+    if (this.panelOpen() && this.tab === 'ranking') this.renderPanel();
+  }
 
   update(dt, view) {
     this.t += dt;
@@ -90,6 +115,7 @@ export class Game {
     this.st.points += pts;
     this.record();
     this.save();
+    if (this.found.size % 5 === 0 || this.found.size === this.items.length) this.envia();
     this.chime();
     const n = this.found.size;
     this.openCard(it.n, it.txt, undefined, undefined, `<b>${this.it.icone} ${this.it.um} ${n}/${this.items.length}</b> · +${pts} pontos${combo ? ' (sequência!)' : ''}`);
@@ -245,19 +271,37 @@ export class Game {
     el.addEventListener('click', e => {
       const t = e.target.closest('[data-tab],[data-i],[data-act]');
       if (!t) return;
-      if (t.dataset.tab) { this.tab = t.dataset.tab; this.renderPanel(); }
+      if (t.dataset.tab) { this.tab = t.dataset.tab; this.renderPanel(); if (this.tab === 'ranking') this.abreGeral(); }
       else if (t.dataset.i !== undefined) {
         const it = this.items[+t.dataset.i];
         if (this.found.has(it.i)) { this.closePanel(); this.openCard(it.n, it.txt, this.S.mode === 'free' ? it.x : undefined, it.y, `<b>${this.it.icone} ${this.it.um}: já na coleção</b>`); }
       } else if (t.dataset.act === 'x') this.closePanel();
-      else if (t.dataset.act === 'save') { const v = el.querySelector('#pname').value.trim().slice(0, 24); if (v) { this.st.name = v; this.record(); this.save(); this.renderPanel(); } }
-      else if (t.dataset.act === 'reset') { if (confirm('Começar uma coleção nova? O seu melhor resultado fica no ranking.')) { this.record(); const best = this.st.best, name = this.st.name; this.st = { found: [], time: 0, points: 0, name, best }; this.found = new Set(); this.save(); this.renderPanel(); } }
+      else if (t.dataset.act === 'save') { const v = el.querySelector('#pname').value.trim().slice(0, 24); if (v) { this.st.name = v; if (this.found.size) this.record(); this.save(); this.renderPanel(); this.envia(true); } }
+      else if (t.dataset.act === 'entrar') {
+        const v = el.querySelector('#pname').value.trim().slice(0, 24); if (v) this.st.name = v;
+        this.st.geral = crypto.randomUUID(); this.save(); this.renderPanel(); this.envia();
+      } else if (t.dataset.act === 'sair') { this.api('DELETE', { mapa: this.mapa, id: this.st.geral }).then(() => { this.st.geral = this.enviado = null; this.save(); this.abreGeral(); }).catch(() => this.toast('Não deu para sair agora. Tente de novo daqui a pouco.')); }
+      else if (t.dataset.act === 'reset') { if (confirm('Começar uma coleção nova? O seu melhor resultado fica no ranking.')) { this.record(); const { best, name, geral } = this.st; this.enviado = null; this.st = { found: [], time: 0, points: 0, name, best, geral }; this.found = new Set(); this.save(); this.renderPanel(); } }
     });
   }
   panelOpen() { return !document.getElementById('panel').classList.contains('hide'); }
   openPanel() { document.getElementById('card').classList.add('hide'); this.renderPanel(); document.getElementById('panel').classList.remove('hide'); }
   closePanel() { document.getElementById('panel').classList.add('hide'); }
-  panelKey(k) { if (k === '1') { this.tab = 'azulejos'; this.renderPanel(); } if (k === '2') { this.tab = 'ranking'; this.renderPanel(); } }
+  panelKey(k) { if (k === '1') { this.tab = 'azulejos'; this.renderPanel(); } if (k === '2') { this.tab = 'ranking'; this.renderPanel(); this.abreGeral(); } }
+  htmlGeral() {
+    const g = this.geral, dentro = this.st.geral;
+    const erro = g && g.erro && { nome: 'Esse nome não é aceito no ranking. Escolha outro e aperte Salvar.', devagar: 'Muitos envios seguidos. Espere um minuto.' }[g.erro];
+    const eu = g && g.eu, igual = r => eu && r.nome === eu.nome && r.pecas === eu.pecas && r.segundos === eu.segundos;
+    const linha = (r, k) => `<tr class="${igual(r) ? 'me' : ''}"><td>${k}</td><td>${esc(r.nome)}</td><td>${r.pecas}</td><td>${r.pontos}</td><td>${fmt(r.segundos)}</td></tr>`;
+    let t = '<tr><td colspan="5" class="mut">Carregando…</td></tr>';
+    if (g && g.top) t = g.top.map((r, k) => linha(r, k + 1)).join('') + (eu && g.posicao > g.top.length ? linha(eu, g.posicao) : '') || '<tr><td colspan="5" class="mut">Ninguém ainda. A primeira posição está livre.</td></tr>';
+    else if (g) t = '<tr><td colspan="5" class="mut">O ranking geral não abriu. Verifique a internet e tente de novo.</td></tr>';
+    return `<h3>Ranking geral${g && g.total ? ` · ${g.total} ${g.total === 1 ? 'piloto' : 'pilotos'}` : ''}</h3>` +
+      (dentro ? `<p class="mut">${this.found.size ? (g && g.posicao ? `Você está em <b>${g.posicao}º lugar</b>.` : 'Você está participando.') : 'Colete uma peça para aparecer na lista.'} <button class="lk" data-act="sair">Sair do ranking</button></p>`
+        : '<p class="mut">Compare com pilotos de todo lugar. O seu nome de piloto, as peças, os pontos e o tempo ficam públicos; use um apelido.</p><div class="pil"><button data-act="entrar">Participar</button></div>') +
+      (erro ? `<p class="aviso">${erro}</p>` : '') +
+      `<table><thead><tr><th>#</th><th>Piloto</th><th>${cap(this.it.varios)}</th><th>Pontos</th><th>Tempo</th></tr></thead><tbody>${t}</tbody></table><p class="mut small">Ganha quem junta mais peças; no empate, quem voou menos tempo.</p>`;
+  }
   renderPanel() {
     const el = document.getElementById('panel');
     const tabs = `<nav><button data-tab="azulejos" class="${this.tab === 'azulejos' ? 'on' : ''}">${cap(this.it.varios)} <kbd>1</kbd></button><button data-tab="ranking" class="${this.tab === 'ranking' ? 'on' : ''}">Ranking <kbd>2</kbd></button><button class="ib x" data-act="x" title="Fechar (Esc)">✕</button></nav>`;
@@ -273,7 +317,7 @@ export class Game {
         '<tr><td colspan="5" class="mut">Colete uma peça para entrar no ranking.</td></tr>';
       body = `<div class="pil"><label>Nome de piloto <input id="pname" maxlength="24" value="${esc(this.st.name)}"></label><button data-act="save">Salvar</button><button data-act="reset" class="sec">Nova coleção</button></div>
         <table><thead><tr><th>#</th><th>Piloto</th><th>${cap(this.it.varios)}</th><th>Pontos</th><th>Tempo</th></tr></thead><tbody>${rows}</tbody></table>
-        <p class="mut small">Ranking salvo neste navegador. Ganha quem junta mais peças; no empate, quem voou menos tempo.</p>`;
+        <p class="mut small">Seus resultados neste navegador.</p>${this.htmlGeral()}`;
     }
     el.innerHTML = tabs + body;
   }

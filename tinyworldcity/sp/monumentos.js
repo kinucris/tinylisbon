@@ -23,6 +23,10 @@ const LIST = [
   ['Engenho Central', -22.71874, -47.65596, 22, 26, engenho, 0.72, 34],
   ['Convento de Itanhaém', -24.18269, -46.79062, 24, 22, convento, -0.14, 34],
   ['Orelhão de Itu', -23.26356, -47.29985, 2, 8, orelhao, 0, 8],
+  ['Moinho Povos Unidos', -22.62320, -47.06017, 12, 39, moinho, 0.5, 22],
+  ['Theatro Pedro II', -21.17435, -47.80983, 16, 30, pedroII, 0.71, 36],
+  ['Relógio do Sol de Franca', -20.53826, -47.40114, 9, 4, relogioSol, 0.3, 6],
+  ['Sobradão do Porto', -23.43246, -45.07001, 8, 18, sobradao, 0.34, 18],
 ];
 export const landmarkObjects = LL2W => miniatures(LIST, LL2W);
 
@@ -287,4 +291,49 @@ function orelhao(ctx, T, o, p, P, k) {
   k.box(0, 0, 0.9, 0.9, 0, 4, tom(P, ['#6b7076', '#868b91', '#9ba0a6'], ['#2f3238', '#3a3d44', '#44474e']));
   k.box(0, 0, 3.4, 3.4, 3.6, 6.6, L); k.box(0, 0, 2.4, 2.4, 6.6, 7.3, L);
   if (p >= 1) { k.pane('u', 1.75, 0, 2.2, 3.7, 6, '#3a3a3a'); k.pane('v', 0, 1.75, 2.2, 3.7, 6, '#3a3a3a'); }
+}
+
+// Moinho Povos Unidos, Holambra: moinho holandês de 38,5 m, com pás de 25 m
+function moinho(ctx, T, o, p, P, k) {
+  const C = TIJOLO(P), E = tom(P, ['#6d5a40', '#8a7352', '#a08863'], ['#3a3227', '#463d30', '#504637']), W = CREME(P), V = vidro(P);
+  roda(ctx, T, o, p, 7.4, 0, 9, C); roda(ctx, T, o, p, 9.4, 9, 0.7, W);
+  for (let i = 0; i < 8; i++) roda(ctx, T, o, p, 6.4 - i * 0.36, 9.7 + i * 1.7, 1.8, E);
+  roda(ctx, T, o, p, 4, 23.3, 1.4, W); k.box(0, 0, 8, 6, 24.7, 26.4, E); k.gable(0, 0, 8, 6, 26.4, 2.8, E, E[1]);
+  if (p >= 1) { const [x, y] = T(o.x, o.y, o.z); ctx.fillStyle = '#4a3a2c'; ctx.fillRect(Math.round(x + 5 * p), Math.round(y), Math.round(2.2 * p), Math.round(3.4 * p)); ctx.fillStyle = V; for (const [a, z] of [[-6, 4.5], [0, 13], [-3, 18], [3, 18]]) { const [, q] = T(o.x, o.y, o.z + z); ctx.fillRect(Math.round(x + a * p), Math.round(q + 4 * p), Math.round(1.6 * p), Math.round(2 * p)); } }
+  // pás em X, num plano virado para quem olha
+  const L = tom(P, '#fbf7ea', '#8d8a80'), M = tom(P, '#7a3b2a', '#40241d');
+  for (let i = 0; i < 4; i++) {
+    const a = 0.6 + i * Math.PI / 2, c = Math.cos(a), n = Math.sin(a), Q = (r, w) => T(o.x + 4.6 - (r * c - w * n) * 0.5, o.y + 1.5 + (r * c - w * n) * 0.86, o.z + 26 + r * n + w * c);
+    ctx.fillStyle = L; ctx.beginPath(); [[2.4, 0], [12.5, 0], [12.5, 2], [2.4, 2]].forEach((q, j) => { const [x, y] = Q(...q); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = M; ctx.lineWidth = Math.max(1, 0.45 * p); ctx.beginPath(); ctx.moveTo(...Q(0, 0)); ctx.lineTo(...Q(12.5, 0)); if (p >= 1) for (const r of [5, 7.5, 10]) { ctx.moveTo(...Q(r, 0)); ctx.lineTo(...Q(r, 2)); } ctx.stroke();
+  }
+}
+moinho.livre = [[0, 0, 24]];
+
+// Theatro Pedro II, Ribeirão Preto: fachada clara de quatro andares para a praça e a caixa do palco atrás
+function pedroII(ctx, T, o, p, P, k) {
+  const C = tom(P, ['#cdbb92', '#e6d6af', '#f2e6c6'], ['#564e3d', '#645b49', '#6e6552']), W = CREME(P), V = vidro(P, '#53606a'), R = ZINCO(P);
+  k.box(-22, 0, 16, 29, 0, 24, C); k.box(-22, 0, 16.6, 29.6, 24, 25, W);
+  k.box(-2, 0, 24, 29, 0, 17, C); k.gable(-2, 0, 24.4, 29.4, 17, 4, R, C[1]);
+  k.box(20, 0, 20, 29, 0, 19, C); k.box(20, 0, 20.8, 29.8, 6.4, 7, W); k.box(20, 0, 20.8, 29.8, 19, 20.2, W); k.box(29.4, 0, 1.6, 12, 20.2, 23.4, W); k.box(29.4, 0, 1.6, 6, 23.4, 25.2, W);
+  if (p >= 1) {
+    for (const v of [-11, -5.5, 0, 5.5, 11]) { k.pane('u', 30.05, v, 3, 0.3, 5, '#4a3626'); k.pane('u', 30.05, v, 2.4, 8, 13, V); k.pane('u', 30.05, v, 2, 14.4, 17.2, V); }
+    for (let u = 12; u < 29; u += 4.4) { k.pane('v', u, 14.55, 2.4, 0.6, 4.8, V); k.pane('v', u, 14.55, 2, 8, 12, V); k.pane('v', u, 14.55, 2, 14.4, 17.2, V); }
+    for (let u = -12; u < 9; u += 5) k.pane('v', u, 14.55, 1.8, 8, 13, V);
+  }
+}
+
+// Relógio do Sol de Franca: coluna com um cubo no topo, e as horas nas faces
+function relogioSol(ctx, T, o, p, P, k) {
+  const S = tom(P, ['#a59c88', '#c5bca6', '#d8d0bc'], ['#47433a', '#545046', '#5e5a4f']);
+  k.box(0, 0, 2.6, 2.6, 0, 0.5, S); k.box(0, 0, 0.9, 0.9, 0.5, 2.5, S); k.box(0, 0, 1.6, 1.6, 2.5, 3.8, S);
+  if (p >= 1) { k.pane('u', 0.82, 0, 0.9, 2.8, 3.5, '#5a4a36'); k.pane('v', 0, 0.82, 0.9, 2.8, 3.5, '#5a4a36'); }
+}
+relogioSol.livre = [[0, 0, 8]];
+
+// Sobradão do Porto, Ubatuba: casarão branco de três andares, com janelas altas e o beiral de telha
+function sobradao(ctx, T, o, p, P, k) {
+  const W = tom(P, ['#d9d6cc', '#f3f1ea', '#fdfcf8'], ['#5f5e59', '#6e6d67', '#787771']), A = tom(P, '#3f6fa3', '#223a57'), M = tom(P, ['#b98a4a', '#cfa05c', '#dfb372'], ['#4c3c26', '#59472e', '#645036']);
+  k.box(0, 0, 14.6, 23, 0, 12.6, W); for (const z of [4.2, 8.6]) k.box(0, 0, 15, 23.4, z, z + 0.4, M); k.box(0, 0, 15.6, 24, 12.6, 13.2, M); k.pyr(0, 0, 16, 24.4, 13.2, 3.6, TELHA(P));
+  if (p >= 1) { for (const v of [-9, -4.5, 0, 4.5, 9]) for (const [a, b] of [[0.2, 3.4], [5, 8], [9.3, 12]]) k.pane('u', 7.35, v, 1.8, a, b, A); for (const u of [-5, 0, 5]) for (const [a, b] of [[0.6, 3.2], [5, 8], [9.3, 12]]) k.pane('v', u, 11.55, 1.8, a, b, A); }
 }

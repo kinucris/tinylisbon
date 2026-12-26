@@ -1,5 +1,5 @@
 // Tiny World — o mapa contínuo de São Paulo, de Araçatuba e Barretos a Cruzeiro e a Peruíbe. As páginas doiscorregos/,
-// campinas/, saopaulo/, santos/, valedoparaiba/, sorocaba/, araraquara/ e marilia/ são entradas para este mesmo mapa: só muda onde se começa.
+// campinas/, saopaulo/, santos/, valedoparaiba/, sorocaba/, araraquara/, marilia/, ribeiraopreto/, circuitodasaguas/, riopreto/, prudente/, botucatu/, litoralnorte/ e valedoribeira/ são entradas para este mesmo mapa: só muda onde se começa.
 import { PLACES as DOIS_CORREGOS } from '../doiscorregos/lugares.js';
 import { PLACES as SAO_PAULO } from '../saopaulo/lugares.js';
 import { NOVOS } from './novos.js';
@@ -9,12 +9,13 @@ import { SOROCABA } from './sorocaba.js';
 import { CENTRAL } from './central.js';
 import { OESTE } from './oeste.js';
 import { SUL } from './sul.js';
+import { RESTO } from './resto.js';
 import { landmarkObjects as marcosInterior } from '../doiscorregos/monumentos.js';
 import { landmarkObjects as marcosCapital } from '../saopaulo/monumentos.js';
 import { landmarkObjects as marcosCaminho } from './monumentos.js';
 
 // a ordem não pode mudar: a coleção é gravada pela posição. 0–35 grãos, 36–92 pisos, daí em diante os novos
-const PLACES = [...DOIS_CORREGOS, ...SAO_PAULO.map(([n, a, b, t]) => [n, a, b, t, 'piso']), ...NOVOS, ...LITORAL, ...VALE, ...SOROCABA, ...CENTRAL, ...OESTE, ...SUL];
+const PLACES = [...DOIS_CORREGOS, ...SAO_PAULO.map(([n, a, b, t]) => [n, a, b, t, 'piso']), ...NOVOS, ...LITORAL, ...VALE, ...SOROCABA, ...CENTRAL, ...OESTE, ...SUL, ...RESTO];
 
 // quem já jogou os dois mapas separados não perde nada
 function herda() {
@@ -55,6 +56,16 @@ export const estado = o => ({
     ['Piratininga', -22.4136, -49.1351, 2], ['Duartina', -22.4146, -49.4084, 2], ['Garça', -22.2126, -49.6548, 3], ['Vera Cruz', -22.2213, -49.8243, 1.8], ['Marília', -22.2172, -49.9500, 6], ['Assis', -22.6621, -50.4206, 4], ['Cândido Mota', -22.7435, -50.3892, 2.2], ['Palmital', -22.7864, -50.2199, 2.2], ['Ourinhos', -22.9778, -49.8682, 4.5],
     ['Avaí', -22.1510, -49.3310, 1.5], ['Presidente Alves', -22.1000, -49.4380, 1.5], ['Pirajuí', -21.9958, -49.4550, 2.2], ['Guarantã', -21.8960, -49.5900, 1.5], ['Cafelândia', -21.8054, -49.6031, 2], ['Lins', -21.6742, -49.7519, 4], ['Guaiçara', -21.6214, -49.7965, 1.5], ['Promissão', -21.5405, -49.8575, 2.5], ['Avanhandava', -21.4603, -49.9465, 1.8], ['Penápolis', -21.4192, -50.0766, 3], ['Birigui', -21.2908, -50.3414, 4], ['Araçatuba', -21.2080, -50.4390, 5.5],
     ['Mongaguá', -24.0959, -46.6234, 3], ['Itanhaém', -24.1833, -46.7896, 5], ['Peruíbe', -24.3218, -46.9977, 4],
+    ['Sertãozinho', -21.1376, -47.9914, 5], ['Ribeirão Preto', -21.1776, -47.8101, 8], ['Jardinópolis', -21.0255, -47.7707, 3], ['Cravinhos', -21.3403, -47.7294, 2.5], ['Brodowski', -20.9862, -47.6579, 2], ['Batatais', -20.8929, -47.5921, 3.5], ['São Simão', -21.4799, -47.5523, 1.8], ['Porto Ferreira', -21.8529, -47.4795, 3], ['Santa Rita do Passa Quatro', -21.7104, -47.4778, 2], ['Pirassununga', -21.998, -47.4281, 4], ['Franca', -20.5382, -47.401, 8], ['Leme', -22.1845, -47.3853, 4.5], ['Araras', -22.3572, -47.3839, 5], ['Tambaú', -21.7029, -47.2703, 2], ['Casa Branca', -21.7743, -47.0852, 2.5], ['Holambra', -22.6332, -47.0545, 1.8], ['Jaguariúna', -22.7037, -46.9851, 3.5], ['Aguaí', -22.0592, -46.9794, 2.5], ['Mogi Mirim', -22.4331, -46.9582, 4.5], ['Estiva Gerbi', -22.2746, -46.9525, 1.8], ['Mogi Guaçu', -22.3722, -46.9425, 5.5], ['Santo Antônio de Posse', -22.6053, -46.9197, 2], ['São João da Boa Vista', -21.9694, -46.7991, 4.5],
+    ['Pedreira', -22.7413, -46.8948, 3], ['Amparo', -22.7011, -46.7644, 3.5], ['Serra Negra', -22.6126, -46.7, 2.5], ['Águas de Lindóia', -22.4719, -46.6291, 2], ['Pinhalzinho', -22.7824, -46.5902, 1.8], ['Atibaia', -23.1177, -46.5548, 5.5], ['Bragança Paulista', -22.952, -46.5419, 6], ['Socorro', -22.5903, -46.5249, 3],
+    ['Santa Fé do Sul', -20.2106, -50.9271, 2.5], ['Jales', -20.2672, -50.5492, 3], ['Fernandópolis', -20.2826, -50.2501, 3.5], ['Valentim Gentil', -20.4226, -50.0862, 1.8], ['Votuporanga', -20.4253, -49.972, 4.5], ['Mirassol', -20.8141, -49.5074, 3.5], ['São José do Rio Preto', -20.8126, -49.3804, 8], ['Engenheiro Schmitt', -20.8665, -49.3098, 1.8], ['Cedral', -20.9028, -49.27, 1.8], ['Guapiaçu', -20.7966, -49.2254, 2], ['Uchoa', -20.9511, -49.1713, 1.8], ['Catanduva', -21.1331, -48.9713, 5], ['Olímpia', -20.7366, -48.9106, 3.5], ['Pindorama', -21.1853, -48.9086, 1.8], ['Santa Adélia', -21.2433, -48.8061, 1.8],
+    ['Panorama', -21.3612, -51.8574, 1.8], ['Dracena', -21.4836, -51.5334, 3], ['Junqueirópolis', -21.511, -51.4352, 2], ['Pacaembu', -21.5662, -51.2633, 1.8], ['Flórida Paulista', -21.6141, -51.173, 1.8], ['Adamantina', -21.6867, -51.0763, 2.5], ['Lucélia', -21.7211, -51.0188, 2], ['Osvaldo Cruz', -21.7963, -50.8791, 2.5], ['Parapuã', -21.7813, -50.7922, 1.8], ['Tupã', -21.9349, -50.5141, 3.5], ['Pompeia', -22.1088, -50.1721, 2],
+    ['Presidente Epitácio', -21.7651, -52.1111, 3], ['Presidente Venceslau', -21.8771, -51.8451, 2.5], ['Santo Anastácio', -21.9747, -51.6527, 2], ['Presidente Bernardes', -22.0065, -51.5543, 1.8], ['Álvares Machado', -22.0764, -51.4722, 2.5], ['Presidente Prudente', -22.1225, -51.3883, 6.5], ['Martinópolis', -22.1462, -51.1709, 2], ['Rancharia', -22.2295, -50.8922, 2.5], ['Paraguaçu Paulista', -22.4203, -50.5792, 3],
+    ['Castilho', -20.8702, -51.4906, 2], ['Andradina', -20.8965, -51.3743, 3.5], ['Ilha Solteira', -20.4281, -51.3411, 2], ['Pereira Barreto', -20.6379, -51.1052, 2], ['Mirandópolis', -21.1328, -51.1029, 2.5], ['Valparaíso', -21.223, -50.8666, 2], ['Guararapes', -21.2543, -50.644, 2.5],
+    ['Chavantes', -23.0406, -49.7072, 1.8], ['Ipaussu', -23.0544, -49.6264, 1.8], ['Piraju', -23.1938, -49.3843, 2.5], ['Cerqueira César', -23.0353, -49.1651, 2], ['Agudos', -22.472, -48.9884, 2.5], ['Avaré', -23.1045, -48.9259, 4.5], ['Lençóis Paulista', -22.603, -48.8031, 3.5], ['Areiópolis', -22.6758, -48.6674, 1.8], ['São Manuel', -22.7321, -48.5723, 2.5], ['Barra Bonita', -22.4909, -48.5583, 2.5], ['Igaraçu do Tietê', -22.5118, -48.5578, 2], ['Botucatu', -22.888, -48.4411, 5.5], ['Conchas', -23.0134, -48.0078, 1.8], ['Laranjal Paulista', -23.0515, -47.837, 2.5], ['Cerquilho', -23.1627, -47.7434, 3], ['Boituva', -23.2839, -47.6738, 3.5],
+    ['Itararé', -24.1145, -49.3352, 3], ['Itapeva', -23.9849, -48.8804, 4], ['Capão Bonito', -24.0049, -48.349, 3], ['Itapetininga', -23.5886, -48.0483, 5.5], ['Tatuí', -23.349, -47.849, 5],
+    ['Paraibuna', -23.3864, -45.6627, 2], ['Caraguatatuba', -23.6203, -45.4131, 5], ['São Sebastião', -23.8028, -45.4071, 4], ['Ilhabela', -23.8166, -45.3687, 2.5], ['Ubatuba', -23.4332, -45.0834, 4.5],
+    ['Eldorado', -24.5226, -48.1093, 1.8], ['Cananéia', -25.0105, -47.9316, 1.8], ['Pariquera-Açu', -24.7147, -47.8802, 2], ['Registro', -24.4979, -47.8449, 3.5], ['Juquiá', -24.3172, -47.6356, 2], ['Iguape', -24.7043, -47.5564, 2.5], ['Ilha Comprida', -24.7445, -47.5526, 1.8], ['Miracatu', -24.2839, -47.4535, 2], ['Pedro de Toledo', -24.2769, -47.2339, 1.8], ['Itariri', -24.2901, -47.1762, 1.8],
     ['Osasco', -23.5325, -46.7917, 4], ['Guarulhos', -23.4640, -46.5320, 5], ['Santo André', -23.6640, -46.5320, 4], ['São Bernardo do Campo', -23.6940, -46.5650, 3.5], ['São Paulo', -23.5505, -46.6339, 16],
   ],
   ...o,

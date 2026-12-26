@@ -572,9 +572,8 @@ $('q').addEventListener('keydown', e => { if (e.key === 'Enter') { const li = $(
 let mini;
 // mapa contínuo: a imagem já vem pronta e mostra-se uma janela de 30 km à volta da câmara
 function buildMiniLocal() {
-  const o = info.mini, base = new Image();
-  mini = { base, m: o.e, X0: 0, Y0: 0, MW: 240, MH: 160, o };
-  base.src = DADOS + 'mini.png';
+  const o = info.mini;
+  mini = { m: o.e, X0: 0, Y0: 0, MW: 240, MH: 160, o, tem: new Set(o.quadros.map(String)), quadros: new Map() };
   const c = $('mini'); c.width = mini.MW; c.height = mini.MH;
   let j = null;
   const go = e => { if (life.player) return; const r = c.getBoundingClientRect(); S.anim = null; cam.X = j[0] + (e.clientX - r.left) / r.width * mini.MW / o.e; cam.Y = j[1] + (e.clientY - r.top) / r.height * mini.MH / o.e; };
@@ -617,7 +616,16 @@ function drawMiniView(v) {
     const o = mini.o, px = Math.round((cam.X - o.x) * o.e - mini.MW / 2), py = Math.round((cam.Y - o.y) * o.e - mini.MH / 2);
     mini.X0 = o.x + px / o.e; mini.Y0 = o.y + py / o.e;
     g.fillStyle = '#e9e3d2'; g.fillRect(0, 0, mini.MW, mini.MH);
-    if (mini.base.complete && mini.base.naturalWidth) g.drawImage(mini.base, -px, -py);
+    for (let a = px >> 9; a <= (px + mini.MW) >> 9; a++) for (let b = py >> 9; b <= (py + mini.MH) >> 9; b++) {
+      const k = a + ',' + b;
+      if (!mini.tem.has(k)) continue;
+      let q = mini.quadros.get(k);
+      if (!q) {
+        if (mini.quadros.size > 24) mini.quadros.delete(mini.quadros.keys().next().value);
+        mini.quadros.set(k, q = new Image()); q.src = DADOS + `m/${a}_${b}.png`;
+      }
+      if (q.complete && q.naturalWidth) g.drawImage(q, a * 512 - px, b * 512 - py);
+    }
   } else g.drawImage(mini.base, 0, 0);
   const w = innerWidth / cam.z * mini.m, h = innerHeight / cam.z * mini.m;
   const x = (cam.X - mini.X0) * mini.m - w / 2, y = (cam.Y - mini.Y0) * mini.m - h / 2;

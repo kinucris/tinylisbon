@@ -90,6 +90,7 @@ body:not(.playing) #hud { top: 66px; }   /* não tapar a busca */
 .pil input { border: 0; background: #f1ebde; border-radius: 8px; padding: 7px 10px; font: inherit; color: var(--ink); width: 220px; }
 .pil button { border: 0; background: var(--az); color: #fff; border-radius: 8px; padding: 7px 12px; cursor: pointer; font-weight: 600; }
 .pil button.sec { background: #f1ebde; color: var(--ink); }
+#panel h3 { margin: 18px 0 4px; font-size: 16px; } #panel .lk { border: 0; background: none; color: var(--az); font: inherit; text-decoration: underline; cursor: pointer; padding: 6px 4px; } #panel .aviso { color: #a3341f; font-weight: 600; margin: 8px 0; }
 .hide { display: none !important; }
 body.night { background: #14223c; }
 @media (max-width: 640px) {
