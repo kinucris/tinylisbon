@@ -1,15 +1,17 @@
 // Tiny World — miniaturas dos monumentos, montadas com caixas, pirâmides e telhados.
 // Cada cidade traz a sua lista em monumentos.js:
-// [nome, lat, lon, raio de corte (m), altura total (m), desenho, rotação (rad)]
+// [nome, lat, lon, raio de corte (m), altura total (m), desenho, rotação (rad), alcance do desenho (m), se passar do corte]
 // A miniatura substitui os prédios genéricos cujo centro cai no raio de corte.
-import { drawBox, KZ } from './render.js';
+import { drawBox, KZ, CLAREIRAS } from './render.js';
 import { H } from './terrain.js';
 
 export function miniatures(LIST, LL2W) {
   const out = [];
-  for (const [n, lat, lon, cut, h, fn, rot] of LIST) {
+  for (const [n, lat, lon, cut, h, fn, rot, alcance] of LIST) {
     if (!fn) continue;
-    const [x, y] = LL2W(lat, lon), r = cut + 6;
+    const [x, y] = LL2W(lat, lon);
+    for (const [a, b, raio] of fn.livre || []) CLAREIRAS.push([x + a, y + b, raio]);
+    const r = (alcance || cut) + 6;
     const o = { t: 'lm', n, x, y, h, cut, rot, fn, depth: x + y + 0.5 };
     // refeito quando chega o relevo fino do sítio
     o.assenta = () => { const z = o.z = H(x, y); o.ib = [x - y - r * 1.5, (x + y) / 2 - (z + h) * KZ - r, x - y + r * 1.5, (x + y) / 2 - z * KZ + r]; };

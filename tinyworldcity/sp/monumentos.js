@@ -1,6 +1,8 @@
 // O caminho de Torrinha a Perus — miniaturas dos marcos. Plantas tiradas dos contornos do OSM; alturas do
 // texto de cada lugar quando existe, ou aproximadas por foto.
 import { miniatures } from '../js/miniaturas.js';
+import { KZ } from '../js/render.js';
+import { H } from '../js/terrain.js';
 
 const LIST = [
   ['Estação Cultura', -22.90874, -47.06700, 45, 30, cultura, 0.29],
@@ -8,6 +10,11 @@ const LIST = [
   ['Torre do Castelo', -22.89006, -47.07687, 9, 32, castelo, 0.29],
   ['Ponte Torta', -23.19522, -46.88090, 10, 17, ponteTorta, 0.96],
   ['Estação de Rio Claro', -22.40924, -47.55797, 14, 13, rioClaro, 1.25],
+  ['Museu do Café', -23.93223, -46.33005, 14, 44, museuCafe, 1.65, 45],
+  ['Torre do Museu do Café', -23.93254, -46.33016, 7, 1, () => {}, 0],
+  ['Bondinho do Monte Serrat', -23.93842, -46.32978, 0.1, 40, bondinho, 0, 110],
+  ['Cassino do Monte Serrat', -23.93919, -46.33024, 16, 18, cassino, 0.64, 34],
+  ['Ponte Pênsil', -23.97546, -46.38883, 60, 24, pensil, 1.67, 125],
 ];
 export const landmarkObjects = LL2W => miniatures(LIST, LL2W);
 
@@ -76,4 +83,72 @@ function rioClaro(ctx, T, o, p, P, k) {
   k.box(0, 0, 43, 12, 0, 5.5, B); k.box(0, 0, 44, 13, 5.5, 6.2, C); k.gable(0, 0, 43, 12, 6.2, 3, R, B[1]);
   k.box(0, 0, 14, 13, 0, 9.5, B); k.box(0, 0, 15, 14, 9.5, 10.2, C); k.gable(0, 0, 14, 13, 10.2, 3, R, B[1]);
   if (p >= 1) for (const s of [-1, 1]) { for (let u = -18; u < 20; u += 4.5) if (Math.abs(u) > 7) k.pane('v', u, s * 6.05, 1.8, 0.6, 4.4, V); for (const u of [-4, 0, 4]) { k.pane('v', u, s * 6.55, 1.8, 0.6, 4.2, V); k.pane('v', u, s * 6.55, 1.8, 5.8, 8.8, V); } }
+}
+
+// Museu do Café, 1922: quatro andares claros de 73 × 25 m e a torre do relógio na esquina da rua XV de Novembro
+function museuCafe(ctx, T, o, p, P, k) {
+  const C = tom(P, ['#cdc2ab', '#e2d9c4', '#efe8d6'], ['#544f45', '#615b50', '#6b655a']), B = tom(P, ['#b59a84', '#c9ae97', '#d6bda7'], ['#4a4039', '#564b43', '#5f534a']);
+  const V = vidro(P, '#5a6470'), R = ZINCO(P), D = tom(P, ['#6f9c8b', '#86b3a1'], ['#33504a', '#3d5d56']);
+  k.box(-33.4, 8, 10, 10, 0, 23, C); k.pyr(-33.4, 8, 10.5, 10.5, 23, 4, D);
+  k.box(0, 0, 66, 21, 0, 6, B); k.box(0, 0, 66, 21, 6, 19, C); k.box(0, 0, 67.4, 22.4, 19, 20, C); k.box(0, 0, 62, 17, 20, 21.5, R);
+  if (p >= 1) {
+    for (let u = -30; u <= 26; u += 4.6) for (const [a, b] of [[1.2, 4.8], [7.4, 10.6], [12, 14.4], [15.6, 17.8]]) k.pane('v', u, -10.55, 1.9, a, b, V);
+    for (const v of [-7.5, -3.2, 1]) for (const [a, b] of [[1.2, 4.8], [7.4, 10.6], [12, 14.4], [15.6, 17.8]]) k.pane('u', 33.05, v, 1.9, a, b, V);
+  }
+  const u = 34, v = 7.5, G = [[0, 6, 9.6, B], [6, 21, 9.2, C], [21, 22, 10.2, C], [22, 29, 7.6, C], [29, 29.8, 8.6, C], [29.8, 36, 5.8, C], [36, 36.8, 6.8, C]];
+  for (const [a, b, w, c] of G) k.box(u, v, w, w, a, b, c);
+  k.pyr(u, v, 5.6, 5.6, 36.8, 5.4, D); k.box(u, v, 0.4, 0.4, 41, 44, P.stoneDk);
+  if (p >= 1) {
+    for (const [f, a, b, w] of [['u', u + 4.85, v, 3], ['v', u, v - 4.85, 3]]) { k.pane(f, a, b, w, 0, 4.6, V); k.pane(f, a, b, 2, 8, 11, V); k.pane(f, a, b, 2, 13, 18, V); }
+    for (const [f, a, b] of [['u', u + 3.85, v], ['v', u, v - 3.85]]) { k.pane(f, a, b, 4, 23.4, 27.4, night(P) ? P.lit : '#fffdf4'); k.pane(f, a, b, 0.6, 25.2, 27, '#3a3a3a'); }
+    for (const [f, a, b] of [['u', u + 2.95, v], ['v', u, v - 2.95]]) k.pane(f, a, b, 2, 30.6, 35, V);
+  }
+}
+
+// Bondinho do Monte Serrat, 1927: 242 m de trilho morro acima, com desvio no meio onde os dois carros se cruzam
+const TRILHO = [[78, 846], [32, 911], [26, 924], [12, 943], [4, 951], [-33, 998]];
+bondinho.livre = TRILHO.slice(1).flatMap(([x, y], i) => [0, 0.2, 0.4, 0.6, 0.8].map(a => [TRILHO[i][0] + (x - TRILHO[i][0]) * a - 22 + 5, TRILHO[i][1] + (y - TRILHO[i][1]) * a - 931 + 5, 13]));
+cassino.livre = [[0, 0, 30], [18, 22, 26], [30, 8, 18]];
+function bondinho(ctx, T, o, p, P, k) {
+  // os pontos do OSM estão em metros a partir de (−23,93; −46,33); aqui passam a contar do meio do trilho
+  const Q = TRILHO.map(([x, y]) => [o.x + (x - 22) * 1.0024, o.y + (y - 931)]), S = [];
+  for (let i = 0; i < Q.length - 1; i++) for (let a = 0; a < 6; a++) { const x = Q[i][0] + (Q[i + 1][0] - Q[i][0]) * a / 6, y = Q[i][1] + (Q[i + 1][1] - Q[i][1]) * a / 6; S.push([x, y, H(x, y)]); }
+  S.push([...Q.at(-1), H(...Q.at(-1))]);
+  for (let i = 1; i < S.length - 1; i++) S[i][2] = Math.max(S[i][2], S[0][2] + (S.at(-1)[2] - S[0][2]) * i / S.length * 0.9);
+  const linha = (larg, cor) => { ctx.strokeStyle = cor; ctx.lineWidth = Math.max(1, larg * p); ctx.lineJoin = 'round'; ctx.beginPath(); S.forEach((s, i) => { const [a, b] = T(s[0], s[1], s[2] + 1); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.stroke(); };
+  linha(6.5, tom(P, '#c9c2b0', '#4d4a43')); linha(3, tom(P, '#6a5a4c', '#2f2925')); linha(0.8, tom(P, '#b9b4aa', '#5b5850'));
+  const R = tom(P, ['#a92c22', '#c93a2c', '#eee6d2'], ['#5a201c', '#6b2822', '#6b655a']), n = S.length;
+  for (const [i, lado] of [[Math.floor(n * 0.36), 2.4], [Math.floor(n * 0.66), -2.4]]) {
+    const [x, y, z] = S[i], a = [x - o.x + lado, y - o.y + lado], zz = z - o.z + 1;
+    k.box(a[0], a[1], 5, 7, zz, zz + 2.6, R); k.box(a[0], a[1], 4.6, 6.6, zz + 2.6, zz + 4.4, vidro(P)); k.box(a[0], a[1], 5.4, 7.6, zz + 4.4, zz + 5, R[2]);
+  }
+}
+
+// O antigo cassino no alto do morro: branco, de dois andares envidraçados
+function cassino(ctx, T, o, p, P, k) {
+  const C = tom(P, ['#dcdad2', '#f1efe8', '#fbfaf5'], ['#5f5e5a', '#6d6c67', '#787771']), V = vidro(P, '#5f7480');
+  k.box(0, 0, 50, 17, -4, 11, C); k.box(0, 0, 51.5, 18.5, 11, 12, C); k.box(0, 0, 16, 12, 12, 16, C); k.box(0, 0, 17, 13, 16, 16.8, C);
+  if (p >= 1) for (const [a, b] of [[1, 4.6], [6, 9.8]]) {
+    for (let u = -22; u <= 22; u += 4) k.pane('v', u, 8.55, 3, a, b, V);
+    for (const v of [-5.5, -1.8, 1.8, 5.5]) k.pane('u', 25.05, v, 2.8, a, b, V);
+  }
+}
+
+// Ponte Pênsil, 1914: 180 m entre as torres brancas, tabuleiro baixo de madeira e cabos escuros
+function pensil(ctx, T, o, p, P, k) {
+  const C = tom(P, ['#cfcdc6', '#ebe9e2', '#f8f7f2'], ['#5b5a56', '#6a6964', '#75746e']), F = tom(P, '#4f5358', '#23262c'), M = tom(P, ['#6f5a45', '#806a53', '#a98f70'], ['#33291f', '#3c3126', '#4a3d30']);
+  const q = (u, v, z) => { const [x, y] = k.at(u, v); return T(x, y, o.z + z); };
+  const fio = (pts, w) => { ctx.strokeStyle = F; ctx.lineWidth = Math.max(1, w * p); ctx.beginPath(); pts.forEach((c, i) => (i ? ctx.lineTo(c[0], c[1]) : ctx.moveTo(c[0], c[1]))); ctx.stroke(); };
+  const alto = u => 4 + 18 * (u / 90) ** 2, lado = v => {
+    if (p >= 1) for (let u = -84; u <= 84; u += 6) fio([q(u, v, 1.4), q(u, v, alto(u))], 0.12);
+    const c = []; for (let u = -90; u <= 90; u += 5) c.push(q(u, v, alto(u)));
+    fio([q(-122, v, 1), ...c, q(122, v, 1)], 0.7);
+    fio([q(-90, v, 2.9), q(90, v, 2.9)], 0.3);
+    if (p >= 1) for (let u = -90; u < 90; u += 6) fio([q(u, v, 1.4), q(u + 3, v, 2.9), q(u + 6, v, 1.4)], 0.2);
+  };
+  const torre = u => {
+    for (const v of [4.6, -4.6]) { k.box(u, v, 3.4, 2.8, -1, 8, C); k.box(u, v, 3, 2.4, 8, 21, C); k.box(u, v, 3.8, 3.2, 21, 22.4, C); }
+    fio([q(u, -4.6, 9), q(u, 4.6, 19)], 0.35); fio([q(u, 4.6, 9), q(u, -4.6, 19)], 0.35); fio([q(u, -4.6, 20), q(u, 4.6, 20)], 0.6); fio([q(u, -4.6, 9), q(u, 4.6, 9)], 0.6);
+  };
+  torre(-90); lado(3.9); k.box(0, 0, 188, 7.6, 0.2, 1.4, M); lado(-3.9); torre(90);
 }

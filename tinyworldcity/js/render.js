@@ -152,6 +152,7 @@ function densify(r, closed, maxL = 16) {
 
 // zonas onde o prédio do OSM dá lugar a uma miniatura (monumentos, torres das pontes)
 export const CUTS = [];
+export const CLAREIRAS = [];      // [x, y, raio] sem árvores: trilhos no meio da mata, fachadas de miniaturas
 export const DECKS = [];          // pontos (de 20 em 20 m) dos tabuleiros das grandes pontes
 export function prepareChunk(d, cx, cy) {
   // mapa contínuo: cada bloco traz o seu quadrado de terra, porque fora dos blocos só há papel
@@ -217,7 +218,7 @@ export function prepareChunk(d, cx, cy) {
       }
     }
   }
-  for (const t of trees) objs.push(t);
+  for (const t of trees) if (!CLAREIRAS.some(([x, y, r]) => (t.x - x) ** 2 + (t.y - y) ** 2 < r * r)) objs.push(t);
   d.ground.sort((a, b) => G_ORDER[a.kind] - G_ORDER[b.kind]);
   d.objs = objs;
   return d;
