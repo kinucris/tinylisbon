@@ -16,9 +16,8 @@ baixa vetores compactos e pinta cada pedaço da cidade na hora. Não precisa ins
 | Cidade | Situação | O que tem |
 |---|---|---|
 | [Lisboa](https://elvismoraes.com/tinyworldcity/lisboa/) | No ar | 128 mil prédios, as colinas, as duas pontes do Tejo, elétricos, aeroporto e 50 azulejos |
-| [Dois Córregos](https://elvismoraes.com/tinyworldcity/doiscorregos/) | No ar | O interior de São Paulo, com Mineiros do Tietê e Jaú no mesmo mapa: 92 mil prédios, lavouras, relevo e 18 grãos de café |
-| Jaú até Bauru | Próximo trecho | A continuação do mesmo terreno |
-| São Paulo | Nos planos | Capital, ABC, Guarulhos e Osasco |
+| [Dois Córregos](https://elvismoraes.com/tinyworldcity/doiscorregos/) | No ar | O interior de São Paulo, até Bauru no mesmo mapa, por Jaú e Pederneiras: 347 mil prédios, o Rio Tietê, lavouras, relevo e 36 grãos de café |
+| São Paulo | Próxima cidade | Capital, ABC, Guarulhos e Osasco |
 
 ## Como jogar
 
@@ -98,7 +97,7 @@ O código ainda não tem uma licença de uso definida.
 
 Streets, buildings, rivers and hills come from open maps. There are no pre-rendered map images: your browser
 downloads compact vectors and paints the city as you go. You can fly over Lisbon and over
-Dois Córregos, Mineiros do Tietê and Jaú, in the countryside of São Paulo state, Brazil.
+the countryside of São Paulo state, Brazil, from Dois Córregos to Bauru.
 
 Flying is keyboard only: `P` to take off, arrows to steer and climb, `1` to `4` for speed, `R` and
 `L` for a roll and a loop, `V` to switch aircraft. Fly into the golden ring over each historic

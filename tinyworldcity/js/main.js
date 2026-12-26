@@ -72,10 +72,27 @@ addEventListener('hashchange', () => { if (info) applyHash(); });
 function loadChunk(key) {
   const c = { state: 'loading', data: null };
   chunks.set(key, c);
+  trimChunks();
   const [ix, iy] = key.split('_').map(Number);
   fetch(`data/c/${key}.bin`).then(r => r.arrayBuffer()).then(b => {
     c.data = prepareChunk(decode(b), ix, iy); c.state = 'ready';
   }).catch(() => { c.state = 'error'; c.data = { ground: [], lines: [], objs: [] }; });
+}
+
+// Guarda só os blocos perto da câmara: num mapa grande, ficar com todos enche a memória.
+// 1 px² do ecrã a zoom z cobre 1/z² m² de mundo, por isso o limite cresce com o que está à vista.
+function trimChunks() {
+  const C = info.chunk, vis = innerWidth * innerHeight / (cam.z * cam.z) / (C * C), cap = Math.max(120, Math.ceil(vis * 2.5));
+  if (chunks.size <= cap + 20) return;
+  const [cx, cy] = I2W(cam.X, cam.Y);
+  const far = [];
+  for (const [k, c] of chunks) {
+    if (c.state === 'loading') continue;
+    const [ix, iy] = k.split('_').map(Number);
+    far.push([Math.hypot(info.gx0 + (ix + 0.5) * C - cx, info.gy0 + (iy + 0.5) * C - cy), k]);
+  }
+  far.sort((a, b) => b[0] - a[0]);
+  for (const [, k] of far.slice(0, chunks.size - cap)) chunks.delete(k);
 }
 
 function tileChunks(p, tx, ty) {

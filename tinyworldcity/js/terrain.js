@@ -1,10 +1,11 @@
-// Tiny World — relevo (Copernicus GLO-30, sem prédios, 20 m por célula).
+// Tiny World — relevo (Copernicus GLO-30, sem prédios, 20 m por célula, ou `rel.celula`).
 // PNG cinza: 1 nível = 1 m. Com `rel.escala` (cidades altas): (R·256 + G)·escala metros
 // acima de `rel.base`, para o mapa ficar perto do zero.
 // H(x, y) devolve a altitude do chão em metros, com interpolação bilinear.
 export const TER = { ready: false, cell: 20, x0: 0, y0: 0, nx: 1, ny: 1, a: new Float32Array(1) };
 
-export async function loadTerrain(world, rel = null, cell = 20) {
+export async function loadTerrain(world, rel = null) {
+  const cell = (rel && rel.celula) || 20;
   const img = new Image();
   img.src = 'data/relevo.png';
   await img.decode();
