@@ -25,7 +25,7 @@ export async function loadTerrain(world, rel = null, dados = 'data/') {
   for (let i = 0; i < a.length; i++) a[i] = rel ? (d[i * 4] * 256 + d[i * 4 + 1]) * rel.escala : d[i * 4];
   Object.assign(TER, { ready: true, cell, x0: world[0], y0: world[1], nx: img.width, ny: img.height, a });
   if (rel && rel.folha) {
-    Object.assign(TER, { folha: rel.folha, fina: rel.celula, n: rel.folha / rel.celula + 1, cell: rel.grossa, x0: rel.gx, y0: rel.gy });
+    Object.assign(TER, { mar: -rel.base, folha: rel.folha, fina: rel.celula, n: rel.folha / rel.celula + 1, cell: rel.grossa, x0: rel.gx, y0: rel.gy });
     TER.desvio = Float32Array.from({ length: a.length }, (_, i) => d[i * 4 + 2] * 4);
     existe = new Set(rel.folhas.map(f => f.join('_'))); pasta = dados + 'r/'; escala = rel.escala;
   }

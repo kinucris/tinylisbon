@@ -614,7 +614,7 @@ function shadeHills(ctx, ox, oy, p, dentro) {
     }
     const z00 = Hn(i, j), z10 = Hn(i + 1, j), z01 = Hn(i, j + 1), z11 = Hn(i + 1, j + 1);
     if (z00 + z10 + z01 + z11 < 2) continue;
-    if (livre && Math.min(z00, z10, z01, z11) < 3) continue;   // beira do mar: a sombra da encosta cairia na água
+    if (livre && Math.min(z00, z10, z01, z11) < TER.mar + 3) continue;   // beira do mar: a sombra da encosta cairia na água
     const gx = (z10 + z11 - z00 - z01) / (2 * c), gy = (z01 + z11 - z00 - z10) / (2 * c);
     const d = (-gx * LIGHT[0] - gy * LIGHT[1] + LIGHT[2]) / Math.hypot(gx, gy, 1) - flat;
     const lv = d < -0.16 ? 1 : d < -0.05 ? 0 : d > 0.05 ? 2 : -1;
