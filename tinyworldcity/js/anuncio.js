@@ -1,6 +1,6 @@
 // Tiny World — um único bloco do Google AdSense (300×250) na página inicial.
-// Preencha os dois códigos quando a conta aprovar o site. Enquanto estiverem
-// vazios nada é pedido ao Google: em localhost aparece só a marcação do lugar.
+// Preencha os dois códigos quando a conta aprovar o site. Sem o slot, o
+// bloco não aparece: em localhost fica só a marcação do lugar.
 export const ADS = {
   client: 'ca-pub-8983617285216814',
   slot: '',     // número do bloco 300×250, criado no AdSense
@@ -24,10 +24,6 @@ export function setupAd() {
   ins.dataset.adSlot = ADS.slot;
   if (local) ins.dataset.adtest = 'on';
   box.appendChild(ins);
-  const s = document.createElement('script');
-  s.async = true; s.crossOrigin = 'anonymous';
-  s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADS.client;
-  s.onerror = () => el.classList.add('hide');      // bloqueador de anúncios
-  document.head.appendChild(s);
+  // o adsbygoogle.js vem do <head> de index.html
   (window.adsbygoogle = window.adsbygoogle || []).push({});
 }
