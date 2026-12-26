@@ -17,7 +17,7 @@ baixa vetores compactos e pinta cada pedaço da cidade na hora. Não precisa ins
 |---|---|---|
 | [Lisboa](https://elvismoraes.com/tinyworldcity/lisboa/) | No ar | 128 mil prédios, as colinas, as duas pontes do Tejo, elétricos, aeroporto e 50 azulejos |
 | [Dois Córregos](https://elvismoraes.com/tinyworldcity/doiscorregos/) | No ar | O interior de São Paulo, até Bauru no mesmo mapa, por Jaú e Pederneiras: 347 mil prédios, o Rio Tietê, lavouras, relevo e 36 grãos de café |
-| São Paulo | Próxima cidade | Capital, ABC, Guarulhos e Osasco |
+| [São Paulo](https://elvismoraes.com/tinyworldcity/saopaulo/) | No ar | A capital, o ABC, Guarulhos e Osasco no mesmo mapa: 4,3 milhões de prédios, os dois aeroportos, a Ponte Estaiada, as represas e 57 pisos paulistas |
 
 ## Como jogar
 
@@ -44,7 +44,7 @@ ler a história do lugar. A coleção e o ranking ficam salvos só no seu navega
 - **Dados:** um pipeline em Python lê os mapas abertos, projeta tudo em metros e grava blocos
   binários de 1 km. O navegador só baixa os blocos que aparecem na tela.
 - **Desenho:** Canvas 2D e JavaScript puro, sem framework, sem biblioteca e sem etapa de build.
-- **Relevo:** células de 20 m, e tudo se apoia nele: prédios, ruas, trilhos e aviões.
+- **Relevo:** células de 20 ou 30 m, e tudo se apoia nele: prédios, ruas, trilhos e aviões.
 - **Vida:** carros, trens, barcos, aviões e pássaros são simulados sobre a rede real de cada cidade.
 
 ## Rodar no seu computador
@@ -76,9 +76,9 @@ Este repositório guarda o site publicado. O pipeline que gera os mapas ainda n�
 - Mapas © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright), sob a ODbL.
 - Relevo: Copernicus GLO-30 © DLR e.V. 2010–2014 e © Airbus Defence and Space GmbH 2014–2018,
   fornecido no âmbito do programa Copernicus pela União Europeia e pela ESA.
-- Prédios de Dois Córregos: [Overture Maps Foundation](https://docs.overturemaps.org/attribution/) (ODbL), com contornos
-  do OpenStreetMap, do Google Open Buildings (CC BY 4.0) e da Microsoft. As alturas são estimadas.
-- Mata, lavoura e pasto de Dois Córregos: © ESA WorldCover project 2021, com dados Copernicus
+- Prédios do interior e da Grande São Paulo: [Overture Maps Foundation](https://docs.overturemaps.org/attribution/) (ODbL), com contornos
+  do OpenStreetMap, do Google Open Buildings (CC BY 4.0) e da Microsoft. Na Grande São Paulo, cerca de 43% dos prédios trazem a altura na fonte; as outras são estimadas.
+- Mata, lavoura e pasto do interior e da Grande São Paulo: © ESA WorldCover project 2021, com dados Copernicus
   Sentinel modificados (CC BY 4.0). O desenho dos talhões é ilustrativo.
 - Inspirado no [tinygyn](https://tinygyn.com), que faz isso com Goiânia.
 
@@ -97,7 +97,7 @@ O código ainda não tem uma licença de uso definida.
 
 Streets, buildings, rivers and hills come from open maps. There are no pre-rendered map images: your browser
 downloads compact vectors and paints the city as you go. You can fly over Lisbon and over
-the countryside of São Paulo state, Brazil, from Dois Córregos to Bauru.
+the countryside of São Paulo state, Brazil, from Dois Córregos to Bauru, and Greater São Paulo itself.
 
 Flying is keyboard only: `P` to take off, arrows to steer and climb, `1` to `4` for speed, `R` and
 `L` for a roll and a loop, `V` to switch aircraft. Fly into the golden ring over each historic

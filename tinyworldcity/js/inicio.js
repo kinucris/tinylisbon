@@ -8,14 +8,14 @@ const EN = {
   lx: '128 thousand buildings, the seven hills, both bridges over the Tagus and 50 tiles to find.',
   lxN: 'Lisbon', fly: 'Fly over Lisbon',
   dc: 'Countryside of São Paulo state, Brazil, with Jaú, Pederneiras and Bauru in the same flight. 36 coffee beans to find.', dcF: 'Fly over Dois Córregos',
-  bld: 'countryside buildings', soil: 'land cover', sp: 'The capital, with the ABC region, Guarulhos and Osasco.', plan: 'Planned',
+  bld: 'countryside buildings', soil: 'land cover', sp: 'The capital, the ABC region, Guarulhos and Osasco: 4.3 million buildings on a single map. 57 paving tiles to find.', spF: 'Fly over São Paulo',
   touch: 'Flying is keyboard only: open this on a computer to take the controls.',
   howT: 'How to play',
-  how: 'Each city hides historic places. Fly into the golden ring around one to keep its piece and read its story. Lisbon has 50 azulejos, the painted tiles; the Dois Córregos to Bauru map has 36 coffee beans. The game itself is still in Portuguese.',
+  how: 'Each city hides historic places. Fly into the golden ring around one to keep its piece and read its story. Lisbon has 50 azulejos, the painted tiles; the Dois Córregos to Bauru map has 36 coffee beans; São Paulo has 57 pisos paulistas, the city\'s own paving tiles. The game itself is still in Portuguese.',
   k1: 'turn', k2: 'climb and descend', k3: 'speed, from 1 to 4 times', k4: 'barrel roll and loop', k5: 'switch between biplane, seaplane and flying saucer',
   projT: 'A map that will grow',
-  proj: 'Tiny World grows stretch by stretch. You can now take off in Dois Córregos, pass Jaú, cross the Tietê River and reach Bauru on the same map. The next city is São Paulo.',
-  g1: 'Lisbon guide (Portuguese)', g2: 'Dois Córregos guide (Portuguese)', ab: 'About (Portuguese)', pv: 'Privacy',
+  proj: 'Tiny World grows stretch by stretch. You can now take off in Dois Córregos, pass Jaú, cross the Tietê River and reach Bauru on the same map. São Paulo has just joined, with the ABC region, Guarulhos and Osasco.',
+  g1: 'Lisbon guide (Portuguese)', g2: 'Dois Córregos guide (Portuguese)', g3: 'São Paulo guide (Portuguese)', ab: 'About (Portuguese)', pv: 'Privacy',
   ad: 'Advertisement', cred: 'Maps ©', rel: 'terrain', insp: 'inspired by',
 };
 const els = [...document.querySelectorAll('[data-t]')], PT = Object.fromEntries(els.map(e => [e.dataset.t, e.textContent]));
@@ -92,7 +92,7 @@ if (still) { drawSky(0); addEventListener('resize', () => drawSky(0)); }
 else { const loop = ms => { drawSky(ms); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
 
 // sem teclado não há voo: abre a cidade em modo de passeio
-if (matchMedia('(hover: none) and (pointer: coarse)').matches) { document.getElementById('lx').href = 'lisboa/'; document.getElementById('dcl').href = 'doiscorregos/'; }
+if (matchMedia('(hover: none) and (pointer: coarse)').matches) { document.getElementById('lx').href = 'lisboa/'; document.getElementById('dcl').href = 'doiscorregos/'; document.getElementById('spl').href = 'saopaulo/'; }
 
 setupAd();
 if (document.getElementById('ad').classList.contains('hide')) document.getElementById('cols').classList.add('solo');

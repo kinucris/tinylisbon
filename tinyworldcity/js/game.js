@@ -210,6 +210,9 @@ export class Game {
       };
       oval(h * 0.6, h * 0.85, front ? '#6f3f22' : '#573019');
       quad(-h * 0.09, h * 0.09, -h * 0.75, h * 0.75, '#d9b98a');
+    } else if (this.it.arte === 'piso') {                             // piso paulista: o mapa do estado em degraus
+      const c = front ? '#23211d' : '#1a1916';
+      quad(-h, -h * 0.2, 0, h * 0.62, c); quad(-h * 0.2, h * 0.45, -h * 0.3, h * 0.3, c); quad(h * 0.45, h, -h * 0.62, 0, c);
     } else {
       dia(h * 0.95, front ? '#1f5fae' : '#1a4c8a');
       dia(h * 0.55, '#f7f4ea');

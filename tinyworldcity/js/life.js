@@ -106,7 +106,6 @@ export class Life {
     this.planes = [];
     this.flocks = [];
     this.gulls = [];
-    this.nextPlane = 4;
     this.planeIdx = 0;
     this.player = null;
     this.mouse = null;
@@ -201,16 +200,19 @@ export class Life {
   // ------------------------------------------------------------ aviões
   updatePlanes(dt) {
     const rw = this.data.runway;
-    if (!rw || rw.length < 2) return;
-    const [A, B] = rw, rx = B[0] - A[0], ry = B[1] - A[1], RL = Math.hypot(rx, ry), ux = rx / RL, uy = ry / RL;
-    if (this.rwZ === undefined) this.rwZ = (H(A[0], A[1]) + H(B[0], B[1])) / 2;
-    this.nextPlane -= dt;
-    if (this.nextPlane <= 0 && this.planes.length < 3) {
-      const land = this.planeIdx++ % 2 === 1;
-      const tail = ['#2a6f3e', '#c0392b', '#1f4f8f', '#e08a1e', '#5b2c83', '#1d8a8a'][this.planeIdx % 6];
-      if (land) this.planes.push({ land: true, s: -11000, v: 72, z: 0, tail, ux, uy, A, RL });
-      else this.planes.push({ land: false, s: 60, v: 0, z: 0, tail, ux, uy, A, RL });
-      this.nextPlane = 28 + Math.random() * 22;
+    if (!rw || rw.length < 1) return;
+    // uma pista [A, B] (Lisboa) ou várias [[A, B], …] (São Paulo): cada uma com o seu tráfego
+    if (!this.runways) this.runways = (typeof rw[0][0] === 'number' ? [rw] : rw).map(([A, B], i) => {
+      const rx = B[0] - A[0], ry = B[1] - A[1], RL = Math.hypot(rx, ry);
+      return { A, RL, ux: rx / RL, uy: ry / RL, z: (H(A[0], A[1]) + H(B[0], B[1])) / 2, next: 4 + i * 7, idx: 0 };
+    });
+    for (const r of this.runways) {
+      r.next -= dt;
+      if (r.next > 0 || this.planes.filter(p => p.r === r).length >= 3) continue;
+      const { A, RL, ux, uy } = r, land = r.idx++ % 2 === 1;
+      const tail = ['#2a6f3e', '#c0392b', '#1f4f8f', '#e08a1e', '#5b2c83', '#1d8a8a'][this.planeIdx++ % 6];
+      this.planes.push(land ? { r, land: true, s: -11000, v: 72, z: 0, tail, ux, uy, A, RL } : { r, land: false, s: 60, v: 0, z: 0, tail, ux, uy, A, RL });
+      r.next = 28 + Math.random() * 22;
     }
     const glide = Math.tan(3 * Math.PI / 180);
     for (const pl of this.planes) {
@@ -383,8 +385,8 @@ export class Life {
     }
     // aviões por cima de tudo
     for (const pl of this.planes) {
-      if (pl.x === undefined || !onScreen(pl.x, pl.y, pl.z + this.rwZ, 120)) continue;
-      this.drawPlane(ctx, T, pl.x, pl.y, pl.z + this.rwZ, pl.ux, pl.uy, pl.tail, p, P, false, Math.min(pl.z + this.rwZ, H(pl.x, pl.y)));
+      if (pl.x === undefined || !onScreen(pl.x, pl.y, pl.z + pl.r.z, 120)) continue;
+      this.drawPlane(ctx, T, pl.x, pl.y, pl.z + pl.r.z, pl.ux, pl.uy, pl.tail, p, P, false, Math.min(pl.z + pl.r.z, H(pl.x, pl.y)));
     }
     // jogador
     const pl = this.player;

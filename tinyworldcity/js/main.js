@@ -82,7 +82,7 @@ function loadChunk(key) {
 // Guarda só os blocos perto da câmara: num mapa grande, ficar com todos enche a memória.
 // 1 px² do ecrã a zoom z cobre 1/z² m² de mundo, por isso o limite cresce com o que está à vista.
 function trimChunks() {
-  const C = info.chunk, vis = innerWidth * innerHeight / (cam.z * cam.z) / (C * C), cap = Math.max(120, Math.ceil(vis * 2.5));
+  const C = info.chunk, vis = innerWidth * innerHeight / (cam.z * cam.z) / (C * C), cap = Math.max(70, Math.ceil(vis * 2.5));
   if (chunks.size <= cap + 20) return;
   const [cx, cy] = I2W(cam.X, cam.Y);
   const far = [];

@@ -181,6 +181,23 @@ export function prepareChunk(d, cx, cy) {
     b.t = 'b';
     objs.push(b);
   });
+  // grelha de 40 m dos prédios (para o teste de oclusão dos veículos)
+  d.grid = new Map();
+  for (const o of objs) {
+    if (o.t !== 'b') continue;
+    const bb = o.bb;
+    for (let i = Math.floor(bb[0] / 40); i <= Math.floor(bb[2] / 40); i++) for (let j = Math.floor(bb[1] / 40); j <= Math.floor(bb[3] / 40); j++) {
+      const k = i * 65536 + j; let l = d.grid.get(k); if (!l) d.grid.set(k, l = []); l.push(o);
+    }
+  }
+  // nem na água, nem em campos e praças, nem dentro de um prédio ou de uma miniatura
+  const wet = d.ground.filter(g => g.kind === G.WATER || g.kind === G.PITCH || g.kind === G.PLAZA || g.kind === G.PARKING).map(g => [g.rings, bboxOf(g.rings)]);
+  const free = (x, y) => {
+    for (const [r, b] of wet) if (x > b[0] && x < b[2] && y > b[1] && y < b[3] && pip(r, x, y)) return false;
+    const near = d.grid.get(Math.floor(x / 40) * 65536 + Math.floor(y / 40));
+    if (near) for (const o of near) { const b = o.bb; if (x > b[0] && x < b[2] && y > b[1] && y < b[3] && pip(o.rings, x, y)) return false; }
+    return !CUTS.some(([cx, cy, c]) => (x - cx) ** 2 + (y - cy) ** 2 < c * c * 0.5);
+  };
   // árvores: nós do OSM + parques preenchidos
   const trees = [];
   for (const p of d.points) if (p.kind === 1) trees.push(mkTree(p.x, p.y, 0));
@@ -194,20 +211,11 @@ export function prepareChunk(d, cx, cy) {
         const hh = hash(gx | 0, gy | 0, 7);
         if (g.kind === G.PARK && hh < 0.35) continue;
         const x = gx + hash(gx | 0, gy | 0, 1) * sp * 0.8, y = gy + hash(gx | 0, gy | 0, 2) * sp * 0.8;
-        if (pip(g.rings, x, y)) trees.push(mkTree(x, y, g.kind === G.CEMET ? 2 : g.kind === G.FOREST ? 1 : 0));
+        if (pip(g.rings, x, y) && free(x, y)) trees.push(mkTree(x, y, g.kind === G.CEMET ? 2 : g.kind === G.FOREST ? 1 : 0));
       }
     }
   }
   for (const t of trees) objs.push(t);
-  // grelha de 40 m dos prédios (para o teste de oclusão dos veículos)
-  d.grid = new Map();
-  for (const o of objs) {
-    if (o.t !== 'b') continue;
-    const bb = o.bb;
-    for (let i = Math.floor(bb[0] / 40); i <= Math.floor(bb[2] / 40); i++) for (let j = Math.floor(bb[1] / 40); j <= Math.floor(bb[3] / 40); j++) {
-      const k = i * 65536 + j; let l = d.grid.get(k); if (!l) d.grid.set(k, l = []); l.push(o);
-    }
-  }
   d.ground.sort((a, b) => G_ORDER[a.kind] - G_ORDER[b.kind]);
   d.objs = objs;
   return d;

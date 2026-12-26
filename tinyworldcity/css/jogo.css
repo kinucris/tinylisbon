@@ -80,6 +80,7 @@ body:not(.playing) #hud { top: 66px; }   /* não tapar a busca */
 .az.f { cursor: pointer; background: #eef3fb; } .az.f:hover { background: #e1ebf8; }
 .az.f i { background: conic-gradient(from 45deg, #1f5fae 0 25%, #f7f4ea 0 50%, #1f5fae 0 75%, #f7f4ea 0); border: 2px solid #f4c430; }
 .az.cafe.f i { background: linear-gradient(90deg, transparent 46%, #d9b98a 46% 54%, transparent 54%), radial-gradient(ellipse 34% 44%, #6f3f22 98%, #f7f4ea); }
+.az.piso.f i { background: linear-gradient(#23211d, #23211d) 0 25% / 40% 32% no-repeat, linear-gradient(#23211d, #23211d) 50% 50% / 36% 32% no-repeat, linear-gradient(#23211d, #23211d) 100% 75% / 32% 32% no-repeat, #f7f4ea; }
 .az span { font-size: 11px; color: var(--mut); } .az b { font-size: 12px; line-height: 1.25; }
 #panel table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
 #panel th { text-align: left; color: var(--mut); font-weight: 600; border-bottom: 1px solid #e6dfd0; padding: 6px; }
