@@ -18,6 +18,11 @@ const LIST = [
   ['Basílica de Aparecida', -22.85046, -45.23376, 75, 109, basilica, 0.165, 125],
   ['Passarela da Fé', -22.8485, -45.23165, 0.1, 40, passarela, 0, 260],
   ['Basílica Velha', -22.84740, -45.22968, 14, 32, basilicaVelha, 1.19, 30],
+  ['Catedral de São Carlos', -22.01832, -47.89130, 24, 70, saoCarlos, 0, 45],
+  ['Parque do Peão', -20.50969, -48.59594, 118, 22, arena, 0, 150],
+  ['Engenho Central', -22.71874, -47.65596, 22, 26, engenho, 0.72, 34],
+  ['Convento de Itanhaém', -24.18269, -46.79062, 24, 22, convento, -0.14, 34],
+  ['Orelhão de Itu', -23.26356, -47.29985, 2, 8, orelhao, 0, 8],
 ];
 export const landmarkObjects = LL2W => miniatures(LIST, LL2W);
 
@@ -211,4 +216,75 @@ function basilicaVelha(ctx, T, o, p, P, k) {
   k.box(19, 0, 5, 8, 0, 14, W); k.gable(19, 0, 5.4, 9, 14, 4.5, D, W[1]);
   for (const v of [-7, 7]) { k.box(19, v, 6, 6, 0, 20, W); for (const z of [12.6, 20]) k.box(19, v, 6.9, 6.9, z, z + 0.9, D); k.pyr(19, v, 4.6, 4.6, 20.9, 8, D); k.box(19, v, 0.3, 0.3, 28, 31, P.stoneDk); if (p >= 1) for (const [a, b] of [[1, 5], [7, 10.5], [15, 18.5]]) { k.pane('u', 22.05, v, 2, a, b, V); k.pane('v', 19, v - 3.05, 2, a, b, V, -1); } }
   if (p >= 1) { k.pane('u', 21.55, 0, 3, 0, 5, '#5a3a26'); k.pane('u', 21.55, 0, 2, 8, 11, V); for (let u = -20; u < 14; u += 5) k.pane('v', u, -8.55, 1.8, 5, 9, V); }
+}
+
+// corte redondo, para cúpulas: elipse escura com a metade iluminada por cima
+function roda(ctx, T, o, p, r, z, h, c, dx = 0, dy = 0) {
+  const [x, y] = T(o.x + dx, o.y + dy, o.z + z), [, y1] = T(o.x + dx, o.y + dy, o.z + z + h), a = r * Math.SQRT2 * p, b = a / 2;
+  for (const [f, d, e] of [[0, Math.PI, c[0]], [Math.PI * 0.42, Math.PI, c[1]]]) { ctx.fillStyle = e; ctx.beginPath(); ctx.ellipse(x, y, a, b, 0, f, d); ctx.ellipse(x, y1, a, b, 0, d, f, true); ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle = c[2]; ctx.beginPath(); ctx.ellipse(x, y1, a, b, 0, 0, 7); ctx.fill();
+}
+
+// Catedral de São Carlos: a cúpula amarela de 30 m sobre um corpo claro, com o pórtico virado para a avenida
+function saoCarlos(ctx, T, o, p, P, k) {
+  const C = tom(P, ['#b9b08d', '#d3caa6', '#e2dabb'], ['#4d4a3c', '#5a5646', '#65604f']), V = vidro(P, '#46586a');
+  const O = tom(P, ['#c98a1c', '#e8ab33', '#f4c258'], ['#5c4115', '#6e4f1c', '#7d5b24']);
+  k.box(0, -3, 27, 45, 0, 17, C); k.box(0, -3, 37, 30, 0, 17, C); k.box(0, -3, 38, 31, 17, 18, C); k.box(0, -3, 29, 29, 18, 21, C);
+  k.box(24, -2, 14, 15, 0, 13, C); k.gable(24, -2, 14.6, 16, 13, 4.5, C, C[1]);
+  if (p >= 1) {
+    for (const v of [-5.5, -2, 1.5]) k.pane('u', 31.05, v, 2.2, 0.4, 9, '#4a3a2c');
+    for (const u of [-9, -4.5, 0, 4.5, 9]) k.pane('v', u, 19.55, 2, 4, 13, V);
+    for (const v of [-15, 9]) k.pane('u', 18.55, v, 2, 4, 13, V);
+  }
+  roda(ctx, T, o, p, 15, 21, 8, C, 0, -3);
+  if (p >= 1) for (let a = 0.2; a < Math.PI; a += 0.34) { const [x, y] = T(o.x, o.y - 3, o.z + 23.5); ctx.fillStyle = V; ctx.fillRect(Math.round(x + Math.cos(a) * 15 * Math.SQRT2 * p - p * 0.7), Math.round(y + Math.sin(a) * 7.5 * Math.SQRT2 * p - 4 * p), Math.max(1, 1.5 * p), Math.max(1, 4 * p)); }
+  for (let i = 0; i < 12; i++) { const a = i / 12 * 1.4, b = (i + 1) / 12 * 1.4; roda(ctx, T, o, p, 15 * Math.cos(a), 29 + 24 * Math.sin(a), 24 * (Math.sin(b) - Math.sin(a)) + 0.2, O, 0, -3); }
+  roda(ctx, T, o, p, 3.4, 52.5, 6, O, 0, -3); roda(ctx, T, o, p, 2.2, 58.5, 3, O, 0, -3); k.box(0, -3, 0.5, 0.5, 61, 70, P.stoneDk); k.box(0, -3, 0.5, 3, 66.5, 67.2, P.stoneDk);
+}
+saoCarlos.livre = [[0, 0, 42], [34, 0, 24]];
+
+// Arena do Parque do Peão: arquibancada em ferradura à volta da pista de areia. Contorno do OSM.
+const PEAO = [[116, -26], [105, -31], [92, -47], [74, -60], [56, -68], [36, -74], [15, -79], [-6, -81], [-26, -82], [-45, -79], [-63, -74], [-84, -62], [-99, -47], [-111, -30], [-120, -13], [-122, 8], [-117, 29], [-107, 47], [-91, 60], [-65, 72], [-37, 87], [-12, 89], [15, 91], [40, 88], [62, 83], [87, 72], [103, 58], [114, 45]];
+function arena(ctx, T, o, p, P, k) {
+  const A = tom(P, '#d9b27c', '#4f4130'), C = tom(P, ['#a9a59b', '#c4c0b5', '#d6d2c7'], ['#47464a', '#525156', '#5c5b60']), cor = tom(P, ['#c8452f', '#e0a52c', '#3f6fa8', '#ded9cc'], ['#5a2a24', '#5e4a20', '#26384f', '#5a5850']);
+  ctx.fillStyle = A; ctx.beginPath(); PEAO.forEach(([x, y], i) => { const [a, b] = T(o.x + x, o.y + y, o.z + 0.2); i ? ctx.lineTo(a, b) : ctx.moveTo(a, b); }); ctx.closePath(); ctx.fill();
+  const S = [];
+  for (let i = 0; i < PEAO.length - 1; i++) {
+    const [ax, ay] = PEAO[i], [bx, by] = PEAO[i + 1], n = Math.ceil(Math.hypot(bx - ax, by - ay) / 6);
+    for (let j = 0; j < n; j++) for (let t = 0; t < 6; t++) { const f = 1 - t * 0.062, x = ax + (bx - ax) * j / n, y = ay + (by - ay) * j / n; S.push([x * f, y * f, 15 - t * 2.4, i + t]); }
+  }
+  S.sort((a, b) => a[0] + a[1] - b[0] - b[1]);
+  for (const [x, y, h, q] of S) k.box(x, y, 8, 8, 0, h, [C[0], C[1], p >= 0.5 && q % 7 === 3 ? cor[(q / 7 | 0) % 4] : C[2]]);
+  // bretes e palco, na abertura
+  k.box(96, 14, 16, 46, 0, 9, C); k.box(96, 14, 18, 48, 9, 10.2, cor[0]);
+  if (p >= 1) for (let v = -6; v <= 34; v += 5) k.pane('u', 104.05, v, 3, 0.5, 6, '#4a3a2c');
+}
+arena.livre = [[0, 0, 140]];
+
+// Engenho Central de Piracicaba: o prédio alto de tijolo à vista, hoje teatro
+function engenho(ctx, T, o, p, P, k) {
+  const C = TIJOLO(P), R = ZINCO(P), V = vidro(P, '#3d3a3a'), W = CREME(P);
+  k.box(0, 0, 32, 36, 0, 5, C); k.box(0, 0, 32.6, 36.6, 4.9, 5.4, W); k.box(0, 0, 32, 36, 5.4, 17, C);
+  for (let i = 0; i < 6; i++) k.box(0, 0, 32, 36 * (1 - i / 6.5), 17 + i * 1.25, 18.3 + i * 1.25, [C[0], C[1], R[0]]);
+  if (p >= 1) for (let v = -15; v <= 15; v += 5) { k.pane('u', 16.35, v, 2.6, 0.4, 3.8, W[1]); for (const z of [6.4, 10, 13.4]) k.pane('u', 16.35, v, 2, z, z + 2.6, V); if (Math.abs(v) < 11) k.pane('u', 16.35, v, 2, 18, 20, V); }
+  if (p >= 1) for (let u = -13; u <= 13; u += 5) for (const z of [0.6, 6.4, 10, 13.4]) k.pane('v', u, 18.35, 2, z, z + 2.6, V);
+}
+
+// Convento de Itanhaém: igreja branca com frontão curvo, janelas azuis e a ala de pedra ao lado
+function convento(ctx, T, o, p, P, k) {
+  const W = tom(P, ['#d9d6cc', '#f3f1ea', '#fdfcf8'], ['#5f5e59', '#6e6d67', '#787771']), S = tom(P, ['#7f786c', '#989083', '#a9a194'], ['#3a3833', '#45423c', '#4e4b44']), R = TELHA(P), A = tom(P, '#3f6fa3', '#223a57');
+  k.box(-3, -7, 36, 11, 0, 6, S); k.gable(-3, -7, 36.6, 11.6, 6, 3, R, S[1]);
+  k.box(-1, 5, 38, 11, 0, 9, W); k.gable(-1, 5, 38.6, 11.6, 9, 4, R, W[1]);
+  k.box(18, 5, 2, 12, 0, 10.5, W); k.box(18, 5, 2, 8.6, 10.5, 12.4, W); k.box(18, 5, 2, 4.6, 12.4, 14.2, W); k.box(18, 5, 0.4, 0.4, 14.2, 17, P.stoneDk);
+  k.box(17, -3, 3.6, 3.6, 0, 13, W); k.pyr(17, -3, 3.8, 3.8, 13, 4, W);
+  if (p >= 1) { k.pane('u', 19.05, 5, 2.4, 0, 4.4, A); for (const v of [1.6, 5, 8.4]) k.pane('u', 19.05, v, 1.6, 6, 8.4, A); k.pane('u', 18.85, -3, 1.4, 9.5, 12, '#3b3a38'); for (let u = -15; u < 15; u += 6) k.pane('v', u, 10.55, 1.6, 4.5, 7, A); }
+}
+convento.livre = [[0, 0, 30], [16, 16, 22]];
+
+// Orelhão de Itu: o telefone público gigante, de 7 metros
+function orelhao(ctx, T, o, p, P, k) {
+  const L = tom(P, ['#c8641f', '#ee8432', '#f8a253'], ['#5c3316', '#6c3d1b', '#7a4722']);
+  k.box(0, 0, 0.9, 0.9, 0, 4, tom(P, ['#6b7076', '#868b91', '#9ba0a6'], ['#2f3238', '#3a3d44', '#44474e']));
+  k.box(0, 0, 3.4, 3.4, 3.6, 6.6, L); k.box(0, 0, 2.4, 2.4, 6.6, 7.3, L);
+  if (p >= 1) { k.pane('u', 1.75, 0, 2.2, 3.7, 6, '#3a3a3a'); k.pane('v', 0, 1.75, 2.2, 3.7, 6, '#3a3a3a'); }
 }

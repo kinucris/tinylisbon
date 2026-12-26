@@ -47,6 +47,9 @@
   .open .art.sp { background: url(img/saopaulo.webp) 50% 50% / 640px auto; }
   .open .art.cp { background: url(img/campinas.webp) 60% 50% / 640px auto; }
   .open .art.sa { background: url(img/santos.webp) 50% 50% / 640px auto; }
+  .open .art.so { background: url(img/sorocaba.webp) 50% 50% / 640px auto; }
+  .open .art.ar { background: url(img/araraquara.webp) 50% 50% / 640px auto; }
+  .open .art.ma { background: url(img/marilia.webp) 50% 50% / 640px auto; }
   .open .art.vp { background: url(img/vale.webp) 50% 50% / 640px auto; }
   .open .art.dc { background: url(img/doiscorregos.webp) 50% 50% / 640px auto; }
   .open p { color: var(--mut); }
@@ -119,21 +122,33 @@
       </a></li>
       <li><a id="sal" class="city open" href="santos/?voar=1">
         <span class="art sa"></span>
-        <span class="txt"><h2>Santos</h2><p data-t="sa">O porto, a praia, o Guarujá e São Vicente. Suba a serra do Mar até Paranapiacaba e siga para a capital.</p><span class="go"><b data-t="saF">Voar sobre Santos</b></span></span>
+        <span class="txt"><h2>Santos</h2><p data-t="sa">O porto, a praia e o Guarujá. Suba a serra do Mar até Paranapiacaba ou siga a costa até Itanhaém e Peruíbe.</p><span class="go"><b data-t="saF">Voar sobre Santos</b></span></span>
       </a></li>
       <li><a id="vpl" class="city open" href="valedoparaiba/?voar=1">
         <span class="art vp"></span>
         <span class="txt"><h2 data-t="vpN">Vale do Paraíba</h2><p data-t="vp">A Basílica de Aparecida, os aviões de São José, o Sítio de Taubaté e a subida da Mantiqueira até Campos do Jordão.</p><span class="go"><b data-t="vpF">Voar sobre o Vale</b></span></span>
       </a></li>
+      <li><a id="sol" class="city open" href="sorocaba/?voar=1">
+        <span class="art so"></span>
+        <span class="txt"><h2 data-t="soN">Sorocaba e Itu</h2><p data-t="so">A terra dos tropeiros, o orelhão gigante de Itu, a cachoeira de Salto e o Engenho Central de Piracicaba.</p><span class="go"><b data-t="soF">Voar sobre Sorocaba</b></span></span>
+      </a></li>
+      <li><a id="arl" class="city open" href="araraquara/?voar=1">
+        <span class="art ar"></span>
+        <span class="txt"><h2 data-t="arN">Araraquara e Barretos</h2><p data-t="ar">A cúpula da Catedral de São Carlos, a torre da Lupo, os laranjais de Bebedouro e o Parque do Peão.</p><span class="go"><b data-t="arF">Voar sobre Araraquara</b></span></span>
+      </a></li>
+      <li><a id="mal" class="city open" href="marilia/?voar=1">
+        <span class="art ma"></span>
+        <span class="txt"><h2 data-t="maN">Marília e Araçatuba</h2><p data-t="ma">O oeste do estado: Marília dos dinossauros, Assis, Ourinhos e a linha da Noroeste até Araçatuba.</p><span class="go"><b data-t="maF">Voar sobre Marília</b></span></span>
+      </a></li>
     </ul>
-    <p class="hint" data-t="one">Dois Córregos, Campinas, São Paulo, Santos e o Vale do Paraíba são o mesmo mapa: dá para voar de uma à outra sem parar.</p>
+    <p class="hint" data-t="one">Menos Lisboa, todas são o mesmo mapa: dá para voar de uma à outra sem parar.</p>
     <p class="hint touch" data-t="touch">No celular, pilote pelo manche na tela. O botão de tela cheia fica ao lado da velocidade.</p>
   </div>
 
   <div class="land"><div class="w cols" id="cols">
     <section>
       <h2 data-t="howT">Como se joga</h2>
-      <p data-t="how">Cada cidade esconde lugares históricos. Voe até o círculo dourado de cada um para guardar a peça e ler a história do lugar. Em Lisboa são 50 azulejos. No mapa de São Paulo são 187 peças: grãos de café no interior, no litoral e no Vale, e pisos paulistas, a calçada típica da cidade, na capital.</p>
+      <p data-t="how">Cada cidade esconde lugares históricos. Voe até o círculo dourado de cada um para guardar a peça e ler a história do lugar. Em Lisboa são 50 azulejos. No mapa de São Paulo são 245 peças: grãos de café no interior, no litoral e no Vale, e pisos paulistas, a calçada típica da cidade, na capital.</p>
       <dl>
         <dt><kbd>←</kbd><kbd>→</kbd></dt><dd data-t="k1">virar</dd>
         <dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd data-t="k2">subir e descer</dd>
@@ -143,17 +158,17 @@
         <dt><kbd>V</kbd></dt><dd data-t="k5">trocar entre biplano, hidroavião e disco voador</dd>
       </dl>
       <h2 data-t="projT">Um mapa que vai crescer</h2>
-      <p data-t="proj">O mapa de São Paulo segue as linhas do trem: são 14 mil km² e 7,8 milhões de prédios, de Bauru ao porto de Santos e, pelo Vale do Paraíba, até Cruzeiro. O plano é completar o estado de São Paulo aos poucos.</p>
-      <svg id="route" viewBox="0 0 860 120" role="img" aria-label="Bauru, Jaú, Dois Córregos, Rio Claro, Campinas, Jundiaí, São Paulo, Santos, Aparecida, Cruzeiro">
-        <path d="M40 46 L148 62 L222 44 L352 70 L446 52 L530 74 L618 56 L690 88 M618 56 L742 34 L826 48" fill="none" stroke="#c8583a" stroke-width="4" stroke-linejoin="round" stroke-dasharray="2 11" stroke-linecap="round"/>
-        <g fill="#c8583a" stroke="#fffdf7" stroke-width="4"><circle cx="40" cy="46" r="10"/><circle cx="148" cy="62" r="7"/><circle cx="222" cy="44" r="10"/><circle cx="352" cy="70" r="7"/><circle cx="446" cy="52" r="10"/><circle cx="530" cy="74" r="7"/><circle cx="618" cy="56" r="10"/><circle cx="690" cy="88" r="10"/><circle cx="742" cy="34" r="10"/><circle cx="826" cy="48" r="7"/></g>
-        <g font-size="16" font-weight="700" fill="#23211d" text-anchor="middle"><text x="40" y="26">Bauru</text><text x="148" y="94">Jaú</text><text x="222" y="24">Dois Córregos</text><text x="352" y="102">Rio Claro</text><text x="446" y="32">Campinas</text><text x="530" y="106">Jundiaí</text><text x="618" y="36">São Paulo</text><text x="690" y="116">Santos</text><text x="742" y="16">Aparecida</text><text x="820" y="76">Cruzeiro</text></g>
+      <p data-t="proj">O mapa de São Paulo segue as linhas do trem: são quase 25 mil km² e mais de 10 milhões de prédios, de Araçatuba e Barretos até o mar, e pelo Vale do Paraíba até Cruzeiro. O plano é completar o estado de São Paulo aos poucos.</p>
+      <svg id="route" viewBox="0 0 860 599" role="img" aria-label="Mapa das linhas: Araçatuba, Lins, Bauru, Marília, Assis, Ourinhos, Dois Córregos, Itirapina, São Carlos, Araraquara, Taquaritinga, Barretos, Rio Claro, Americana, Piracicaba, Campinas, Itu, Sorocaba, São Paulo, Santos, Peruíbe, S. J. dos Campos, Aparecida, Cruzeiro">
+        <path d="M60 124 L151 190 L241 282 M241 282 L125 268 L63 332 L135 377 M241 282 L332 290 L406 273 L440 296 L470 343 L506 366 L562 459 M406 273 L396 239 L359 207 L315 152 L307 30 M470 343 L428 341 M506 366 L474 418 L453 451 L562 459 M562 459 L602 516 L514 569 M562 459 L661 407 L747 358 L783 319" fill="none" stroke="#c8583a" stroke-width="4" stroke-linejoin="round" stroke-dasharray="2 11" stroke-linecap="round"/>
+        <g fill="#c8583a" stroke="#fffdf7" stroke-width="4"><circle cx="60" cy="124" r="9"/><circle cx="151" cy="190" r="5"/><circle cx="241" cy="282" r="9"/><circle cx="125" cy="268" r="9"/><circle cx="63" cy="332" r="9"/><circle cx="135" cy="377" r="9"/><circle cx="332" cy="290" r="9"/><circle cx="406" cy="273" r="5"/><circle cx="396" cy="239" r="9"/><circle cx="359" cy="207" r="9"/><circle cx="315" cy="152" r="5"/><circle cx="307" cy="30" r="9"/><circle cx="440" cy="296" r="5"/><circle cx="470" cy="343" r="5"/><circle cx="428" cy="341" r="9"/><circle cx="506" cy="366" r="9"/><circle cx="474" cy="418" r="9"/><circle cx="453" cy="451" r="9"/><circle cx="562" cy="459" r="9"/><circle cx="602" cy="516" r="9"/><circle cx="514" cy="569" r="9"/><circle cx="661" cy="407" r="9"/><circle cx="747" cy="358" r="9"/><circle cx="783" cy="319" r="5"/></g>
+        <g font-size="17" font-weight="700" fill="#23211d"><text x="75" y="130" text-anchor="start">Araçatuba</text><text x="151" y="174" text-anchor="middle">Lins</text><text x="241" y="311" text-anchor="middle">Bauru</text><text x="125" y="252" text-anchor="middle">Marília</text><text x="63" y="361" text-anchor="middle">Assis</text><text x="135" y="406" text-anchor="middle">Ourinhos</text><text x="332" y="319" text-anchor="middle">Dois Córregos</text><text x="411" y="245" text-anchor="start">São Carlos</text><text x="374" y="213" text-anchor="start">Araraquara</text><text x="330" y="158" text-anchor="start">Taquaritinga</text><text x="322" y="36" text-anchor="start">Barretos</text><text x="455" y="302" text-anchor="start">Rio Claro</text><text x="413" y="347" text-anchor="end">Piracicaba</text><text x="521" y="372" text-anchor="start">Campinas</text><text x="459" y="424" text-anchor="end">Itu</text><text x="438" y="457" text-anchor="end">Sorocaba</text><text x="577" y="465" text-anchor="start">São Paulo</text><text x="617" y="522" text-anchor="start">Santos</text><text x="499" y="575" text-anchor="end">Peruíbe</text><text x="669" y="436" text-anchor="start">S. J. dos Campos</text><text x="762" y="366" text-anchor="start">Aparecida</text><text x="783" y="303" text-anchor="middle">Cruzeiro</text></g>
       </svg>
     </section>
     <aside id="ad" class="hide"><small data-t="ad">Publicidade</small><div id="ad-box"></div></aside>
   </div></div>
 </main>
-<footer><div class="w"><nav><a href="guia-lisboa" data-t="g1">Guia de Lisboa</a><a href="guia-dois-corregos" data-t="g2">Guia de Dois Córregos</a><a href="guia-campinas" data-t="g4">Guia de Campinas</a><a href="guia-sao-paulo" data-t="g3">Guia de São Paulo</a><a href="guia-santos" data-t="g5">Guia de Santos</a><a href="guia-vale-do-paraiba" data-t="g6">Guia do Vale do Paraíba</a><a href="sobre" data-t="ab">Sobre</a><a href="/privacidade/" data-t="pv">Privacidade</a></nav><p><span data-t="cred">Mapas ©</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <span data-t="rel">relevo</span> Copernicus GLO-30 © DLR/Airbus, ESA · <span data-t="bld">prédios do interior</span> <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps</a> · <span data-t="soil">solo</span> © ESA WorldCover 2021 · <span data-t="insp">inspirado no</span> <a href="https://tinygyn.com" target="_blank" rel="noopener">tinygyn</a></p></div></footer>
+<footer><div class="w"><nav><a href="guia-lisboa" data-t="g1">Guia de Lisboa</a><a href="guia-dois-corregos" data-t="g2">Guia de Dois Córregos</a><a href="guia-campinas" data-t="g4">Guia de Campinas</a><a href="guia-sao-paulo" data-t="g3">Guia de São Paulo</a><a href="guia-santos" data-t="g5">Guia de Santos</a><a href="guia-vale-do-paraiba" data-t="g6">Guia do Vale do Paraíba</a><a href="guia-sorocaba" data-t="g7">Guia de Sorocaba</a><a href="guia-araraquara" data-t="g8">Guia de Araraquara e Barretos</a><a href="guia-marilia" data-t="g9">Guia de Marília e Araçatuba</a><a href="sobre" data-t="ab">Sobre</a><a href="/privacidade/" data-t="pv">Privacidade</a></nav><p><span data-t="cred">Mapas ©</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <span data-t="rel">relevo</span> Copernicus GLO-30 © DLR/Airbus, ESA · <span data-t="bld">prédios do interior</span> <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps</a> · <span data-t="soil">solo</span> © ESA WorldCover 2021 · <span data-t="insp">inspirado no</span> <a href="https://tinygyn.com" target="_blank" rel="noopener">tinygyn</a></p></div></footer>
 <script type="module" src="js/inicio.js"></script>
 </body>
 </html>

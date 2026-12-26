@@ -19,11 +19,14 @@ baixa vetores compactos e pinta cada pedaço da cidade na hora. Não precisa ins
 | [Dois Córregos](https://elvismoraes.com/tinyworldcity/doiscorregos/) | No ar | O interior de São Paulo, com Jaú, Pederneiras, Bauru, o Rio Tietê e lavouras |
 | [Campinas](https://elvismoraes.com/tinyworldcity/campinas/) | No ar | O caminho do trem do café: Brotas, Rio Claro, Limeira, Americana, Campinas, Viracopos e Jundiaí |
 | [São Paulo](https://elvismoraes.com/tinyworldcity/saopaulo/) | No ar | A capital, o ABC, Guarulhos e Osasco: 4,3 milhões de prédios, os dois aeroportos, a Ponte Estaiada e as represas |
-| [Santos](https://elvismoraes.com/tinyworldcity/santos/) | No ar | O porto, a orla, Guarujá, São Vicente, Praia Grande, Cubatão, Bertioga e a serra do Mar |
+| [Santos](https://elvismoraes.com/tinyworldcity/santos/) | No ar | O porto, a orla, Guarujá, São Vicente, Praia Grande, Cubatão, Bertioga, Itanhaém, Peruíbe e a serra do Mar |
 | [Vale do Paraíba](https://elvismoraes.com/tinyworldcity/valedoparaiba/) | No ar | Mogi das Cruzes, São José dos Campos, Taubaté, Aparecida, Campos do Jordão e Cruzeiro |
+| [Sorocaba e Itu](https://elvismoraes.com/tinyworldcity/sorocaba/) | No ar | Barueri, São Roque, Sorocaba, Itu, Salto, Indaiatuba e Piracicaba |
+| [Araraquara e Barretos](https://elvismoraes.com/tinyworldcity/araraquara/) | No ar | São Carlos, Araraquara, Matão, Taquaritinga, Bebedouro e o Parque do Peão |
+| [Marília e Araçatuba](https://elvismoraes.com/tinyworldcity/marilia/) | No ar | Garça, Marília, Assis, Ourinhos, Lins, Penápolis, Birigui e Araçatuba |
 
-Dois Córregos, Campinas, São Paulo, Santos e o Vale do Paraíba são entradas para **um mapa só**: 14 mil km² contínuos, de Bauru ao mar e a Cruzeiro,
-com 7,8 milhões de prédios e 187 peças para encontrar. O plano é completar o estado aos poucos.
+Todas, menos Lisboa, são entradas para **um mapa só**: quase 25 mil km² contínuos, de Araçatuba e Barretos ao mar e a Cruzeiro,
+com mais de 10 milhões de prédios e 245 peças para encontrar. O plano é completar o estado aos poucos.
 
 ## Como jogar
 
@@ -76,7 +79,7 @@ O jogo fica dentro de `tinyworldcity/`; a raiz é a página de elvismoraes.com.
 | `<cidade>/cidade.js` | o que é próprio dela: ponto de partida, peça da coleção, bandeira |
 | `<cidade>/lugares.js` | os lugares históricos e seus textos |
 | `lisboa/data/` · `sp/data/` | os mapas em blocos, o relevo e a rede de ruas e trilhos |
-| `sp/estado.js` | o mapa contínuo de São Paulo, comum às entradas `doiscorregos/`, `campinas/`, `saopaulo/`, `santos/` e `valedoparaiba/` |
+| `sp/estado.js` | o mapa contínuo de São Paulo, comum às entradas `doiscorregos/`, `campinas/`, `saopaulo/`, `santos/`, `valedoparaiba/`, `sorocaba/`, `araraquara/` e `marilia/` |
 
 Este repositório guarda o site publicado. O pipeline que gera os mapas ainda não está aqui.
 
@@ -106,7 +109,7 @@ O código ainda não tem uma licença de uso definida.
 
 Streets, buildings, rivers and hills come from open maps. There are no pre-rendered map images: your browser
 downloads compact vectors and paints the city as you go. You can fly over Lisbon and over
-the countryside of São Paulo state, Brazil, in one continuous map from Bauru to the port of Santos and up the Paraíba Valley to Cruzeiro, through Dois Córregos, Campinas and São Paulo.
+the countryside of São Paulo state, Brazil, in one continuous map from Araçatuba, Marília and Barretos to the sea at Santos and Peruíbe and up the Paraíba Valley to Cruzeiro, through Dois Córregos, Campinas and São Paulo.
 
 On a phone, use the on-screen stick. On a computer: `P` to take off, arrows to steer and climb, `1` to `4` for speed (`5` to cruise at 10x on the São Paulo map), `R` and
 `L` for a roll and a loop, `V` to switch aircraft. Fly into the golden ring over each historic
