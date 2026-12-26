@@ -19,9 +19,10 @@ baixa vetores compactos e pinta cada pedaço da cidade na hora. Não precisa ins
 | [Dois Córregos](https://elvismoraes.com/tinyworldcity/doiscorregos/) | No ar | O interior de São Paulo, com Jaú, Pederneiras, Bauru, o Rio Tietê e lavouras |
 | [Campinas](https://elvismoraes.com/tinyworldcity/campinas/) | No ar | O caminho do trem do café: Brotas, Rio Claro, Limeira, Americana, Campinas, Viracopos e Jundiaí |
 | [São Paulo](https://elvismoraes.com/tinyworldcity/saopaulo/) | No ar | A capital, o ABC, Guarulhos e Osasco: 4,3 milhões de prédios, os dois aeroportos, a Ponte Estaiada e as represas |
+| [Santos](https://elvismoraes.com/tinyworldcity/santos/) | No ar | O porto, a orla, Guarujá, São Vicente, Praia Grande, Cubatão, Bertioga e a serra do Mar |
 
-Dois Córregos, Campinas e São Paulo são entradas para **um mapa só**: mais de 8 mil km² contínuos, de Bauru à capital,
-com 6,1 milhões de prédios e 131 peças para encontrar. O plano é completar o estado aos poucos.
+Dois Córregos, Campinas, São Paulo e Santos são entradas para **um mapa só**: mais de 10 mil km² contínuos, de Bauru ao mar,
+com 6,6 milhões de prédios e 158 peças para encontrar. O plano é completar o estado aos poucos.
 
 ## Como jogar
 
@@ -74,7 +75,7 @@ O jogo fica dentro de `tinyworldcity/`; a raiz é a página de elvismoraes.com.
 | `<cidade>/cidade.js` | o que é próprio dela: ponto de partida, peça da coleção, bandeira |
 | `<cidade>/lugares.js` | os lugares históricos e seus textos |
 | `lisboa/data/` · `sp/data/` | os mapas em blocos, o relevo e a rede de ruas e trilhos |
-| `sp/estado.js` | o mapa contínuo de São Paulo, comum às entradas `doiscorregos/`, `campinas/` e `saopaulo/` |
+| `sp/estado.js` | o mapa contínuo de São Paulo, comum às entradas `doiscorregos/`, `campinas/`, `saopaulo/` e `santos/` |
 
 Este repositório guarda o site publicado. O pipeline que gera os mapas ainda não está aqui.
 
@@ -104,7 +105,7 @@ O código ainda não tem uma licença de uso definida.
 
 Streets, buildings, rivers and hills come from open maps. There are no pre-rendered map images: your browser
 downloads compact vectors and paints the city as you go. You can fly over Lisbon and over
-the countryside of São Paulo state, Brazil, in one continuous map from Bauru to Greater São Paulo, through Dois Córregos and Campinas.
+the countryside of São Paulo state, Brazil, in one continuous map from Bauru to the port of Santos, through Dois Córregos, Campinas and São Paulo.
 
 On a phone, use the on-screen stick. On a computer: `P` to take off, arrows to steer and climb, `1` to `4` for speed (`5` to cruise at 10x on the São Paulo map), `R` and
 `L` for a roll and a loop, `V` to switch aircraft. Fly into the golden ring over each historic

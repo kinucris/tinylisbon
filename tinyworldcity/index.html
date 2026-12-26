@@ -46,6 +46,7 @@
   .open .art { background: url(img/lisboa.webp) 50% 45% / 900px auto; image-rendering: pixelated; }
   .open .art.sp { background: url(img/saopaulo.webp) 50% 50% / 640px auto; }
   .open .art.cp { background: url(img/campinas.webp) 60% 50% / 640px auto; }
+  .open .art.sa { background: url(img/santos.webp) 50% 50% / 640px auto; }
   .open .art.dc { background: url(img/doiscorregos.webp) 50% 50% / 640px auto; }
   .open p { color: var(--mut); }
   .open:hover { transform: translateY(-4px); }
@@ -115,15 +116,19 @@
         <span class="art sp"></span>
         <span class="txt"><h2>São Paulo</h2><p data-t="sp">A capital, o ABC, Guarulhos e Osasco: 4,3 milhões de prédios, da Paulista à Billings.</p><span class="go"><b data-t="spF">Voar sobre São Paulo</b></span></span>
       </a></li>
+      <li><a id="sal" class="city open" href="santos/?voar=1">
+        <span class="art sa"></span>
+        <span class="txt"><h2>Santos</h2><p data-t="sa">O porto, a praia, o Guarujá e São Vicente. Suba a serra do Mar até Paranapiacaba e siga para a capital.</p><span class="go"><b data-t="saF">Voar sobre Santos</b></span></span>
+      </a></li>
     </ul>
-    <p class="hint" data-t="one">Dois Córregos, Campinas e São Paulo são o mesmo mapa: dá para voar de uma à outra sem parar.</p>
+    <p class="hint" data-t="one">Dois Córregos, Campinas, São Paulo e Santos são o mesmo mapa: dá para voar de uma à outra sem parar.</p>
     <p class="hint touch" data-t="touch">No celular, pilote pelo manche na tela. O botão de tela cheia fica ao lado da velocidade.</p>
   </div>
 
   <div class="land"><div class="w cols" id="cols">
     <section>
       <h2 data-t="howT">Como se joga</h2>
-      <p data-t="how">Cada cidade esconde lugares históricos. Voe até o círculo dourado de cada um para guardar a peça e ler a história do lugar. Em Lisboa são 50 azulejos. No mapa de São Paulo são 131 peças: grãos de café no interior e pisos paulistas, a calçada típica da cidade, na capital.</p>
+      <p data-t="how">Cada cidade esconde lugares históricos. Voe até o círculo dourado de cada um para guardar a peça e ler a história do lugar. Em Lisboa são 50 azulejos. No mapa de São Paulo são 158 peças: grãos de café no interior e no litoral e pisos paulistas, a calçada típica da cidade, na capital.</p>
       <dl>
         <dt><kbd>←</kbd><kbd>→</kbd></dt><dd data-t="k1">virar</dd>
         <dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd data-t="k2">subir e descer</dd>
@@ -133,17 +138,17 @@
         <dt><kbd>V</kbd></dt><dd data-t="k5">trocar entre biplano, hidroavião e disco voador</dd>
       </dl>
       <h2 data-t="projT">Um mapa que vai crescer</h2>
-      <p data-t="proj">Dois Córregos e São Paulo agora estão ligadas. O mapa segue a linha do trem do café: são mais de 8 mil km² e 6,1 milhões de prédios, de Bauru à capital. O plano é completar o estado de São Paulo aos poucos.</p>
-      <svg id="route" viewBox="0 0 660 120" role="img" aria-label="Bauru, Jaú, Dois Córregos, Rio Claro, Campinas, Jundiaí, São Paulo">
-        <path d="M40 46 L148 62 L222 44 L352 70 L446 52 L530 74 L618 56" fill="none" stroke="#c8583a" stroke-width="4" stroke-linejoin="round" stroke-dasharray="2 11" stroke-linecap="round"/>
-        <g fill="#c8583a" stroke="#fffdf7" stroke-width="4"><circle cx="40" cy="46" r="10"/><circle cx="148" cy="62" r="7"/><circle cx="222" cy="44" r="10"/><circle cx="352" cy="70" r="7"/><circle cx="446" cy="52" r="10"/><circle cx="530" cy="74" r="7"/><circle cx="618" cy="56" r="10"/></g>
-        <g font-size="16" font-weight="700" fill="#23211d" text-anchor="middle"><text x="40" y="26">Bauru</text><text x="148" y="94">Jaú</text><text x="222" y="24">Dois Córregos</text><text x="352" y="102">Rio Claro</text><text x="446" y="32">Campinas</text><text x="530" y="106">Jundiaí</text><text x="618" y="36">São Paulo</text></g>
+      <p data-t="proj">O mapa de São Paulo chegou ao mar. Ele segue a linha do trem do café: são mais de 10 mil km² e 6,6 milhões de prédios, de Bauru ao porto de Santos. O plano é completar o estado de São Paulo aos poucos.</p>
+      <svg id="route" viewBox="0 0 740 120" role="img" aria-label="Bauru, Jaú, Dois Córregos, Rio Claro, Campinas, Jundiaí, São Paulo, Santos">
+        <path d="M40 46 L148 62 L222 44 L352 70 L446 52 L530 74 L618 56 L700 82" fill="none" stroke="#c8583a" stroke-width="4" stroke-linejoin="round" stroke-dasharray="2 11" stroke-linecap="round"/>
+        <g fill="#c8583a" stroke="#fffdf7" stroke-width="4"><circle cx="40" cy="46" r="10"/><circle cx="148" cy="62" r="7"/><circle cx="222" cy="44" r="10"/><circle cx="352" cy="70" r="7"/><circle cx="446" cy="52" r="10"/><circle cx="530" cy="74" r="7"/><circle cx="618" cy="56" r="10"/><circle cx="700" cy="82" r="10"/></g>
+        <g font-size="16" font-weight="700" fill="#23211d" text-anchor="middle"><text x="40" y="26">Bauru</text><text x="148" y="94">Jaú</text><text x="222" y="24">Dois Córregos</text><text x="352" y="102">Rio Claro</text><text x="446" y="32">Campinas</text><text x="530" y="106">Jundiaí</text><text x="618" y="36">São Paulo</text><text x="700" y="112">Santos</text></g>
       </svg>
     </section>
     <aside id="ad" class="hide"><small data-t="ad">Publicidade</small><div id="ad-box"></div></aside>
   </div></div>
 </main>
-<footer><div class="w"><nav><a href="guia-lisboa" data-t="g1">Guia de Lisboa</a><a href="guia-dois-corregos" data-t="g2">Guia de Dois Córregos</a><a href="guia-campinas" data-t="g4">Guia de Campinas</a><a href="guia-sao-paulo" data-t="g3">Guia de São Paulo</a><a href="sobre" data-t="ab">Sobre</a><a href="/privacidade/" data-t="pv">Privacidade</a></nav><p><span data-t="cred">Mapas ©</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <span data-t="rel">relevo</span> Copernicus GLO-30 © DLR/Airbus, ESA · <span data-t="bld">prédios do interior</span> <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps</a> · <span data-t="soil">solo</span> © ESA WorldCover 2021 · <span data-t="insp">inspirado no</span> <a href="https://tinygyn.com" target="_blank" rel="noopener">tinygyn</a></p></div></footer>
+<footer><div class="w"><nav><a href="guia-lisboa" data-t="g1">Guia de Lisboa</a><a href="guia-dois-corregos" data-t="g2">Guia de Dois Córregos</a><a href="guia-campinas" data-t="g4">Guia de Campinas</a><a href="guia-sao-paulo" data-t="g3">Guia de São Paulo</a><a href="guia-santos" data-t="g5">Guia de Santos</a><a href="sobre" data-t="ab">Sobre</a><a href="/privacidade/" data-t="pv">Privacidade</a></nav><p><span data-t="cred">Mapas ©</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <span data-t="rel">relevo</span> Copernicus GLO-30 © DLR/Airbus, ESA · <span data-t="bld">prédios do interior</span> <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps</a> · <span data-t="soil">solo</span> © ESA WorldCover 2021 · <span data-t="insp">inspirado no</span> <a href="https://tinygyn.com" target="_blank" rel="noopener">tinygyn</a></p></div></footer>
 <script type="module" src="js/inicio.js"></script>
 </body>
 </html>

@@ -13,7 +13,7 @@ const DAY = {
   aero: '#b9c98f', apron: '#bab6ae', pier: '#c3baa8', farm: '#d0d49c', campo: '#b9c987',
   case: '#9a9182', road: '#f6f3ec', major: '#f8e8b2', motor: '#f3c886', foot: '#e9dfca',
   rail: '#6e665d', tram: '#8b8276', runway: '#5d5b58', runMark: '#f2f2ee',
-  tree1: '#4f8a39', tree2: '#3b6c2c', tree3: '#71ab4c', cypress: '#2f5a2c', trunk: '#6b4a30',
+  tree1: '#4f8a39', tree2: '#3b6c2c', tree3: '#71ab4c', cypress: '#2f5a2c', treeS1: '#3b6f31', treeS2: '#28491f', treeL1: '#609c42', treeL3: '#8abf60', trunk: '#6b4a30',
   win: '#4b5764', outline: '#5a4a40',
   tile: '#c65f3c', tileLt: '#dc7a50', tileDk: '#a44a2d', ridge: '#e89468',
   flat: '#d9d6cf', flatDk: '#b7b4ac', metal: '#9ba4a9', metalDk: '#7f878c', dome: '#8aa598', domeDk: '#6c8579',
@@ -224,8 +224,11 @@ export function prepareChunk(d, cx, cy) {
 }
 function mkTree(x, y, v) {
   const h = hash(x | 0, y | 0, 3), z = H(x, y);
+  // encosta virada para a sombra ou para a luz, para a mata das serras não ficar lisa
+  const gx = (H(x + 40, y) - H(x - 40, y)) / 80, gy = (H(x, y + 40) - H(x, y - 40)) / 80;
+  const d = (-gx * LIGHT[0] - gy * LIGHT[1] + LIGHT[2]) / Math.hypot(gx, gy, 1) - LIGHT[2], luz = d < -0.12 ? -1 : d > 0.07 ? 1 : 0;
   const r = v === 2 ? 1.6 : 2.6 + h * 2.2, ht = v === 2 ? 9 + h * 4 : 5 + h * 4;
-  return { t: 't', x, y, z, r, h: ht, v, depth: x + y, ib: [x - y - r * 1.5, (x + y) / 2 - (z + ht + r) * KZ, x - y + r * 1.5, (x + y) / 2 - z * KZ + 1] };
+  return { t: 't', x, y, z, r, h: ht, v, luz, depth: x + y, ib: [x - y - r * 1.5, (x + y) / 2 - (z + ht + r) * KZ, x - y + r * 1.5, (x + y) / 2 - z * KZ + 1] };
 }
 
 // ---------------------------------------------------- objetos das pontes
@@ -366,17 +369,17 @@ export function drawBuilding(ctx, b, T, p, P) {
 
 function drawTree(ctx, t, T, p, P) {
   const [bx, by] = T(t.x, t.y, t.z), [cx, cy] = T(t.x, t.y, t.z + t.h);
-  const R = t.r * p;
-  if (R < 1) { ctx.fillStyle = P.tree2; ctx.fillRect(Math.round(cx), Math.round(cy), 1, 1); return; }
+  const R = t.r * p, s = t.luz < 0, l = t.luz > 0, copa = s ? P.treeS1 : l ? P.treeL1 : P.tree1;
+  if (R < 1) { ctx.fillStyle = s ? P.treeS2 : l ? P.tree1 : P.tree2; ctx.fillRect(Math.round(cx), Math.round(cy), 1, 1); return; }
   if (p >= 1) { ctx.fillStyle = P.trunk; ctx.fillRect(Math.round(bx), cy, Math.max(1, p * 0.5), by - cy); }
   if (t.v === 2) { // cipreste
     ctx.fillStyle = P.cypress; ctx.beginPath(); ctx.ellipse(cx, cy + R, R, R * 3.2, 0, 0, 7); ctx.fill();
     ctx.fillStyle = P.tree2; ctx.beginPath(); ctx.ellipse(cx - R * 0.3, cy + R * 0.6, R * 0.45, R * 2.2, 0, 0, 7); ctx.fill();
     return;
   }
-  ctx.fillStyle = t.v === 1 ? P.cypress : P.tree2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
-  ctx.fillStyle = P.tree1; ctx.beginPath(); ctx.arc(cx - R * 0.22, cy - R * 0.25, R * 0.72, 0, 7); ctx.fill();
-  if (R > 2) { ctx.fillStyle = P.tree3; ctx.beginPath(); ctx.arc(cx - R * 0.42, cy - R * 0.45, R * 0.32, 0, 7); ctx.fill(); }
+  ctx.fillStyle = s ? P.treeS2 : l ? P.tree2 : t.v === 1 ? P.cypress : P.tree2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
+  ctx.fillStyle = copa; ctx.beginPath(); ctx.arc(cx - R * 0.22, cy - R * 0.25, R * 0.72, 0, 7); ctx.fill();
+  if (R > 2) { ctx.fillStyle = s ? P.tree1 : l ? P.treeL3 : P.tree3; ctx.beginPath(); ctx.arc(cx - R * 0.42, cy - R * 0.45, R * 0.32, 0, 7); ctx.fill(); }
 }
 
 function drawBridgeSeg(ctx, s, T, p, P) {
@@ -611,6 +614,7 @@ function shadeHills(ctx, ox, oy, p, dentro) {
     }
     const z00 = Hn(i, j), z10 = Hn(i + 1, j), z01 = Hn(i, j + 1), z11 = Hn(i + 1, j + 1);
     if (z00 + z10 + z01 + z11 < 2) continue;
+    if (livre && Math.min(z00, z10, z01, z11) < 3) continue;   // beira do mar: a sombra da encosta cairia na água
     const gx = (z10 + z11 - z00 - z01) / (2 * c), gy = (z01 + z11 - z00 - z10) / (2 * c);
     const d = (-gx * LIGHT[0] - gy * LIGHT[1] + LIGHT[2]) / Math.hypot(gx, gy, 1) - flat;
     const lv = d < -0.16 ? 1 : d < -0.05 ? 0 : d > 0.05 ? 2 : -1;
