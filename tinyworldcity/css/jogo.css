@@ -95,3 +95,12 @@ body.night { background: #14223c; }
 @media (max-width: 640px) {
   #q { width: 150px; } #minip { display: none; } #credit { display: none; } #modes kbd { display: none; }
 }
+/* telefone e tablet: sem dicas de teclado, e o ✕ do tamanho de um dedo */
+@media (hover: none) and (pointer: coarse) {
+  #top > kbd, #modes kbd, #hud .teclas, #panel nav kbd { display: none; }
+  .x { width: 44px; height: 44px; right: 4px; top: 4px; font-size: 20px; background: #f1ebde; }
+  #card h2, #card-e { margin-right: 44px; }
+  #hud { width: max-content; max-width: calc(100vw - 24px); }
+  body:not(.playing) #hud { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.playing #tools { display: none; }
+}

@@ -14,6 +14,7 @@ const LODS = [2, 1, 0.5, 0.25, 0.125, 0.0625, 0.03125];
 const DETAIL_MIN = 0.5;           // abaixo disto usa a visão geral leve
 const ZMIN = 1, ZMAX = 4;        // sem afastar: Lisboa vê-se sempre de perto
 const $ = id => document.getElementById(id);
+const TOQUE = matchMedia('(hover: none) and (pointer: coarse)').matches;
 const cv = $('view'), ctx = cv.getContext('2d');
 
 let info, life, game, ov, bridgeObjs, P = makePalette(false, CITY.interior), cityPat = null;
@@ -406,7 +407,7 @@ function updateHud() {
   }
   if (!pl) {
     const n = S.mode === 'free' ? nearestPlace() : null;
-    if (n && cam.z >= 1) { h.classList.remove('hide'); h.innerHTML = `📍 <b>${n.n}</b> · <kbd>Enter</kbd> ficha · <kbd>Tab</kbd> próximo lugar`; }
+    if (n && cam.z >= 1) { h.classList.remove('hide'); h.innerHTML = TOQUE ? `📍 <b>${n.n}</b> · toque para ler` : `📍 <b>${n.n}</b> · <kbd>Enter</kbd> ficha · <kbd>Tab</kbd> próximo lugar`; }
     else h.classList.add('hide');
     return;
   }
@@ -455,6 +456,10 @@ function openCard(n, txt, x, y, extra = '') {
 }
 function closeCard() { $('card').classList.add('hide'); }
 $('card-x').onclick = closeCard;
+if (TOQUE) {                                 // sem teclado: a ficha fecha com um toque em qualquer ponto dela
+  $('card').addEventListener('click', closeCard);
+  $('hud').addEventListener('click', () => { const n = S.mode === 'free' && nearestPlace(); if (n) openCard(n.n, n.txt, n.x, n.y); });
+}
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 $('q').addEventListener('input', () => {
   const q = norm($('q').value.trim()), ul = $('res');
