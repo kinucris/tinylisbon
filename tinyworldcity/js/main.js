@@ -39,6 +39,7 @@ async function boot() {
   if (CONT) {
     lj = await fetch(DADOS + 'mapa.json').then(r => r.json());
     for (const [i, a, b] of lj.colunas) for (let j = a; j < b; j++) chunkIdx.add(i + '_' + j);
+    for (const [i, j, n] of lj.pacotes) for (let a = i; a < i + n; a++) for (let b = j; b < j + n; b++) pacote.set(a + '_' + b, [i, j, n]);
     celulas = new Set(lj.vida.map(c => c.join('_')));
   } else {
     let ob;
@@ -97,13 +98,32 @@ async function applyHash() {
 }
 addEventListener('hashchange', () => { if (info) applyHash(); });
 
+// Mapa contínuo: os blocos vêm em pacotes de n×n (pipeline/pacotes.py). Guardam-se os últimos por abrir,
+// porque quem voa pede a seguir os vizinhos do mesmo pacote.
+const pacote = new Map(), abertos = new Map();
+function lerBloco(key, ix, iy) {
+  if (!CONT) return fetch(`${DADOS}c/${key}.bin`).then(r => r.arrayBuffer());
+  const [i, j, n] = pacote.get(key), nome = i + '_' + j + '_' + n;
+  let p = abertos.get(nome);
+  abertos.delete(nome);
+  if (!p) (p = fetch(`${DADOS}c/${nome}.bin`).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); })).catch(() => abertos.delete(nome));
+  abertos.set(nome, p);
+  if (abertos.size > 40) abertos.delete(abertos.keys().next().value);
+  return p.then(b => {
+    const t = new Uint32Array(b, 0, n * n), q = (ix - i) * n + iy - j;
+    let o = n * n * 4;
+    for (let k = 0; k < q; k++) o += t[k];
+    return b.slice(o, o + t[q]);
+  });
+}
+
 function loadChunk(key) {
   const c = { state: 'loading', data: null };
   chunks.set(key, c);
   trimChunks();
   const [ix, iy] = key.split('_').map(Number);
   const cx = info.gx0 + ix * info.chunk, cy = info.gy0 + iy * info.chunk;
-  Promise.all([fetch(`${DADOS}c/${key}.bin`).then(r => r.arrayBuffer()), terreno(cx - 200, cy - 200, cx + 1200, cy + 1200)]).then(([b]) => {
+  Promise.all([lerBloco(key, ix, iy), terreno(cx - 200, cy - 200, cx + 1200, cy + 1200)]).then(([b]) => {
     if (CONT) for (const o of game.lms) if (o.x > cx - 300 && o.x < cx + 1300 && o.y > cy - 300 && o.y < cy + 1300) o.assenta();
     c.data = prepareChunk(decode(b), ix, iy); c.state = 'ready';
   }).catch(() => { c.state = 'error'; c.data = { ground: [], lines: [], objs: [], base: { pts: [0, 0], z: [0] } }; });

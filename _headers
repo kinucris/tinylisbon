@@ -1,0 +1,3 @@
+# Os pacotes do mapa são binários; com tipo de texto a Cloudflare comprime-os no envio (cerca de 23% a menos).
+/tinyworldcity/sp/data/c/*
+  Content-Type: text/plain
