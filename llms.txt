@@ -1,0 +1,21 @@
+# Elvis Moraes
+
+> Site de Elvis Moraes, criador brasileiro nascido em Dois Córregos (SP) e morador de Lisboa. O projeto principal é o Tiny World, um jogo grátis de navegador para voar sobre cidades reais em pixel art isométrica.
+
+Tiny World em números (27/12/2026): 105.366 km² do estado de São Paulo num mapa contínuo, cerca de 42% da área do estado, com a sede dos 645 municípios; aproximadamente 17 milhões de prédios; 814 lugares para encontrar em São Paulo e 50 em Lisboa. O mapa segue ferrovias e estradas, então não cobre o estado inteiro. Funciona no computador e no celular, sem instalar e sem cadastro. Dados do OpenStreetMap, Overture Maps, Copernicus e ESA WorldCover.
+
+## Tiny World
+
+- [Jogar](https://elvismoraes.com/tinyworldcity/): página inicial, com a escolha da cidade
+- [Sobre o Tiny World](https://elvismoraes.com/tinyworldcity/sobre): o que é, preço, como jogar, quem faz e de onde vêm os dados
+- [Os 645 municípios de São Paulo](https://elvismoraes.com/tinyworldcity/guia-municipios): lista completa e história de 475 deles
+- [50 lugares de Lisboa](https://elvismoraes.com/tinyworldcity/guia-lisboa)
+- [São Paulo, ABC, Guarulhos e Osasco](https://elvismoraes.com/tinyworldcity/guia-sao-paulo)
+- [De Dois Córregos a Bauru](https://elvismoraes.com/tinyworldcity/guia-dois-corregos)
+- [Santos e a serra do Mar](https://elvismoraes.com/tinyworldcity/guia-santos)
+- [Vale do Paraíba](https://elvismoraes.com/tinyworldcity/guia-vale-do-paraiba)
+
+## Outros projetos
+
+- [Portfólio](https://elvismoraes.com/): jogos, mapas e documentários
+- [Canal no YouTube](https://www.youtube.com/@ElvisMoraes)
