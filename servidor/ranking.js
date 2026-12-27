@@ -3,7 +3,7 @@
 //   GET    /tinyworldcity/api/ranking?mapa=estado
 //   POST   { mapa, id, nome, pecas, segundos, pontos }   fica sempre o melhor resultado de cada um
 //   DELETE { mapa, id }
-const MAPAS = { estado: 500, lisboa: 50 };          // peças que o mapa pode ter
+const MAPAS = { estado: 1000, lisboa: 50 };          // peças que o mapa pode ter
 const VISTOS = 50;
 const FEIO = /(caralh|porra|buceta|bucet|foda|fodase|fdp|puta|puto|merda|viad|cuzao|cuzão|arromb|nazi|hitler|racist|estupr|fuck|shit|bitch|nigg|cunt|whore|https?:|www\.|\.com)/i;
 const json = (o, s = 200, c = 'no-store') => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': c } });

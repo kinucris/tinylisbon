@@ -32,8 +32,8 @@ baixa vetores compactos e pinta cada pedaço da cidade na hora. Não precisa ins
 | [Litoral norte](https://elvismoraes.com/tinyworldcity/litoralnorte/) | No ar | Ubatuba, Caraguatatuba, São Sebastião e as montanhas de Ilhabela, entre a serra e o mar |
 | [Vale do Ribeira](https://elvismoraes.com/tinyworldcity/valedoribeira/) | No ar | Registro, Iguape, Ilha Comprida, Cananéia e a Caverna do Diabo, entre o rio, a mata e o mar |
 
-Todas, menos Lisboa, são entradas para **um mapa só**: mais de 56 mil km² contínuos, do rio Paraná ao mar e de Santa Fé do Sul a Cananéia,
-com cerca de 14 milhões de prédios e 339 peças para encontrar. O mapa segue os trilhos e as estradas; o campo entre eles ainda falta.
+Todas, menos Lisboa, são entradas para **um mapa só**: mais de 105 mil km² contínuos, com a sede dos 645 municípios do estado, do rio Paraná ao mar e de Santa Fé do Sul a Cananéia,
+com cerca de 17 milhões de prédios e 814 peças para encontrar. O mapa segue os trilhos e as estradas; o campo entre eles ainda falta.
 
 ## Como jogar
 

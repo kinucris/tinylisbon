@@ -10,12 +10,13 @@ import { CENTRAL } from './central.js';
 import { OESTE } from './oeste.js';
 import { SUL } from './sul.js';
 import { RESTO } from './resto.js';
+import { MUNICIPIOS, CIDADES } from './municipios.js';
 import { landmarkObjects as marcosInterior } from '../doiscorregos/monumentos.js';
 import { landmarkObjects as marcosCapital } from '../saopaulo/monumentos.js';
 import { landmarkObjects as marcosCaminho } from './monumentos.js';
 
 // a ordem não pode mudar: a coleção é gravada pela posição. 0–35 grãos, 36–92 pisos, daí em diante os novos
-const PLACES = [...DOIS_CORREGOS, ...SAO_PAULO.map(([n, a, b, t]) => [n, a, b, t, 'piso']), ...NOVOS, ...LITORAL, ...VALE, ...SOROCABA, ...CENTRAL, ...OESTE, ...SUL, ...RESTO];
+const PLACES = [...DOIS_CORREGOS, ...SAO_PAULO.map(([n, a, b, t]) => [n, a, b, t, 'piso']), ...NOVOS, ...LITORAL, ...VALE, ...SOROCABA, ...CENTRAL, ...OESTE, ...SUL, ...RESTO, ...MUNICIPIOS];
 
 // quem já jogou os dois mapas separados não perde nada
 function herda() {
@@ -66,7 +67,7 @@ export const estado = o => ({
     ['Itararé', -24.1145, -49.3352, 3], ['Itapeva', -23.9849, -48.8804, 4], ['Capão Bonito', -24.0049, -48.349, 3], ['Itapetininga', -23.5886, -48.0483, 5.5], ['Tatuí', -23.349, -47.849, 5],
     ['Paraibuna', -23.3864, -45.6627, 2], ['Caraguatatuba', -23.6203, -45.4131, 5], ['São Sebastião', -23.8028, -45.4071, 4], ['Ilhabela', -23.8166, -45.3687, 2.5], ['Ubatuba', -23.4332, -45.0834, 4.5],
     ['Eldorado', -24.5226, -48.1093, 1.8], ['Cananéia', -25.0105, -47.9316, 1.8], ['Pariquera-Açu', -24.7147, -47.8802, 2], ['Registro', -24.4979, -47.8449, 3.5], ['Juquiá', -24.3172, -47.6356, 2], ['Iguape', -24.7043, -47.5564, 2.5], ['Ilha Comprida', -24.7445, -47.5526, 1.8], ['Miracatu', -24.2839, -47.4535, 2], ['Pedro de Toledo', -24.2769, -47.2339, 1.8], ['Itariri', -24.2901, -47.1762, 1.8],
-    ['Osasco', -23.5325, -46.7917, 4], ['Guarulhos', -23.4640, -46.5320, 5], ['Santo André', -23.6640, -46.5320, 4], ['São Bernardo do Campo', -23.6940, -46.5650, 3.5], ['São Paulo', -23.5505, -46.6339, 16],
+    ['Osasco', -23.5325, -46.7917, 4], ['Guarulhos', -23.4640, -46.5320, 5], ['Santo André', -23.6640, -46.5320, 4], ['São Bernardo do Campo', -23.6940, -46.5650, 3.5], ['São Paulo', -23.5505, -46.6339, 16], ...CIDADES,
   ],
   ...o,
 });
