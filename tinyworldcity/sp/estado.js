@@ -10,30 +10,22 @@ import { CENTRAL } from './central.js';
 import { OESTE } from './oeste.js';
 import { SUL } from './sul.js';
 import { RESTO } from './resto.js';
+import { PARTES } from './relevo.js';
 import { MUNICIPIOS, CIDADES } from './municipios.js';
+import { NUMEROS } from './numeros.js';
+import { herda } from '../js/progresso.js';
 import { landmarkObjects as marcosInterior } from '../doiscorregos/monumentos.js';
 import { landmarkObjects as marcosCapital } from '../saopaulo/monumentos.js';
 import { landmarkObjects as marcosCaminho } from './monumentos.js';
 
-// a ordem não pode mudar: a coleção é gravada pela posição. 0–35 grãos, 36–92 pisos, daí em diante os novos
-const PLACES = [...DOIS_CORREGOS, ...SAO_PAULO.map(([n, a, b, t]) => [n, a, b, t, 'piso']), ...NOVOS, ...LITORAL, ...VALE, ...SOROCABA, ...CENTRAL, ...OESTE, ...SUL, ...RESTO, ...MUNICIPIOS];
+// cada peça tem um número permanente (pipeline/pecas.py), que é o que a coleção grava. Lugares novos entram no fim. 0–35 grãos, 36–92 pisos
+export const PLACES = [...DOIS_CORREGOS, ...SAO_PAULO.map(([n, a, b, t]) => [n, a, b, t, 'piso']), ...NOVOS, ...LITORAL, ...VALE, ...SOROCABA, ...CENTRAL, ...OESTE, ...SUL, ...RESTO, ...MUNICIPIOS];
 
-// quem já jogou os dois mapas separados não perde nada
-function herda() {
-  const ler = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
-  const g = ler('tinyworld.doiscorregos.graos.v1'), s = ler('tinyworld.saopaulo.pisos.v1');
-  if (!g && !s) return null;
-  const n = DOIS_CORREGOS.length, ok = (o, max) => (o && Array.isArray(o.found) ? o.found.filter(i => i >= 0 && i < max) : []);
-  return {
-    found: [...ok(g, n), ...ok(s, SAO_PAULO.length).map(i => i + n)],
-    time: ((g && g.time) || 0) + ((s && s.time) || 0), points: ((g && g.points) || 0) + ((s && s.points) || 0),
-    name: (g && g.name) || (s && s.name), best: [],
-  };
-}
+const porNumero = NUMEROS.length ? PLACES.reduce((l, p, i) => { l[NUMEROS[i] ?? i] = p; return l; }, []) : PLACES;
 
 export const estado = o => ({
-  chave: 'tinyworld.estado', bandeira: 'br', continuo: true, dados: '../sp/data/',
-  lugares: PLACES, monumentos: LL2W => [...marcosInterior(LL2W), ...marcosCapital(LL2W), ...marcosCaminho(LL2W)],
+  chave: 'tinyworld.estado', bandeira: 'br', continuo: true, dados: '../sp/data/', relevo: PARTES,
+  lugares: porNumero, monumentos: LL2W => [...marcosInterior(LL2W), ...marcosCapital(LL2W), ...marcosCaminho(LL2W)],
   item: { um: 'Peça paulista', varios: 'peças paulistas', icone: '☕', arte: 'cafe', gravacao: 'pecas' },
   pilotos: ['Tropeiro', 'Curió', 'Bem-te-vi', 'Ferroviário', 'Cafeicultor', 'Sabiá', 'Tucano', 'Violeiro', 'Maquinista', 'João-de-barro', 'Bandeirante', 'Garoa', 'Motoboy', 'Metalúrgico', 'Feirante', 'Sambista', 'Capivara do Pinheiros', 'Caiçara', 'Estivador', 'Guará-vermelho', 'Romeiro', 'Aviador', 'Jeca', 'Peão', 'Boiadeiro', 'Paleontólogo', 'Seresteiro', 'Pescador'],
   interior: true, comboios: 70, herda,

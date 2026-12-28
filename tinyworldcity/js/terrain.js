@@ -2,46 +2,64 @@
 // PNG cinza: 1 nível = 1 m. Com `rel.escala` (cidades altas): (R·256 + G)·escala metros
 // acima de `rel.base`, para o mapa ficar perto do zero.
 // H(x, y) devolve a altitude do chão em metros, com interpolação bilinear.
-// Num mapa contínuo (`rel.folha`) esta grelha é só a base grossa; o relevo fino vem em folhas de 10 km,
+// Num mapa contínuo (`rel.folha`) esta grelha é só a base grossa, também em partes; o relevo fino vem em folhas de 10 km,
 // pedidas por `terreno()`. `TER.v` sobe a cada folha: quem guarda alturas sabe que as deve refazer.
+import { pixels } from './rede.js';
 export const TER = { ready: false, cell: 20, x0: 0, y0: 0, nx: 1, ny: 1, a: new Float32Array(1), v: 0, folha: 0 };
 const folhas = new Map();             // "i_j" -> { a, p, uso }
 let existe = null, pasta = '', escala = 1, ultima = null, relogio = 0;
 
-async function lerPng(url) {
-  const img = new Image();
-  img.src = url;
-  await img.decode();
-  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-  const g = c.getContext('2d', { willReadFrequently: true });
-  g.drawImage(img, 0, 0);
-  return g.getImageData(0, 0, img.width, img.height);
-}
-
-export async function loadTerrain(world, rel = null, dados = 'data/') {
+export async function loadTerrain(world, rel = null, dados = 'data/', corte = null) {
+  if (corte) return emPartes(rel, dados, corte);
   const cell = (rel && rel.celula) || 20;
-  const img = await lerPng(dados + 'relevo.png'), d = img.data;
+  const img = await pixels(dados + 'relevo.png'), d = img.data;
   const a = new Float32Array(img.width * img.height);
   for (let i = 0; i < a.length; i++) a[i] = rel ? (d[i * 4] * 256 + d[i * 4 + 1]) * rel.escala : d[i * 4];
   Object.assign(TER, { ready: true, cell, x0: world[0], y0: world[1], nx: img.width, ny: img.height, a });
-  if (rel && rel.folha) {
-    Object.assign(TER, { mar: -rel.base, folha: rel.folha, fina: rel.celula, n: rel.folha / rel.celula + 1, cell: rel.grossa, x0: rel.gx, y0: rel.gy });
-    TER.desvio = Float32Array.from({ length: a.length }, (_, i) => d[i * 4 + 2] * 4);
-    existe = new Set(rel.folhas.map(f => f.join('_'))); pasta = dados + 'r/'; escala = rel.escala;
+}
+
+// mapa contínuo: a base grossa vem em partes de 120 km (pipeline/relevo_partes.py), pedidas por `base()`
+const partes = new Map();             // "i_j" -> { ok, p }
+let P = null;
+function emPartes(rel, dados, corte) {
+  P = corte; pasta = dados; escala = rel.escala; existe = new Set(rel.folhas.map(f => f.join('_')));
+  Object.assign(TER, { ready: true, nx: P.nx, ny: P.ny, a: new Float32Array(P.nx * P.ny), desvio: new Float32Array(P.nx * P.ny), mar: -rel.base, folha: rel.folha, fina: rel.celula, n: rel.folha / rel.celula + 1, cell: rel.grossa, x0: rel.gx, y0: rel.gy });
+}
+// a base cobre a caixa? Se não, pede o que falta e devolve a promessa; null quando já está tudo
+export function base(x0, y0, x1, y1) {
+  if (!P) return null;
+  const L = P.n * TER.cell, falta = [], i1 = Math.min((P.nx - 1) / P.n | 0, Math.floor((x1 - TER.x0) / L)), j1 = Math.min((P.ny - 1) / P.n | 0, Math.floor((y1 - TER.y0) / L));
+  for (let i = Math.max(0, Math.floor((x0 - TER.x0) / L)); i <= i1; i++) for (let j = Math.max(0, Math.floor((y0 - TER.y0) / L)); j <= j1; j++) {
+    const k = i + '_' + j;
+    if (!P.lista.includes(k)) continue;
+    let q = partes.get(k);
+    if (!q) {
+      partes.set(k, q = { ok: false });
+      q.p = pixels(`${pasta}g/${k}.png`).then(({ data: d, width: w, height: h }) => {
+        for (let v = 0; v < h; v++) for (let u = 0, de = v * w * 4, para = (j * P.n + v) * P.nx + i * P.n; u < w; u++, de += 4, para++) {
+          TER.a[para] = (d[de] * 256 + d[de + 1]) * escala; TER.desvio[para] = d[de + 2] * 4;
+        }
+        q.ok = true; TER.v++;
+      }, e => { partes.delete(k); throw e; });
+      q.p.catch(() => {});
+    }
+    if (!q.ok) falta.push(q.p);
   }
+  return falta.length ? Promise.all(falta) : null;
 }
 
 // garante o relevo fino dentro da caixa; devolve null se já lá está, ou uma promessa
 export function terreno(x0, y0, x1, y1) {
   if (!TER.folha) return null;
-  const F = TER.folha, falta = [];
+  const F = TER.folha, falta = [], b = base(x0 - 5000, y0 - 5000, x1 + 5000, y1 + 5000);
+  if (b) falta.push(b);
   for (let i = Math.floor(x0 / F); i <= Math.floor(x1 / F); i++) for (let j = Math.floor(y0 / F); j <= Math.floor(y1 / F); j++) {
     const k = i + '_' + j;
     if (!existe.has(k)) continue;
     let f = folhas.get(k);
     if (!f) {
       folhas.set(k, f = { a: null, uso: 0 });
-      f.p = lerPng(`${pasta}${k}.png`).then(({ data: d }) => {
+      f.p = pixels(`${pasta}r/${k}.png`).then(({ data: d }) => {
         const a = new Float32Array(d.length / 4);
         for (let q = 0; q < a.length; q++) a[q] = (d[q * 4] * 256 + d[q * 4 + 1]) * escala;
         f.a = a; ultima = null; TER.v++;
@@ -50,6 +68,7 @@ export function terreno(x0, y0, x1, y1) {
           if (velha !== k) folhas.delete(velha);
         }
       }, e => { folhas.delete(k); throw e; });
+      f.p.catch(() => {});
     }
     f.uso = ++relogio;
     if (!f.a) falta.push(f.p);

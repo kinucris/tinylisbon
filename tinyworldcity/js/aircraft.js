@@ -12,8 +12,12 @@ const FLAGS = {
   pt: { a: '#046a38', b: '#da291c', c: '#ffcc29', w: '#da291c' },
   br: { a: '#009739', b: '#009739', c: '#fedd00', d: '#012169', w: '#009739' },
 };
-let FL = FLAGS.pt;
-export function setFlag(id) { FL = FLAGS[id] || FLAGS.pt; }
+let FL = FLAGS.pt, qual = 'pt';
+export function setFlag(id) { const antes = qual; qual = FLAGS[id] ? id : 'pt'; FL = FLAGS[qual]; return antes; }      // devolve a que estava
+// pintura escolhida pelo jogador (roteiros.js): { f: fuselagem e faixas, w: asas }, ou null para a de cada aeronave
+let PIN = null;
+export function setPintura(p) { const antes = PIN; PIN = p && p.f ? p : null; return antes; }
+const tom = (c, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
 // f0..f1: comprimento da deriva; u0..u1: altura
 function flag(P, f0, f1, f1t, u0, u1) {
   const m = f0 + (f1 - f0) * 0.4;
@@ -27,7 +31,8 @@ function flag(P, f0, f1, f1t, u0, u1) {
 }
 
 function biplane(t, night) {
-  const W = night ? '#b7a46a' : '#f2e3b3', Wd = night ? '#8f7f50' : '#d9c58e', F = night ? '#8a2a22' : '#c0392b', Fd = night ? '#6a1f19' : '#932a1f';
+  let W = night ? '#b7a46a' : '#f2e3b3', Wd = night ? '#8f7f50' : '#d9c58e', F = night ? '#8a2a22' : '#c0392b', Fd = night ? '#6a1f19' : '#932a1f';
+  if (PIN) { const n = night ? .7 : 1; W = tom(PIN.w, n); Wd = tom(PIN.w, n * .88); F = tom(PIN.f, n); Fd = tom(PIN.f, n * .77); }
   const P = [];
   const rect = (f0, f1, r0, r1, u, c) => P.push({ c, pts: [[f0, r0, u], [f1, r0, u], [f1, r1, u], [f0, r1, u]] });
   rect(-1.6, 1.6, -10, 10, 0, Wd);                           // asa de baixo
@@ -47,7 +52,8 @@ function biplane(t, night) {
 }
 
 function seaplane(t, night) {
-  const B = night ? '#5d7fa6' : '#f4f4f0', Bd = night ? '#46617f' : '#cfd3d6', S = night ? '#2f4b74' : '#1f5fae';
+  let B = night ? '#5d7fa6' : '#f4f4f0', Bd = night ? '#46617f' : '#cfd3d6', S = night ? '#2f4b74' : '#1f5fae';
+  if (PIN) { const n = night ? .7 : 1; B = tom(PIN.w, n); Bd = tom(PIN.w, n * .85); S = tom(PIN.f, n); }
   const P = [];
   for (const r of [-3.2, 3.2]) P.push({ c: Bd, pts: [[6, r - 0.6, -3], [-5, r - 0.6, -3], [-5, r + 0.6, -3], [6, r + 0.6, -3]] });   // flutuadores
   for (const r of [-3.2, 3.2]) P.push({ line: true, c: '#777', pts: [[1, r, -3], [1, r * 0.3, 0]] });
@@ -69,8 +75,8 @@ function ufo(t, night) {
   const P = [], N = 16;
   const ring = (R, u) => Array.from({ length: N }, (_, i) => [Math.cos(i / N * 6.283) * R, Math.sin(i / N * 6.283) * R, u]);
   P.push({ c: night ? '#4b5060' : '#8d939c', pts: ring(9, 0) });
-  P.push({ c: night ? '#6c7484' : '#c5cad1', pts: ring(7.5, 0.9) });
-  P.push({ c: night ? '#6fd3c4' : '#9fe6dc', pts: ring(3.8, 2.6) });
+  P.push({ c: PIN ? tom(PIN.f, night ? .7 : 1) : night ? '#6c7484' : '#c5cad1', pts: ring(7.5, 0.9) });
+  P.push({ c: PIN ? tom(PIN.w, night ? .7 : 1) : night ? '#6fd3c4' : '#9fe6dc', pts: ring(3.8, 2.6) });
   for (let i = 0; i < 8; i++) {
     const a = i / 8 * 6.283 + t * 2, on = ((t * 4 + i) | 0) % 2 === 0;
     P.push({ dot: true, c: on ? '#ffe45c' : '#ff5ad2', pts: [[Math.cos(a) * 8.4, Math.sin(a) * 8.4, 0.5]] });

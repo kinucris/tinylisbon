@@ -108,6 +108,8 @@ export class Life {
     this.gulls = [];
     this.planeIdx = 0;
     this.player = null;
+    this.parado = false;                    // em pausa: o avião espera, a cidade continua
+    this.parte = 1;                         // que parte do trânsito e dos pássaros se mexe e se vê (qualidade econômica)
     this.mouse = null;
     // elétricos: o 15E usa os articulados compridos, os outros os Remodelados
     for (const tr of data.trams) {
@@ -156,7 +158,7 @@ export class Life {
       const fwd = ed.ow ? true : hash(i, 12) < 0.5;
       const c = new Runner(R, e, fwd, hash(i, 13) * ed.path.L, SPEED[ed.cls] * (0.8 + hash(i, 14) * 0.35));
       c.col = CAR_COLS[(hash(i, 15) * CAR_COLS.length) | 0];
-      c.bus = hash(i, 16) < 0.06; c.cel = cel;
+      c.bus = hash(i, 16) < 0.06; c.cel = cel; c.k = i % 10 / 10;
       this.cars.push(c);
     }
   }
@@ -204,6 +206,7 @@ export class Life {
       while (f.wake.length && f.wake[0][2] > 9) f.wake.shift();
     }
     for (const c of this.cars) {
+      if (c.k >= this.parte) continue;
       const e = c.edge;
       const target = SPEED[e.cls] * (c.bus ? 0.7 : 1) * (0.8 + (c.e % 7) * 0.05);
       c.v += (target - c.v) * Math.min(1, dt * 0.5);
@@ -212,8 +215,8 @@ export class Life {
     for (const t of this.trains) t.advance(t.v * dt);
     for (const g of this.gulls) { g.a += g.w * dt; if (g.zg === undefined) g.zg = H(g.cx, g.cy); }
     this.updatePlanes(dt);
-    this.updateBirds(dt, view);
-    if (this.player) this.updatePlayer(dt);
+    if (this.parte > 0.5) this.updateBirds(dt, view);
+    if (this.player && !this.parado) this.updatePlayer(dt);
   }
 
   // ------------------------------------------------------------ aviões
@@ -296,11 +299,26 @@ export class Life {
     const zg = H(x, y);
     this.player = { kind: 'plane', x, y, z: zg + 90, zg, hd: -Math.PI / 4, v: 50, steer: 0, thr: 0, craft: this.craft || 'biplano', mult: 1, roll: 0, pitch: 0, man: null, bank: 0 };
   }
-  stopPlayer() { this.player = null; }
+  stopPlayer() { this.player = null; this.rolo = []; }
   maneuver(kind) { const pl = this.player; if (pl && !pl.man) pl.man = { kind, t: 0, d: kind === 'roll' ? 0.9 : 2.2 }; }
 
+  // fumaça colorida (prêmio): this.fumaca é a lista de cores, uma faixa para cada; this.rolo são os pontos por onde a cauda passou
+  solta(pl) {
+    const f = this.rolo ||= [], c = this.fumaca; if (!c?.length) { if (f.length) f.length = 0; return; }
+    while (f.length && this.t - f[0][3] > 3) f.shift();
+    const u = f.at(-1), x = pl.x - pl.dx * 16, y = pl.y - pl.dy * 16, d = u ? Math.hypot(u[0] - x, u[1] - y) : 99;
+    if (d > 400) f.length = 0; if (d > 5) f.push([x, y, pl.z + (pl.zLoop || 0) + 2, this.t, -pl.dy, pl.dx]);
+  }
+  drawRolo(ctx, T, p, night) {
+    const f = this.rolo, c = this.fumaca; if (!c?.length || !f || f.length < 2) return; ctx.save(); ctx.lineCap = 'round';
+    for (let i = 1; i < f.length; i++) {
+      const a = f[i - 1], b = f[i], v = (this.t - b[3]) / 3, L = (c.length > 1 ? 2.2 : 3) + v * 5; if (v > 1) continue; ctx.globalAlpha = (1 - v) * (night ? .5 : .8); ctx.lineWidth = Math.max(1, L * p);
+      c.forEach((k, j) => { const o = (j - (c.length - 1) / 2) * L * .95, q = T(a[0] + a[4] * o, a[1] + a[5] * o, a[2]), r = T(b[0] + b[4] * o, b[1] + b[5] * o, b[2]); ctx.strokeStyle = k; ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(r[0], r[1]); ctx.stroke(); });
+    } ctx.restore();
+  }
   updatePlayer(dt) {
     const pl = this.player;
+    if (pl.auto) pl.auto(pl, dt);                // piloto automático (jogo/piloto.js): decide a curva, a altura e o ritmo
     pl.hd += pl.steer * 0.85 * dt;
     pl.zg = H(pl.x, pl.y);
     // manobras: tonneau (R) e looping (L)
@@ -315,11 +333,12 @@ export class Life {
     pl.bank += ((-pl.steer * 0.45) - pl.bank) * Math.min(1, dt * 4);
     pl.zLoop = dz;
     const agl = pl.z - pl.zg;
-    pl.z += pl.thr * Math.max(18, agl * 0.5) * dt;
+    if (pl.auto && pl.alvoZ !== undefined) { const r = Math.max(22, pl.v * 0.3) * dt; pl.z += Math.max(-r, Math.min(r * 2, pl.alvoZ - pl.z)); } else pl.z += pl.thr * Math.max(18, agl * 0.5) * dt;
     pl.z = Math.max(pl.zg + 10, Math.min(pl.zg + 420, pl.z));
-    pl.v = (38 + Math.min(40, (pl.z - pl.zg) * 0.12) + (pl.boost ? 30 : 0)) * (pl.mult || 1);
+    pl.v = (38 + Math.min(40, (pl.z - pl.zg) * 0.12) + (pl.boost ? 30 : 0)) * (pl.mult || 1) * (pl.freio ?? 1);
     pl.dx = Math.cos(pl.hd); pl.dy = Math.sin(pl.hd);
     pl.x += pl.dx * pl.v * dt; pl.y += pl.dy * pl.v * dt;
+    this.solta(pl);
     const w = this.data.info.world;
     if (this.dentro) {                        // borda irregular: vira para o lado onde ainda há mapa
       if (!this.dentro(pl.x, pl.y)) {
@@ -344,6 +363,7 @@ export class Life {
     // carros
     if (p >= 0.5) {
       for (const c of this.cars) {
+        if (c.k >= this.parte) continue;
         const w = c.where(0);
         const ow = c.edge.ow;
         const x = w.x + (ow ? 0 : -w.dy * 1.8), y = w.y + (ow ? 0 : w.dx * 1.8);
@@ -393,7 +413,7 @@ export class Life {
       }
     }
     // pássaros e gaivotas
-    if (p >= 0.5) {
+    if (p >= 0.5 && this.parte > 0.5) {
       for (const f of this.flocks) {
         if (!f.birds) continue;
         for (const b of f.birds) items.push([b.x + b.y + b.z, () => this.drawBird(ctx, T, b, f.k, p, night, f.state, f.zg)]);
@@ -419,7 +439,8 @@ export class Life {
     }
     // jogador
     const pl = this.player;
-    if (pl) drawAircraft(ctx, T, pl.craft, pl.x, pl.y, pl.z + (pl.zLoop || 0), pl.dx, pl.dy, pl.roll + pl.bank, pl.pitch, this.t, pl.zg, P.night, p);
+    if (pl && !this.oculto && !pl.posa) this.drawRolo(ctx, T, p, P.night);
+    if (pl && !this.oculto) drawAircraft(ctx, T, pl.craft, pl.x, pl.y, pl.z + (pl.zLoop || 0), pl.dx, pl.dy, pl.roll + pl.bank, pl.pitch, this.t, pl.zg, P.night, p);
     if (this.after) this.after(ctx, T, view);
   }
 

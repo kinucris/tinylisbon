@@ -21,201 +21,138 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"@id":"https://elvismoraes.com/tinyworldcity/#jogo","name":"Tiny World","url":"https://elvismoraes.com/tinyworldcity/","image":"https://elvismoraes.com/tinyworldcity/img/partilha.jpg","inLanguage":["pt-BR","en"],"description":"Jogo grátis de navegador para voar sobre cidades reais em pixel art isométrica: Lisboa e um mapa de São Paulo com a sede dos 645 municípios do estado.","applicationCategory":"GameApplication","operatingSystem":"Navegador (computador e celular)","gamePlatform":"Navegador","genre":["Exploração","Simulador de voo"],"playMode":"SinglePlayer","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"},"author":{"@type":"Person","@id":"https://elvismoraes.com/#elvis","name":"Elvis Moraes","url":"https://elvismoraes.com/"}},{"@type":"WebSite","@id":"https://elvismoraes.com/tinyworldcity/#site","name":"Tiny World","url":"https://elvismoraes.com/tinyworldcity/","inLanguage":"pt-BR","publisher":{"@type":"Person","@id":"https://elvismoraes.com/#elvis","name":"Elvis Moraes","url":"https://elvismoraes.com/"}}]}</script>
 <!--/seo-->
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%234689b0'/><path d='M8 3l6 3-6 3-6-3z' fill='%23c8583a'/><path d='M2 6l6 3v5l-6-3z' fill='%23f3cf5b'/><path d='M14 6l-6 3v5l6-3z' fill='%23d9a90a'/></svg>">
+<link rel="icon" type="image/svg+xml" href="img/icone.svg">
 <script>
   // ligações antigas (/#x,y,zoom e /?voar) continuam a abrir Lisboa
   if (/^#-?\d+,-?\d+,[\d.]+$/.test(location.hash) || /[?&](voar|eletrico|noite|maquete|colecao)\b/.test(location.search)) location.replace('lisboa/' + location.search + location.hash);
+  document.documentElement.classList.add('js');
+  // ajustes de leitura, antes de a página aparecer
+  try { for (const c of JSON.parse(localStorage.getItem('tinyworld.ajustes')) || []) if (/^(grande|contraste|quieto)$/.test(c)) document.documentElement.classList.add(c); } catch (e) { /* sem gravação */ }
 </script>
-<style>
-  :root { --sea: #4689b0; --deep: #16364a; --paper: #fffdf7; --ink: #23211d; --mut: #6d6459; --yl: #f7c613; --tile: #c8583a; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--sea); color: #fff; font: 17px/1.55 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; }
-  a { color: inherit; }
-  .w { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
-  /* a cidade no topo; o rio da imagem continua no fundo da página */
-  #hero { height: clamp(230px, 36vh, 470px); background: url(img/lisboa-alfama.webp) 50% 100% / max(1800px, 100vw) auto no-repeat; image-rendering: pixelated; }
-  #sky { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
-  header { position: absolute; inset: 14px 0 auto; }
-  header .w { display: flex; justify-content: space-between; align-items: center; }
-  .brand, .lang { background: var(--paper); color: var(--ink); border-radius: 99px; box-shadow: 0 6px 18px rgba(10,25,40,.28); }
-  .brand { padding: 7px 18px; font-weight: 800; font-size: 19px; }
-  .brand span { color: #1f5fae; }
-  .lang { padding: 4px; display: flex; }
-  .lang button { border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--mut); padding: 5px 13px; border-radius: 99px; cursor: pointer; }
-  .lang button[aria-pressed=true] { background: var(--ink); color: #fff; }
-  h1 { font-size: clamp(32px, 5vw, 54px); line-height: 1.05; letter-spacing: -.02em; margin: 26px 0 10px; font-weight: 800; text-wrap: balance; }
-  .lead { margin: 0 0 26px; max-width: 58ch; font-size: 18px; }
-  /* cidades */
-  #cities { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
-  .city { display: flex; flex-direction: column; height: 100%; border-radius: 16px; overflow: hidden; text-decoration: none; position: relative; }
-  .city .art { height: 210px; width: 100%; display: block; }
-  .city .txt { padding: 14px 18px 18px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
-  .city h2 { margin: 0; font-size: 24px; line-height: 1.15; }
-  .city p { margin: 0; font-size: 15px; line-height: 1.45; }
-  .open { background: var(--paper); color: var(--ink); box-shadow: 0 14px 34px rgba(10,30,48,.34); transition: transform .15s; }
-  .open .art { background: url(img/lisboa.webp) 50% 45% / 900px auto; image-rendering: pixelated; }
-  .open .art.sp { background: url(img/saopaulo.webp) 50% 50% / 640px auto; }
-  .open .art.cp { background: url(img/campinas.webp) 60% 50% / 640px auto; }
-  .open .art.sa { background: url(img/santos.webp) 50% 50% / 640px auto; }
-  .open .art.so { background: url(img/sorocaba.webp) 50% 50% / 640px auto; }
-  .open .art.ar { background: url(img/araraquara.webp) 50% 50% / 640px auto; }
-  .open .art.ma { background: url(img/marilia.webp) 50% 50% / 640px auto; }
-  .open .art.rp { background: url(img/ribeiraopreto.webp) 50% 50% / 640px auto; }
-  .open .art.ca { background: url(img/circuitodasaguas.webp) 50% 50% / 640px auto; }
-  .open .art.rr { background: url(img/riopreto.webp) 50% 50% / 640px auto; }
-  .open .art.pp { background: url(img/prudente.webp) 50% 50% / 640px auto; }
-  .open .art.bt { background: url(img/botucatu.webp) 50% 50% / 640px auto; }
-  .open .art.ln { background: url(img/litoralnorte.webp) 50% 50% / 640px auto; }
-  .open .art.vr { background: url(img/valedoribeira.webp) 50% 50% / 640px auto; }
-  .open .art.vp { background: url(img/vale.webp) 50% 50% / 640px auto; }
-  .open .art.dc { background: url(img/doiscorregos.webp) 50% 50% / 640px auto; }
-  .open p { color: var(--mut); }
-  .open:hover { transform: translateY(-4px); }
-  .go { margin-top: auto; padding-top: 12px; }
-  .go b { display: inline-block; background: var(--yl); border-radius: 99px; padding: 9px 16px; white-space: nowrap; }
-  .soon { border: 2px dashed rgba(255,255,255,.55); background: rgba(22,54,74,.28); }
-  .soon .tag { margin-top: auto; padding-top: 12px; font-size: 14px; font-weight: 700; }
-  :focus-visible { outline: 4px solid var(--yl); outline-offset: 3px; }
-  .hint { font-size: 14px; margin: 14px 0 0; }
-  .touch { display: none; }
-  @media (hover: none) and (pointer: coarse) { .touch { display: block; } .keys { display: none; } }
-  kbd { font: 700 13px ui-monospace, Menlo, monospace; background: #ece5d6; color: var(--ink); border-radius: 6px; padding: 2px 8px; border-bottom: 2px solid #c9bea6; white-space: nowrap; }
-  /* como funciona + projeto */
-  .land { background: #e8dfca; color: var(--ink); margin-top: 60px; padding: 52px 0 60px; }
-  .cols { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: 28px 64px; align-items: start; }
-  .cols.solo { grid-template-columns: minmax(0, 1fr); }
-  .land h2 { font-size: 28px; line-height: 1.15; margin: 0 0 12px; }
-  .land p { margin: 0 0 14px; max-width: 64ch; }
-  dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; margin: 18px 0 40px; align-items: baseline; }
-  dt { display: flex; gap: 4px; flex-wrap: wrap; } dd { margin: 0; }
-  #route { display: block; width: 100%; max-width: 660px; height: auto; margin-top: 8px; }
-  #ad { background: var(--paper); border-radius: 12px; padding: 4px 8px 8px; width: 316px; max-width: 100%; }
-  #ad small { display: block; text-align: center; font-size: 11px; color: var(--mut); }
-  #ad-box { width: 300px; min-height: 250px; max-width: 100%; }
-  #ad:has(ins):not(:has(ins[data-ad-status=filled])) { visibility: hidden; }
-  #ad:has(ins[data-ad-status=unfilled]) { display: none; }
-  #ad-box.demo { display: grid; place-items: center; border: 2px dashed #cfc4ad; border-radius: 6px; color: var(--mut); font-size: 14px; }
-  footer { background: var(--deep); padding: 24px 0 30px; font-size: 14px; }
-  footer p { margin: 0; }
-  footer nav { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-bottom: 14px; font-size: 16px; }
-  .hide { display: none !important; }
-  @media (max-width: 1100px) { #cities { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); } }
-  @media (max-width: 860px) {
-    #cities { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); } .city .art { height: 170px; }
-    .cols { grid-template-columns: minmax(0, 1fr); } #ad { margin-inline: auto; }
-    #ad:has(ins):not(:has(ins[data-ad-status=filled])) { height: 0; padding: 0; margin-top: -28px; overflow: hidden; }
-    .land { margin-top: 44px; padding: 40px 0; }
-  }
-  @media (prefers-reduced-motion: reduce) { .open { transition: none; } }
-</style>
+<link rel="stylesheet" href="css/inicio.css">
+<link rel="stylesheet" href="css/comercial.css">
+<link rel="preload" as="image" href="img/mapa.webp" media="(min-width: 901px)">
+<link rel="preload" as="image" href="img/mapa-p.webp" media="(max-width: 900px)">
+<link rel="modulepreload" href="js/inicio/pagina.js">
 </head>
 <body>
-<header><div class="w">
-  <div class="brand">tiny<span>world</span></div>
-  <div class="lang" role="group" aria-label="Idioma / Language"><button data-lang="pt">PT</button><button data-lang="en">EN</button></div>
-</div></header>
-<div id="hero" role="img" aria-label="Alfama, Lisboa"><canvas id="sky"></canvas></div>
-
+<a class="pular" href="#q" data-t="pular">Pular para a busca</a>
 <main>
-  <div class="w">
-    <h1 data-t="h1">Que cidade quer sobrevoar?</h1>
-    <p class="lead" data-t="lead">Cidades de verdade em pixel art, com ruas, prédios e relevo tirados de mapas abertos. Escolha uma e decole.</p>
-    <ul id="cities">
-      <li><a id="lx" class="city open" href="lisboa/?voar=1">
-        <span class="art"></span>
-        <span class="txt"><h2 data-t="lxN">Lisboa</h2><p data-t="lx">128 mil prédios, as sete colinas, as duas pontes do Tejo e 50 azulejos para encontrar.</p><span class="go"><b data-t="fly">Voar sobre Lisboa</b></span></span>
-      </a></li>
-      <li><a id="dcl" class="city open" href="doiscorregos/?voar=1">
-        <span class="art dc"></span>
-        <span class="txt"><h2>Dois Córregos</h2><p data-t="dc">No interior, entre lavouras e matas. Vá para oeste até Jaú e Bauru, ou siga o trem até São Paulo.</p><span class="go"><b data-t="dcF">Voar sobre Dois Córregos</b></span></span>
-      </a></li>
-      <li><a id="cpl" class="city open" href="campinas/?voar=1">
-        <span class="art cp"></span>
-        <span class="txt"><h2>Campinas</h2><p data-t="cp">No meio do caminho: a Estação Cultura, o anel do Sirius, os aviões de Viracopos e a Ponte Torta de Jundiaí.</p><span class="go"><b data-t="cpF">Voar sobre Campinas</b></span></span>
-      </a></li>
-      <li><a id="spl" class="city open" href="saopaulo/?voar=1">
-        <span class="art sp"></span>
-        <span class="txt"><h2>São Paulo</h2><p data-t="sp">A capital, o ABC, Guarulhos e Osasco: 4,3 milhões de prédios, da Paulista à Billings.</p><span class="go"><b data-t="spF">Voar sobre São Paulo</b></span></span>
-      </a></li>
-      <li><a id="sal" class="city open" href="santos/?voar=1">
-        <span class="art sa"></span>
-        <span class="txt"><h2>Santos</h2><p data-t="sa">O porto, a praia e o Guarujá. Suba a serra do Mar até Paranapiacaba ou siga a costa até Itanhaém e Peruíbe.</p><span class="go"><b data-t="saF">Voar sobre Santos</b></span></span>
-      </a></li>
-      <li><a id="vpl" class="city open" href="valedoparaiba/?voar=1">
-        <span class="art vp"></span>
-        <span class="txt"><h2 data-t="vpN">Vale do Paraíba</h2><p data-t="vp">A Basílica de Aparecida, os aviões de São José, o Sítio de Taubaté e a subida da Mantiqueira até Campos do Jordão.</p><span class="go"><b data-t="vpF">Voar sobre o Vale</b></span></span>
-      </a></li>
-      <li><a id="sol" class="city open" href="sorocaba/?voar=1">
-        <span class="art so"></span>
-        <span class="txt"><h2 data-t="soN">Sorocaba e Itu</h2><p data-t="so">A terra dos tropeiros, o orelhão gigante de Itu, a cachoeira de Salto e o Engenho Central de Piracicaba.</p><span class="go"><b data-t="soF">Voar sobre Sorocaba</b></span></span>
-      </a></li>
-      <li><a id="arl" class="city open" href="araraquara/?voar=1">
-        <span class="art ar"></span>
-        <span class="txt"><h2 data-t="arN">Araraquara e Barretos</h2><p data-t="ar">A cúpula da Catedral de São Carlos, a torre da Lupo, os laranjais de Bebedouro e o Parque do Peão.</p><span class="go"><b data-t="arF">Voar sobre Araraquara</b></span></span>
-      </a></li>
-      <li><a id="mal" class="city open" href="marilia/?voar=1">
-        <span class="art ma"></span>
-        <span class="txt"><h2 data-t="maN">Marília e Araçatuba</h2><p data-t="ma">O oeste do estado: Marília dos dinossauros, Assis, Ourinhos e a linha da Noroeste até Araçatuba.</p><span class="go"><b data-t="maF">Voar sobre Marília</b></span></span>
-      </a></li>
-      <li><a id="rpl" class="city open" href="ribeiraopreto/?voar=1">
-        <span class="art rp"></span>
-        <span class="txt"><h2 data-t="rpN">Ribeirão Preto e Franca</h2><p data-t="rp">O Theatro Pedro II, o moinho de Holambra, a casa de Portinari e a academia dos pilotos da Força Aérea.</p><span class="go"><b data-t="rpF">Voar sobre Ribeirão</b></span></span>
-      </a></li>
-      <li><a id="cal" class="city open" href="circuitodasaguas/?voar=1">
-        <span class="art ca"></span>
-        <span class="txt"><h2 data-t="caN">Circuito das Águas</h2><p data-t="ca">A Pedra Grande de Atibaia, Bragança, Socorro, Águas de Lindóia, Serra Negra, Amparo e Pedreira.</p><span class="go"><b data-t="caF">Voar sobre as serras</b></span></span>
-      </a></li>
-      <li><a id="rrl" class="city open" href="riopreto/?voar=1">
-        <span class="art rr"></span>
-        <span class="txt"><h2 data-t="rrN">São José do Rio Preto</h2><p data-t="rr">A represa e a catedral de Rio Preto, Catanduva, Olímpia do folclore, Votuporanga e Santa Fé do Sul.</p><span class="go"><b data-t="rrF">Voar sobre Rio Preto</b></span></span>
-      </a></li>
-      <li><a id="ppl" class="city open" href="prudente/?voar=1">
-        <span class="art pp"></span>
-        <span class="txt"><h2 data-t="ppN">Presidente Prudente</h2><p data-t="pp">O extremo oeste: Tupã, Dracena, Andradina e Ilha Solteira, até as praias do rio Paraná.</p><span class="go"><b data-t="ppF">Voar sobre Prudente</b></span></span>
-      </a></li>
-      <li><a id="btl" class="city open" href="botucatu/?voar=1">
-        <span class="art bt"></span>
-        <span class="txt"><h2 data-t="btN">Botucatu e Itapetininga</h2><p data-t="bt">A serra de Botucatu, Avaré, a Barra Bonita do Tietê, Boituva, Tatuí da música e o sul até Itararé.</p><span class="go"><b data-t="btF">Voar sobre Botucatu</b></span></span>
-      </a></li>
-      <li><a id="lnl" class="city open" href="litoralnorte/?voar=1">
-        <span class="art ln"></span>
-        <span class="txt"><h2 data-t="lnN">Litoral norte</h2><p data-t="ln">Ubatuba, Caraguatatuba, São Sebastião e as montanhas de Ilhabela, entre a serra e o mar.</p><span class="go"><b data-t="lnF">Voar sobre o litoral</b></span></span>
-      </a></li>
-      <li><a id="vrl" class="city open" href="valedoribeira/?voar=1">
-        <span class="art vr"></span>
-        <span class="txt"><h2 data-t="vrN">Vale do Ribeira</h2><p data-t="vr">Registro, Iguape, Ilha Comprida, Cananéia e a Caverna do Diabo, entre o rio, a mata e o mar.</p><span class="go"><b data-t="vrF">Voar sobre Iguape</b></span></span>
-      </a></li>
-    </ul>
-    <p class="hint" data-t="one">Menos Lisboa, todas são o mesmo mapa: dá para voar de uma à outra sem parar.</p>
-    <p class="hint touch" data-t="touch">No celular, pilote pelo manche na tela. O botão de tela cheia fica ao lado da velocidade.</p>
+<section class="atlas" id="mapa">
+  <canvas id="mp" tabindex="0" role="application" aria-label="Mapa do estado de São Paulo com as 645 cidades. Setas movem, mais e menos aproximam; pela busca dá para escolher a cidade." data-en="aria-label|Map of São Paulo state with its 645 towns. Arrow keys move, plus and minus zoom; use the search to pick a town."></canvas>
+  <header class="topo">
+    <a href="./" class="logo"><img src="img/logo.svg" alt="Tiny World" width="178" height="46"></a>
+    <button type="button" id="abre-menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i data-ic="menu"></i></button>
+    <nav id="nav" aria-label="Principal" data-en="aria-label|Main"><a href="#destinos" data-t="explorar">Explorar</a><a href="#mapa" data-t="mapa">Mapa</a><a href="#roteiros" data-t="rot">Roteiros</a><a href="#passaporte" data-t="passa">Meu passaporte</a><a href="#ranking" data-t="rank">Ranking</a><a href="#como" data-t="como">Como jogar</a><button type="button" id="ajustar" aria-label="Configurações" data-en="aria-label|Settings"><i data-ic="ajuste"></i><span data-t="ajT">Configurações</span></button><span class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt">PT</button><button type="button" data-lang="en">EN</button></span></nav>
+  </header>
+  <div class="lado" id="lado">
+    <h1 data-t="h1">Sobrevoe a sua cidade.</h1>
+    <p class="sub" data-t="sub">Explore cidades reais em miniatura, descubra histórias e colecione lugares pelo caminho.</p>
+    <form id="f" role="search"><label class="sr" for="q">Buscar cidade ou lugar</label><i data-ic="busca"></i><input id="q" type="search" placeholder="Qual cidade você quer conhecer?" data-en="placeholder|Which town do you want to see?" autocomplete="off" enterkeyhint="go"><ul id="res" class="sug" hidden></ul></form>
+    <div class="acoes"><button type="button" id="dado"><i data-ic="dado"></i><span data-t="dado">Me surpreenda</span></button><a id="cont" hidden><i data-ic="relogio"></i><span><span data-t="cont">Continuar meu último voo</span><small></small></span></a></div>
+    <div id="ficha" class="ficha" hidden></div>
+    <p class="sr" id="diz" aria-live="polite"></p>
+    <div id="lista"><h2 data-t="regT">Regiões do mapa</h2><ul id="regs"><li class="espera"></li></ul><button type="button" class="liga" id="mais-regs" data-t="regM">Mostrar as 15 regiões</button></div>
   </div>
+  <a class="escotilha" href="lisboa/?voar=1"><span></span><b data-t="lxN">Lisboa</b><small data-t="lxS">Portugal · 50 azulejos</small></a>
+  <div class="zoom"><button type="button" id="zin" aria-label="Aproximar" data-en="aria-label|Zoom in"><i data-ic="mais"></i></button><button type="button" id="zout" aria-label="Afastar" data-en="aria-label|Zoom out"><i data-ic="menos"></i></button><button type="button" id="ztudo" aria-label="Ver o mapa todo" data-en="aria-label|See the whole map"><i data-ic="mapa"></i></button></div>
+  <div class="regua"><dl><div><dt data-t="doE">do estado</dt><dd id="n-pct">44%</dd></div><div><dt data-t="munN">municípios</dt><dd id="n-mun">645</dd></div><div><dt data-t="lugN">lugares</dt><dd id="n-lug">814</dd></div></dl>
+    <p class="leg"><span><i class="v"></i><span data-t="lgV">dá para voar</span></span><span><i></i><span data-t="lgC">em construção</span></span><span><i class="b"></i><span data-t="lgB">visitada</span></span></p></div>
+</section>
 
-  <div class="land"><div class="w cols" id="cols">
-    <section>
-      <h2 data-t="howT">Como se joga</h2>
-      <p data-t="how">Cada cidade esconde lugares históricos. Voe até o círculo dourado de cada um para guardar a peça e ler a história do lugar. Em Lisboa são 50 azulejos. No mapa de São Paulo são 814 peças: grãos de café no interior, no litoral e no Vale, e pisos paulistas, a calçada típica da cidade, na capital. No ranking geral, dá para comparar as suas peças e o seu tempo com os de outros pilotos.</p>
-      <dl>
-        <dt><kbd>←</kbd><kbd>→</kbd></dt><dd data-t="k1">virar</dd>
-        <dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd data-t="k2">subir e descer</dd>
-        <dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd data-t="k3">velocidade, de 1 a 4 vezes</dd>
+<section class="faixa" id="destinos"><div class="w">
+  <h2 data-t="posT">Escolha um cartão-postal</h2>
+  <div class="abas" id="abas" role="group" aria-label="Tipos de destino" data-en="aria-label|Kinds of destination"><button type="button" data-k="dst" aria-pressed="true" data-t="cD">Em destaque</button><button type="button" data-k="novo" aria-pressed="false" data-t="cN">Novidades</button><button type="button" data-k="int" aria-pressed="false" data-t="cI">Interior</button><button type="button" data-k="lit" aria-pressed="false" data-t="cL">Litoral</button><button type="button" data-k="gr" aria-pressed="false" data-t="cG">Grandes cidades</button><button type="button" data-k="hist" aria-pressed="false" data-t="cH">Históricas</button><button type="button" data-k="pt" aria-pressed="false" data-t="cP">Portugal</button><button type="button" data-k="visto" aria-pressed="false" data-t="cV">Visitadas</button><button type="button" data-k="fav" aria-pressed="false" data-t="cF">Favoritas</button><button type="button" data-k="tudo" aria-pressed="false" data-t="cT">Todas</button></div>
+  <ul class="postais so-dst" id="postais">
+    <li class="postal" data-r="lisboa" data-c="dst hist pt"><img src="img/postal/lisboa.webp" alt="Lisboa em pixel art" data-en="alt|Lisboa in pixel art" loading="lazy" decoding="async" width="640" height="480"><h3><a href="lisboa/?voar=1" data-t="lxN">Lisboa</a></h3><p class="sel"></p><p data-t="lx">128 mil prédios, as sete colinas, as duas pontes do Tejo e 50 azulejos para encontrar.</p><div class="prog"></div></li>
+    <li class="postal" data-r="doiscorregos" data-c="dst int"><img src="img/postal/doiscorregos.webp" alt="Dois Córregos em pixel art" data-en="alt|Dois Córregos in pixel art" loading="lazy" decoding="async" width="640" height="480"><h3><a href="doiscorregos/?voar=1">Dois Córregos</a></h3><p class="sel"></p><p data-t="dc">No interior, entre lavouras e matas. Vá para oeste até Jaú e Bauru, ou siga o trem até São Paulo.</p><div class="prog"></div></li>
+    <li class="postal" data-r="santos" data-c="dst lit hist"><img src="img/postal/santos.webp" alt="Santos em pixel art" data-en="alt|Santos in pixel art" loading="lazy" decoding="async" width="640" height="480"><h3><a href="santos/?voar=1">Santos</a></h3><p class="sel"></p><p data-t="sa">O porto, a praia e o Guarujá. Suba a serra do Mar até Paranapiacaba ou siga a costa até Itanhaém e Peruíbe.</p><div class="prog"></div></li>
+    <li class="postal" data-r="saopaulo" data-c="dst gr hist"><img src="img/postal/saopaulo.webp" alt="São Paulo em pixel art" data-en="alt|São Paulo in pixel art" loading="lazy" decoding="async" width="640" height="480"><h3><a href="saopaulo/?voar=1">São Paulo</a></h3><p class="sel"></p><p data-t="sp">A capital, o ABC, Guarulhos e Osasco: 4,3 milhões de prédios, da Paulista à Billings.</p><div class="prog"></div></li>
+    <li class="postal" data-r="campinas" data-c="gr int"><img src="img/postal/campinas.webp" alt="Campinas em pixel art" data-en="alt|Campinas in pixel art" loading="lazy" decoding="async" width="640" height="480"><h3><a href="campinas/?voar=1">Campinas</a></h3><p class="sel"></p><p data-t="cp">No meio do caminho: a Estação Cultura, o anel do Sirius, os aviões de Viracopos e a Ponte Torta de Jundiaí.</p><div class="prog"></div></li>
+    <li class="postal" data-r="valedoparaiba" data-c="int hist"><img src="img/postal/valedoparaiba.webp" alt="Vale do Paraíba em pixel art" data-en="alt|Vale do Paraíba in pixel art" loading="lazy" decoding="async" width="640" height="480"><h3><a href="valedoparaiba/?voar=1" data-t="vpN">Vale do Paraíba</a></h3><p class="sel"></p><p data-t="vp">A Basílica de Aparecida, os aviões de São José, o Sítio de Taubaté e a subida da Mantiqueira até Campos do Jordão.</p><div class="prog"></div></li>
+    <li class="postal" data-r="sorocaba" data-c="int hist gr"><img src="img/postal/sorocaba.webp" alt="Sorocaba e Itu em pixel art" data-en="alt|Sorocaba e Itu in pixel art" loading="lazy" decoding="async" width="640" height="480"><h3><a href="sorocaba/?voar=1" data-t="soN">Sorocaba e Itu</a></h3><p class="sel"></p><p data-t="so">A terra dos tropeiros, o orelhão gigante de Itu, a cachoeira de Salto e o Engenho Central de Piracicaba.</p><div class="prog"></div></li>
+    <li class="postal" data-r="araraquara" data-c="int"><img src="img/postal/araraquara.webp" alt="Araraquara e Barretos em pixel art" data-en="alt|Araraquara e Barretos in pixel art" loading="lazy" decoding="async" width="640" height="480"><h3><a href="araraquara/?voar=1" data-t="arN">Araraquara e Barretos</a></h3><p class="sel"></p><p data-t="ar">A cúpula da Catedral de São Carlos, a torre da Lupo, os laranjais de Bebedouro e o Parque do Peão.</p><div class="prog"></div></li>
+    <li class="postal" data-r="marilia" data-c="int"><img src="img/postal/marilia.webp" alt="Marília e Araçatuba em pixel art" data-en="alt|Marília e Araçatuba in pixel art" loading="lazy" decoding="async" width="640" height="480"><h3><a href="marilia/?voar=1" data-t="maN">Marília e Araçatuba</a></h3><p class="sel"></p><p data-t="ma">O oeste do estado: Marília dos dinossauros, Assis, Ourinhos e a linha da Noroeste até Araçatuba.</p><div class="prog"></div></li>
+    <li class="postal" data-r="ribeiraopreto" data-c="int gr novo"><img src="img/postal/ribeiraopreto.webp" alt="Ribeirão Preto e Franca em pixel art" data-en="alt|Ribeirão Preto e Franca in pixel art" loading="lazy" decoding="async" width="640" height="480"><h3><a href="ribeiraopreto/?voar=1" data-t="rpN">Ribeirão Preto e Franca</a></h3><p class="sel"></p><p data-t="rp">O Theatro Pedro II, o moinho de Holambra, a casa de Portinari e a academia dos pilotos da Força Aérea.</p><div class="prog"></div></li>
+    <li class="postal" data-r="circuitodasaguas" data-c="int novo"><img src="img/postal/circuitodasaguas.webp" alt="Circuito das Águas em pixel art" data-en="alt|Circuito das Águas in pixel art" loading="lazy" decoding="async" width="640" height="480"><h3><a href="circuitodasaguas/?voar=1" data-t="caN">Circuito das Águas</a></h3><p class="sel"></p><p data-t="ca">A Pedra Grande de Atibaia, Bragança, Socorro, Águas de Lindóia, Serra Negra, Amparo e Pedreira.</p><div class="prog"></div></li>
+    <li class="postal" data-r="riopreto" data-c="int gr novo"><img src="img/postal/riopreto.webp" alt="São José do Rio Preto em pixel art" data-en="alt|São José do Rio Preto in pixel art" loading="lazy" decoding="async" width="640" height="480"><h3><a href="riopreto/?voar=1">São José do Rio Preto</a></h3><p class="sel"></p><p data-t="rr">A represa e a catedral de Rio Preto, Catanduva, Olímpia do folclore, Votuporanga e Santa Fé do Sul.</p><div class="prog"></div></li>
+    <li class="postal" data-r="prudente" data-c="int novo"><img src="img/postal/prudente.webp" alt="Presidente Prudente em pixel art" data-en="alt|Presidente Prudente in pixel art" loading="lazy" decoding="async" width="640" height="480"><h3><a href="prudente/?voar=1">Presidente Prudente</a></h3><p class="sel"></p><p data-t="pp">O extremo oeste: Tupã, Dracena, Andradina e Ilha Solteira, até as praias do rio Paraná.</p><div class="prog"></div></li>
+    <li class="postal" data-r="botucatu" data-c="int novo"><img src="img/postal/botucatu.webp" alt="Botucatu e Itapetininga em pixel art" data-en="alt|Botucatu e Itapetininga in pixel art" loading="lazy" decoding="async" width="640" height="480"><h3><a href="botucatu/?voar=1" data-t="btN">Botucatu e Itapetininga</a></h3><p class="sel"></p><p data-t="bt">A serra de Botucatu, Avaré, a Barra Bonita do Tietê, Boituva, Tatuí da música e o sul até Itararé.</p><div class="prog"></div></li>
+    <li class="postal" data-r="litoralnorte" data-c="lit novo"><img src="img/postal/litoralnorte.webp" alt="Litoral norte em pixel art" data-en="alt|Litoral norte in pixel art" loading="lazy" decoding="async" width="640" height="480"><h3><a href="litoralnorte/?voar=1" data-t="lnN">Litoral norte</a></h3><p class="sel"></p><p data-t="ln">Ubatuba, Caraguatatuba, São Sebastião e as montanhas de Ilhabela, entre a serra e o mar.</p><div class="prog"></div></li>
+    <li class="postal" data-r="valedoribeira" data-c="lit hist novo"><img src="img/postal/valedoribeira.webp" alt="Vale do Ribeira em pixel art" data-en="alt|Vale do Ribeira in pixel art" loading="lazy" decoding="async" width="640" height="480"><h3><a href="valedoribeira/?voar=1" data-t="vrN">Vale do Ribeira</a></h3><p class="sel"></p><p data-t="vr">Registro, Iguape, Ilha Comprida, Cananéia e a Caverna do Diabo, entre o rio, a mata e o mar.</p><div class="prog"></div></li>
+  </ul>
+  <p class="nota" data-t="one">Menos Lisboa, todas são o mesmo mapa: dá para voar de uma à outra sem parar.</p>
+</div></section>
+
+<div class="papel">
+<section class="w bloco" id="roteiros">
+  <h2 data-t="rot">Roteiros</h2>
+  <p data-t="rotS">Siga as paradas no comando do avião e ganhe um carimbo especial e um prêmio, ou só assista no piloto automático.</p>
+  <ul class="rots">
+<!--roteiros-->
+    <li class="rot" data-rot="santos"><img src="img/postal/santos.webp" alt="" loading="lazy" decoding="async" width="640" height="480"><div><h3><a href="santos/?roteiro=santos">Santos do café</a></h3><p class="sel">cerca de 1 km · 3 paradas · 2 min</p><p class="txt">Do trem ao porto: a estação aonde o café chegava, o palácio onde ele era negociado e o morro de onde se vê a cidade toda.</p><p class="pre">Ganha: moldura de cartão Grãos de café</p><div class="prog"></div></div></li>
+    <li class="rot" data-rot="cafe"><img src="img/postal/ribeiraopreto.webp" alt="" loading="lazy" decoding="async" width="640" height="480"><div><h3><a href="ribeiraopreto/?roteiro=cafe">Caminho do Café</a></h3><p class="sel">cerca de 363 km · 7 paradas · 16 min</p><p class="txt">Da terra roxa de Ribeirão Preto ao porto, descendo com o café pelas fazendas, pelas estações e pela serra.</p><p class="pre">Ganha: pintura Café com leite</p><div class="prog"></div></div></li>
+    <li class="rot" data-rot="ferrovia"><img src="img/postal/doiscorregos.webp" alt="" loading="lazy" decoding="async" width="640" height="480"><div><h3><a href="saopaulo/?roteiro=ferrovia">Estrada de Ferro</a></h3><p class="sel">cerca de 317 km · 7 paradas · 15 min</p><p class="txt">Da Luz a Bauru, de estação em estação, pela linha que levou as cidades para o interior.</p><p class="pre">Ganha: pintura Maria-fumaça</p><div class="prog"></div></div></li>
+    <li class="rot" data-rot="litoral"><img src="img/postal/litoralnorte.webp" alt="" loading="lazy" decoding="async" width="640" height="480"><div><h3><a href="litoralnorte/?roteiro=litoral">Litoral Paulista</a></h3><p class="sel">cerca de 429 km · 10 paradas · 20 min</p><p class="txt">A costa inteira, de Ubatuba a Cananéia: praias, fortes, conventos e a serra sempre ao lado.</p><p class="pre">Ganha: fumaça Azul do mar</p><div class="prog"></div></div></li>
+    <li class="rot" data-rot="fe"><img src="img/postal/valedoparaiba.webp" alt="" loading="lazy" decoding="async" width="640" height="480"><div><h3><a href="saopaulo/?roteiro=fe">Caminho da Fé</a></h3><p class="sel">cerca de 179 km · 6 paradas · 9 min</p><p class="txt">Da Catedral da Sé à Basílica de Aparecida. O caminho a pé que tem este nome passa por Minas Gerais; este voa pelo Vale do Paraíba.</p><p class="pre">Ganha: moldura de cartão Vitral</p><div class="prog"></div></div></li>
+    <li class="rot" data-rot="historicas"><img src="img/postal/sorocaba.webp" alt="" loading="lazy" decoding="async" width="640" height="480"><div><h3><a href="sorocaba/?roteiro=historicas">Cidades Históricas</a></h3><p class="sel">cerca de 482 km · 7 paradas · 20 min</p><p class="txt">Casarões, tropeiros, bandeirantes e barões do café, de Itu até Bananal, quase na divisa com o Rio.</p><p class="pre">Ganha: moldura de cartão Janela colonial</p><div class="prog"></div></div></li>
+    <li class="rot" data-rot="aeroportos"><img src="img/postal/campinas.webp" alt="" loading="lazy" decoding="async" width="640" height="480"><div><h3><a href="campinas/?roteiro=aeroportos">Aeroportos de São Paulo</a></h3><p class="sel">cerca de 194 km · 5 paradas · 9 min</p><p class="txt">De pista em pista: Viracopos, Campo de Marte, Congonhas, Guarulhos e a fábrica dos aviões brasileiros.</p><p class="pre">Ganha: pintura Avião-escola</p><div class="prog"></div></div></li>
+    <li class="rot" data-rot="volta"><img src="img/postal/prudente.webp" alt="" loading="lazy" decoding="async" width="640" height="480"><div><h3><a href="saopaulo/?roteiro=volta">Volta ao Estado de São Paulo</a></h3><p class="sel">cerca de 3277 km · 13 paradas · 2 h 01</p><p class="txt">A viagem mais longa do jogo: do mar ao rio Paraná e de volta à capital. Pode ser feita aos poucos; o progresso fica guardado.</p><p class="pre">Ganha: pintura Dourada</p><div class="prog"></div></div></li>
+    <li class="rot" data-rot="lisboa"><img src="img/postal/lisboa.webp" alt="" loading="lazy" decoding="async" width="640" height="480"><div><h3><a href="lisboa/?roteiro=lisboa">Das colinas ao Tejo</a></h3><p class="sel">cerca de 9 km · 8 paradas · 5 min</p><p class="txt">Lisboa do alto: o miradouro, o castelo, a Sé, a Baixa e, rio abaixo, os Jerónimos e a Torre de Belém.</p><p class="pre">Ganha: moldura de cartão Azulejo</p><div class="prog"></div></div></li>
+<!--/roteiros-->
+  </ul>
+</section>
+<section class="w bloco" id="como">
+  <h2 data-t="como">Como jogar</h2>
+  <ol class="passos">
+    <li><canvas class="ilu" data-ilu="1" width="280" height="150"></canvas><h3 data-t="p1">Escolha uma cidade</h3><p data-t="p1t">Toque nela no mapa, procure pelo nome ou escolha um postal.</p></li>
+    <li><canvas class="ilu" data-ilu="2" width="280" height="150"></canvas><h3 data-t="p2">Pilote seu avião</h3><p class="k" data-t="p2k">As setas viram, sobem e descem.</p><p class="d" data-t="p2d">Aponte o manche para onde quer ir. Os botões da direita sobem e descem. O de tela cheia fica ao lado da velocidade.</p>
+      <details class="k"><summary data-t="teclas">Todas as teclas</summary><dl class="teclas">
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd data-t="k1">virar</dd>
+        <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd data-t="k2">subir e descer</dd>
+        <dt><kbd>1</kbd> a <kbd>4</kbd></dt><dd data-t="k3">velocidade, de 1 a 4 vezes</dd>
         <dt><kbd>5</kbd></dt><dd data-t="k6">cruzeiro, 10 vezes, para ir de uma cidade a outra em São Paulo</dd>
-        <dt><kbd>R</kbd><kbd>L</kbd></dt><dd data-t="k4">giro no eixo e looping</dd>
+        <dt><kbd>R</kbd> <kbd>L</kbd></dt><dd data-t="k4">giro no eixo e looping</dd>
         <dt><kbd>V</kbd></dt><dd data-t="k5">trocar entre biplano, hidroavião e disco voador</dd>
-      </dl>
-      <h2 data-t="projT">Um mapa que vai crescer</h2>
-      <p data-t="proj">O mapa de São Paulo segue as linhas do trem e as estradas: são mais de 105 mil km² e cerca de 17 milhões de prédios, do rio Paraná até o mar. A sede de cada um dos 645 municípios do estado já está nele. O próximo passo é preencher o campo entre eles, aos poucos.</p>
-      <svg id="route" viewBox="-69 -12 967 653" role="img" aria-label="Mapa das linhas: São Paulo, Campinas, Santos, S. J. dos Campos, Cruzeiro, Ubatuba, Sorocaba, Peruíbe, Registro, Cananéia, Itararé, Itapetininga, Botucatu, Avaré, Ourinhos, Bauru, Marília, Presidente Prudente, Dracena, Andradina, Santa Fé do Sul, Araçatuba, Rio Preto, Barretos, Franca, Ribeirão Preto, Araraquara, São João da Boa Vista, Dois Córregos">
-        <path class="uf" d="M622 232 L626 237 L624 243 L630 253 L623 254 L625 259 L618 260 L621 262 L626 262 L631 266 L627 272 L624 272 L618 286 L625 293 L624 299 L636 303 L639 305 L638 308 L641 311 L652 314 L649 317 L652 323 L650 324 L654 328 L645 329 L644 332 L647 335 L660 339 L655 351 L659 356 L667 352 L670 354 L680 350 L681 358 L685 354 L695 354 L705 345 L708 352 L713 347 L717 347 L718 350 L722 343 L726 345 L724 343 L726 338 L724 334 L717 336 L715 333 L728 326 L724 321 L726 318 L731 318 L730 325 L731 326 L741 321 L743 323 L740 326 L746 326 L750 324 L752 319 L758 323 L760 327 L767 322 L773 322 L775 318 L783 314 L789 308 L799 304 L806 306 L823 298 L831 301 L833 310 L837 313 L837 316 L840 315 L841 321 L847 323 L848 321 L851 321 L854 325 L858 322 L866 321 L868 317 L871 318 L871 322 L872 319 L885 321 L892 329 L888 336 L885 336 L881 340 L883 342 L880 347 L868 350 L865 349 L859 353 L856 349 L850 354 L844 353 L838 358 L833 358 L827 365 L824 364 L821 385 L816 388 L814 393 L832 409 L819 411 L819 409 L814 409 L814 406 L812 405 L805 413 L795 416 L795 418 L799 420 L793 426 L791 423 L789 427 L784 424 L785 429 L780 427 L778 429 L780 434 L776 435 L770 433 L763 439 L759 439 L756 445 L757 450 L760 450 L758 454 L760 460 L756 463 L753 461 L749 464 L742 458 L737 459 L734 456 L721 455 L702 456 L691 462 L688 461 L682 464 L681 470 L676 473 L678 476 L676 481 L667 483 L665 487 L664 484 L661 485 L661 479 L655 479 L653 485 L651 484 L643 487 L608 505 L589 520 L587 526 L588 530 L573 539 L564 548 L526 572 L503 591 L494 604 L492 604 L491 616 L472 633 L480 624 L478 623 L470 627 L462 620 L465 615 L459 608 L460 601 L455 595 L452 602 L451 601 L447 606 L447 602 L445 602 L438 595 L431 599 L425 609 L423 607 L418 599 L421 595 L423 575 L428 568 L418 559 L412 564 L410 560 L408 562 L401 561 L399 563 L394 558 L390 558 L391 560 L379 561 L372 555 L370 561 L355 560 L352 563 L346 562 L342 559 L342 546 L345 544 L344 540 L349 536 L350 530 L348 529 L354 522 L345 517 L343 511 L337 506 L339 498 L329 492 L326 485 L323 484 L322 476 L319 475 L321 474 L316 473 L310 465 L316 460 L315 452 L316 452 L317 448 L310 441 L311 428 L308 426 L313 415 L309 412 L312 411 L312 409 L307 407 L309 400 L303 386 L298 383 L296 378 L291 378 L286 374 L278 372 L279 366 L272 362 L273 359 L270 355 L269 358 L264 355 L256 360 L243 361 L239 359 L232 361 L228 356 L224 356 L223 360 L214 360 L211 356 L207 355 L203 358 L198 354 L191 362 L184 361 L184 354 L174 343 L168 344 L166 342 L161 343 L146 338 L137 334 L134 328 L114 326 L109 331 L102 332 L95 327 L85 328 L82 322 L69 324 L61 317 L43 311 L39 314 L38 325 L31 329 L28 322 L22 325 L9 321 L1 324 L-8 316 L-19 323 L-32 320 L-37 321 L-44 316 L-50 318 L-61 327 L-63 321 L-60 314 L-51 308 L-36 302 L-25 291 L3 276 L15 263 L22 245 L35 233 L38 224 L44 222 L49 214 L50 210 L44 201 L45 198 L48 194 L55 195 L59 193 L69 176 L71 166 L68 158 L68 151 L78 147 L85 133 L95 129 L94 107 L99 93 L108 85 L125 61 L148 54 L156 47 L165 24 L185 13 L198 9 L207 -1 L218 -6 L233 5 L258 5 L267 11 L280 13 L292 11 L308 12 L316 9 L322 11 L323 14 L329 18 L337 18 L347 15 L349 20 L344 22 L342 32 L349 52 L351 55 L357 56 L362 51 L368 38 L375 38 L379 50 L378 65 L387 71 L389 66 L387 52 L391 41 L394 39 L404 37 L413 39 L421 35 L430 36 L439 33 L448 33 L455 36 L459 35 L455 29 L456 24 L458 23 L463 31 L471 37 L480 34 L485 24 L489 33 L493 34 L497 26 L495 24 L497 19 L514 17 L521 25 L526 19 L539 16 L543 22 L542 25 L545 29 L561 39 L564 45 L557 60 L558 72 L572 80 L578 94 L576 102 L571 101 L569 104 L563 122 L573 133 L572 138 L574 145 L577 147 L575 151 L576 157 L582 160 L581 163 L583 164 L589 177 L587 184 L600 183 L607 178 L614 177 L620 182 L624 177 L626 177 L630 186 L634 185 L641 190 L640 206 L636 209 L635 214 L629 213 L629 224 L622 232Z" fill="#f4ecd8" stroke="#c9bb98" stroke-width="2"/>
-        <path class="novo" d="M-4 308 L-24 307 L-51 313 L-58 318 M58 274 L50 284 L39 311 L31 315 L20 311 L-4 308 L-8 315 M58 274 L65 281 L65 284 M63 265 L62 270 L58 274 M63 265 L59 263 M72 240 L63 265 M92 303 L84 301 L80 304 M89 190 L87 192 M90 178 L93 174 L91 167 M101 293 L97 295 L91 308 M93 174 L96 175 L101 170 M94 242 L98 232 M98 183 L100 180 M111 282 L108 282 L104 286 L101 286 M104 108 L112 102 L114 98 L114 95 L108 94 M104 286 L101 293 L106 298 M106 245 L111 229 L120 234 M116 273 L113 282 L108 283 M121 128 L117 133 L113 148 L109 148 M116 252 L118 245 M129 276 L120 285 M122 206 L121 214 M131 272 L129 277 M131 261 L132 257 L136 255 L134 252 L136 252 M134 272 L134 285 L131 288 L131 296 L127 299 L123 325 L130 322 L136 322 L151 323 L150 325 L153 327 M148 219 L142 228 M158 224 L153 234 M156 91 L161 91 L159 78 M161 91 L169 91 M163 40 L162 40 M169 230 L166 238 M180 70 L168 71 L167 64 M169 91 L170 100 M169 91 L180 90 L198 95 M171 38 L172 34 L170 31 M174 220 L177 208 M177 40 L180 37 M195 62 L181 71 M208 313 L198 319 L193 330 L190 331 L184 337 L186 345 L184 345 M186 345 L195 350 L194 355 L191 355 M186 225 L188 221 L192 219 M188 281 L194 280 M190 240 L190 242 M191 167 L191 170 M202 26 L191 24 M194 42 L191 38 M203 55 L194 61 M218 34 L209 34 L202 26 M202 26 L202 16 L209 12 L211 13 M213 74 L213 76 L207 77 L204 73 M217 329 L207 337 M209 295 L210 282 M247 111 L243 112 L228 107 L224 103 L219 104 L209 99 M209 196 L205 204 L215 210 L221 200 M218 181 L213 187 L213 192 L210 196 M213 74 L213 71 M214 57 L213 74 M214 239 L219 233 L219 225 M214 46 L216 43 M220 151 L219 142 L220 136 L219 134 L217 134 L215 128 M216 46 L218 34 M218 34 L218 26 M228 173 L218 182 M241 288 L237 289 L234 292 L227 292 L226 290 M228 57 L229 62 L228 65 M233 28 L229 20 M229 20 L244 17 L254 18 M245 94 L228 94 L230 95 M242 94 L242 82 L236 77 L231 79 M232 325 L247 324 M239 46 L235 35 L236 31 L232 28 M236 212 L234 213 M234 164 L239 157 L244 154 L246 156 L249 155 M237 178 L237 184 L234 189 L235 193 M236 212 L238 220 L243 226 L243 228 M258 190 L255 201 L236 212 M252 288 L239 287 M247 111 L241 118 M243 47 L248 37 M253 98 L244 94 M253 143 L245 132 M250 50 L257 48 M253 143 L260 144 L263 141 L272 142 L276 139 M258 118 L255 126 L257 130 L256 138 L253 143 M254 17 L263 19 L265 23 L273 25 L278 29 M264 100 L259 97 L253 98 L252 105 L248 112 L258 118 M261 344 L269 321 M264 57 L267 55 M290 93 L277 96 L274 101 L264 100 M271 351 L271 346 L276 342 L280 340 L280 331 L291 330 L296 337 M279 122 L277 121 L275 114 L272 113 M273 183 L275 172 L274 166 M275 63 L278 57 L297 54 L300 41 L304 39 L307 31 L307 23 L302 19 L303 18 M289 218 L276 228 M305 312 L300 312 L297 305 L294 302 L293 296 L288 299 L279 298 L277 302 M279 226 L278 239 L279 240 M279 122 L288 128 L292 125 L294 133 L301 140 M300 108 L298 110 L288 110 L283 121 L279 122 M290 77 L292 75 M306 271 L298 260 L294 257 L292 252 M293 203 L294 201 L305 197 L312 189 L314 189 M301 140 L300 145 L303 147 L299 155 M301 103 L300 108 M300 107 L300 108 M301 140 L301 141 M322 298 L316 306 L305 312 M305 92 L306 92 M313 158 L307 163 M309 111 L308 117 M308 367 L309 355 L308 356 M320 386 L313 391 L311 390 M326 169 L321 163 L316 161 L314 157 M314 120 L314 122 M342 440 L334 447 L323 448 L320 448 L315 439 M325 399 L325 405 L321 412 M344 157 L334 163 L331 167 L324 171 L322 175 M327 127 L323 132 L322 137 M323 376 L325 368 M330 393 L328 397 L324 398 M324 449 L331 460 L329 462 M334 97 L330 96 L326 91 M330 123 L328 129 L328 126 M333 256 L328 263 M329 246 L331 242 L337 240 M333 304 L335 312 L333 317 L326 324 L330 331 M350 427 L345 441 L336 433 L336 428 L333 426 L332 419 M338 41 L341 38 L333 23 M334 103 L334 96 L341 89 M335 392 L335 396 L333 403 L335 406 M349 144 L335 141 M351 238 L352 235 L349 225 L345 226 L337 221 M337 240 L339 243 L352 238 L357 240 L373 239 M341 89 L341 78 L330 69 L329 65 L332 59 L331 47 L338 41 M338 302 L339 304 M342 367 L339 360 M341 78 L354 59 M341 89 L344 90 M348 371 L348 369 L341 367 M348 144 L344 159 M352 136 L349 141 L349 145 M381 385 L377 395 L368 404 L363 419 L359 422 L354 423 L350 428 M360 366 L358 357 L358 352 L354 354 L350 353 M351 189 L351 191 L367 209 L367 207 M367 171 L356 181 L351 186 L352 190 M356 496 L359 509 L358 514 L360 519 M375 556 L373 556 L369 552 L361 553 L361 550 L357 548 M361 485 L361 466 M371 153 L364 155 L361 165 M361 165 L364 165 L369 171 M365 414 L369 412 L372 407 L378 411 L383 411 L390 417 L399 421 L401 414 L405 412 M381 78 L374 75 L369 80 M370 382 L369 382 M371 136 L372 131 M371 273 L372 265 L375 264 L384 255 M392 541 L388 537 L383 539 L380 539 L378 536 L373 537 M375 556 L374 558 M392 542 L382 546 L375 556 M376 556 L375 556 M380 315 L378 317 M379 145 L384 135 L393 133 L399 137 M385 99 L384 93 L379 87 L381 78 M383 137 L396 145 M385 488 L386 496 M391 106 L396 114 M438 550 L438 547 L430 545 L422 548 L422 551 L416 551 L409 545 L404 544 L405 542 L400 545 L394 545 L392 541 M393 544 L389 546 L386 550 L392 556 M392 485 L392 487 L396 495 L396 504 L400 508 M409 221 L409 224 L398 226 L390 221 L395 204 M396 114 L398 118 L396 122 M398 274 L403 268 L404 259 L399 249 L396 249 M406 302 L405 305 L406 309 M408 475 L407 474 M417 76 L408 40 M422 225 L422 222 L416 223 L409 220 M415 339 L411 345 M415 154 L411 146 M424 126 L413 123 L414 125 M424 153 L420 156 L415 155 M423 366 L422 371 L416 378 M417 477 L416 475 L420 466 L417 462 L418 459 M418 459 L427 455 L428 452 L431 450 L428 436 L431 435 M419 550 L418 552 L423 556 L420 562 L424 566 L429 567 L428 570 M429 232 L426 229 L424 226 L422 226 M425 77 L449 59 L448 57 M441 489 L436 491 L433 498 L429 499 L427 504 L426 504 M428 273 L426 267 M442 212 L439 216 L433 226 L429 229 L429 232 M430 100 L436 98 L438 99 M433 116 L447 111 L447 113 L450 116 L450 123 L459 137 M434 166 L446 166 L447 165 M436 136 L437 138 L439 137 L442 138 L443 140 L439 144 M469 434 L452 430 L449 425 L438 424 M440 190 L440 189 M446 256 L440 250 M441 364 L442 376 M444 489 L443 494 M449 263 L451 260 L446 256 M473 245 L462 261 L448 264 M455 368 L457 372 L454 379 M491 160 L485 163 L474 177 L468 172 L462 171 L457 177 M459 354 L466 349 L468 342 M478 375 L475 380 L471 381 L469 387 L466 388 L462 395 M477 401 L476 409 L472 408 L462 410 M462 306 L460 312 L465 317 M469 173 L468 163 L465 157 M473 215 L479 206 L468 197 L464 196 L466 194 M470 457 L482 468 M489 564 L482 562 L471 566 M471 221 L471 220 M471 220 L473 215 M475 203 L478 193 M490 408 L484 403 L476 401 M497 107 L487 107 L476 104 M477 148 L478 138 M505 59 L501 57 L497 49 L492 45 L486 42 L479 41 M509 102 L508 96 L505 95 L503 91 L497 87 L481 71 M486 430 L493 430 L500 433 L501 440 M494 402 L487 393 M488 78 L493 79 L498 68 L501 69 L505 64 L505 59 L516 55 L523 59 L537 49 M497 534 L494 528 L490 527 M495 320 L492 315 M534 95 L530 95 L529 91 L522 92 L520 88 L508 104 L499 109 L494 103 M512 329 L507 329 L495 320 M513 40 L505 30 M514 302 L508 309 L506 310 M512 37 L509 24 M529 424 L523 425 L513 420 L510 421 M533 433 L521 449 L518 455 L512 460 M516 298 L512 301 M513 379 L513 378 M525 56 L520 52 L518 48 L514 46 L514 40 L513 42 M524 193 L514 199 M516 284 L522 277 L522 273 L518 266 M516 152 L524 159 M518 343 L517 349 M522 396 L527 392 L533 393 L533 391 M535 234 L527 241 L523 240 M524 343 L524 349 M524 179 L528 171 M524 348 L528 358 L535 366 M539 77 L526 73 M529 128 L537 133 L549 138 M534 366 L532 368 M538 317 L534 319 M541 447 L544 456 L539 460 L539 466 L534 471 L535 478 M537 49 L536 45 L538 47 L541 44 L538 39 L540 35 L539 33 L544 29 M540 435 L539 440 L542 444 L541 447 L543 448 M541 269 L539 269 L540 267 M556 167 L555 166 L549 169 L543 169 M544 73 L544 66 M544 195 L554 187 L555 181 L553 177 L556 167 M557 377 L549 371 M550 314 L553 314 L560 308 L565 307 M551 86 L556 91 M553 291 L570 290 M557 353 L555 360 M556 91 L564 91 L567 93 L565 94 M556 91 L556 94 L558 94 M556 167 L562 165 L570 168 M561 223 L562 231 M565 399 L569 399 L575 402 M566 434 L564 437 L565 442 M572 319 L573 321 L568 325 M570 341 L572 339 M570 168 L571 168 M570 168 L576 158 L574 157 L575 149 L572 146 M580 322 L570 317 M594 466 L591 470 L589 474 L580 475 L581 474 M583 421 L582 417 M584 381 L583 384 M583 225 L592 220 M583 417 L584 418 L589 412 M588 229 L599 233 L606 226 L607 217 M601 204 L593 201 L589 189 M607 459 L600 467 L594 466 M594 466 L595 465 M597 420 L598 418 M598 369 L601 366 L605 367 M607 219 L600 208 L601 204 M601 204 L605 204 L610 194 L615 189 L627 196 M602 293 L608 301 M605 414 L603 413 L604 410 L602 408 M605 441 L605 442 M605 367 L606 367 M605 367 L612 357 L611 353 M607 457 L607 459 M607 459 L608 463 M608 217 L617 212 M614 251 L619 258 L619 262 L623 264 M618 261 L615 267 L616 273 M616 248 L619 245 M616 383 L619 377 M631 354 L622 345 M623 331 L623 330 M625 407 L633 403 M643 380 L646 382 M644 380 L660 371 L662 362 L666 358 M644 356 L649 357 L651 354 M645 344 L648 343 M649 411 L650 408 L649 402 L654 390 L653 388 M663 411 L669 408 L671 404 L670 399 L671 396 L679 390 M686 429 L686 432 L691 432 M704 405 L708 412 M708 413 L708 417 L710 418 L708 425 L712 428 M721 372 L716 362 L713 361 M727 330 L724 331 M728 400 L728 396 M733 405 L740 402 L745 397 L745 399 M745 399 L746 401 L749 400 L750 403 L755 410 M745 397 L748 396 L753 388 L757 391 L764 390 L769 392 M769 392 L768 390 L782 377 L784 373 L797 366 L803 374 L805 373 L807 375 M787 328 L783 322 M812 323 L814 321 L818 327 M814 320 L818 315 L826 313 M824 314 L823 311 L826 313 M826 313 L827 316 L830 316 L833 319 L835 318 L835 326 L840 323 L847 325 L849 324 L861 329 L868 329 L869 331 L875 330" fill="none" stroke="#c8583a" stroke-opacity=".55" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-        <path d="M441 294 L464 300 L468 284 L501 280 L514 289 L529 298 L533 304 L540 307 L546 316 L553 336 L560 346 L582 356 L589 363 L591 370 L594 376 L601 388 L611 390 L616 399 L618 404 L616 408 L615 413 M658 423 L667 427 L675 427 L691 414 L699 402 L707 388 L726 378 L743 369 L753 358 L769 355 L777 349 L781 345 L788 335 L801 328 L806 318 M753 358 L731 346 L739 336 L750 331 M606 427 L599 427 L596 430 L574 428 L569 429 L561 427 L540 424 L557 397 L557 389 L565 377 L574 367 M553 336 L544 338 L519 335 M501 280 L493 253 L482 246 L463 226 L443 205 L428 182 L429 166 L431 129 L424 102 L421 84 M368 288 L332 299 L305 275 L287 276 L274 276 L247 301 L224 327 L227 337 L245 342 L283 364 M368 288 L327 250 L311 228 L295 213 L284 198 L274 189 L260 184 L232 169 L222 159 M635 489 L629 493 L611 503 L589 519 L586 525 M582 356 L590 332 L593 301 L595 294 L591 258 L579 225 L560 217 L530 191 L511 175 L502 156 L518 134 L525 123 L546 82 M591 258 L610 247 M502 156 L483 151 M540 306 L548 292 L547 272 L543 251 L537 234 L538 217 L530 191 M616 399 L636 380 L637 361 L639 319 L628 305 L621 322 L614 332 L600 337 L590 332 M428 182 L378 151 L335 114 L321 114 L272 69 L242 52 L210 51 L170 44 M335 114 L385 105 L421 84 M274 276 L250 263 L214 243 L175 227 L154 215 L105 191 L71 177 M224 327 L207 299 L173 277 L144 268 L121 265 L103 252 L92 248 L72 237 L43 224 M222 159 L200 165 L176 161 L151 151 L122 123 L110 120 L96 110 M122 123 L151 93 L126 69 L170 44 M368 288 L376 305 L396 321 L421 335 L435 353 L481 368 L499 372 L509 385 L517 399 L540 424 M435 353 L383 379 L358 371 L334 389 L308 373 L283 364 M422 308 L424 301 M517 399 L498 407 L477 434 L445 483 L388 480 L339 495 M682 464 L700 456 L724 455 L744 461 L758 459 L758 438 L778 428 L793 416 L818 409 M758 438 L731 411 L708 390 M589 519 L570 515 L564 514 L540 515 L521 519 L498 540 L495 565 L489 599 M495 565 L529 563 M498 540 L470 542 L439 556 M368 288 L422 285 L441 294 M628 430 L650 469 L660 477 M660 477 L682 464 M615 413 L628 430" fill="none" stroke="#c8583a" stroke-width="4" stroke-linejoin="round" stroke-dasharray="2 8" stroke-linecap="round"/>
-        <g fill="#c8583a" stroke="#fffdf7" stroke-width="3"><circle cx="628" cy="430" r="7"/><circle cx="582" cy="356" r="7"/><circle cx="660" cy="477" r="7"/><circle cx="707" cy="388" r="7"/><circle cx="806" cy="318" r="7"/><circle cx="793" cy="416" r="7"/><circle cx="540" cy="424" r="7"/><circle cx="589" cy="519" r="7"/><circle cx="498" cy="540" r="7"/><circle cx="489" cy="599" r="7"/><circle cx="339" cy="495" r="7"/><circle cx="477" cy="434" r="7"/><circle cx="435" cy="353" r="7"/><circle cx="383" cy="379" r="7"/><circle cx="283" cy="364" r="7"/><circle cx="368" cy="288" r="7"/><circle cx="274" cy="276" r="7"/><circle cx="121" cy="265" r="7"/><circle cx="105" cy="191" r="7"/><circle cx="122" cy="123" r="7"/><circle cx="170" cy="44" r="7"/><circle cx="222" cy="159" r="7"/><circle cx="335" cy="114" r="7"/><circle cx="421" cy="84" r="7"/><circle cx="546" cy="82" r="7"/><circle cx="502" cy="156" r="7"/><circle cx="463" cy="226" r="7"/><circle cx="610" cy="247" r="7"/><circle cx="441" cy="294" r="7"/></g>
-        <g font-size="16" font-weight="700" fill="#23211d" stroke="#e8dfca" stroke-width="4" paint-order="stroke" stroke-linejoin="round"><text x="612" y="452" text-anchor="start">São Paulo</text><text x="593" y="360" text-anchor="start">Campinas</text><text x="671" y="495" text-anchor="start">Santos</text><text x="718" y="385" text-anchor="start">S. J. dos Campos</text><text x="806" y="305" text-anchor="middle">Cruzeiro</text><text x="805" y="440" text-anchor="middle">Ubatuba</text><text x="536" y="448" text-anchor="middle">Sorocaba</text><text x="600" y="533" text-anchor="start">Peruíbe</text><text x="509" y="536" text-anchor="start">Registro</text><text x="501" y="604" text-anchor="start">Cananéia</text><text x="339" y="520" text-anchor="middle">Itararé</text><text x="466" y="451" text-anchor="end">Itapetininga</text><text x="423" y="349" text-anchor="end">Botucatu</text><text x="383" y="403" text-anchor="middle">Avaré</text><text x="273" y="388" text-anchor="middle">Ourinhos</text><text x="368" y="275" text-anchor="middle">Bauru</text><text x="283" y="296" text-anchor="start">Marília</text><text x="121" y="290" text-anchor="middle">Presidente Prudente</text><text x="105" y="178" text-anchor="middle">Dracena</text><text x="110" y="121" text-anchor="end">Andradina</text><text x="170" y="31" text-anchor="middle">Santa Fé do Sul</text><text x="222" y="146" text-anchor="middle">Araçatuba</text><text x="335" y="138" text-anchor="middle">Rio Preto</text><text x="421" y="71" text-anchor="middle">Barretos</text><text x="546" y="69" text-anchor="middle">Franca</text><text x="514" y="162" text-anchor="start">Ribeirão Preto</text><text x="451" y="232" text-anchor="end">Araraquara</text><text x="621" y="249" text-anchor="start">São João da Boa Vista</text><text x="455" y="317" text-anchor="middle">Dois Córregos</text></g>
-      </svg>
-    </section>
-    <aside id="ad" class="hide"><small data-t="ad">Publicidade</small><div id="ad-box"></div></aside>
-  </div></div>
+      </dl></details></li>
+    <li><canvas class="ilu" data-ilu="3" width="280" height="150"></canvas><h3 data-t="p3">Encontre lugares e complete sua coleção</h3><p data-t="p3t">Entre no círculo dourado para guardar a peça e ler a história.</p></li>
+  </ol>
+  <p class="how" data-t="how">Cada cidade esconde lugares históricos. Voe até o círculo dourado de cada um para guardar a peça e ler a história do lugar. Em Lisboa são 50 azulejos. No mapa de São Paulo são 814 peças: grãos de café no interior, no litoral e no Vale, e pisos paulistas, a calçada típica da cidade, na capital. No ranking geral, dá para comparar as suas peças e o seu tempo com os de outros pilotos.</p>
+</section>
+</div>
+
+<section class="mesa" id="passaporte"><div class="w">
+  <div class="livro">
+    <div class="pag"><h2 data-t="passa">Meu passaporte</h2><div class="quem"><canvas id="retrato" width="110" height="110"></canvas><dl id="dados"></dl></div><ul class="conq" id="conq"></ul><p class="mrz" aria-hidden="true" id="mrz"></p></div>
+    <div class="pag"><ul class="carimbos" id="carimbos"></ul><p class="rod-pag" id="carimbos-n"></p><button type="button" class="bt am" id="abre-passa"><i data-ic="passa"></i><span data-t="passaA">Abrir o passaporte</span></button></div>
+  </div>
+</div></section>
+
+<div class="papel">
+<section class="w bloco dupla2" id="ranking">
+  <div><h2 data-t="rkT">Ranking geral</h2><p data-t="rkS">Quem juntou mais peças em menos tempo. Só entra quem quiser, com um apelido.</p>
+    <div class="abas" id="rk-abas" role="group" aria-label="Mapa do ranking" data-en="aria-label|Ranking map"><button type="button" data-m="estado" aria-pressed="true">São Paulo</button><button type="button" data-m="lisboa" aria-pressed="false" data-t="lxN">Lisboa</button></div>
+    <div id="rk" aria-live="polite"></div></div>
+  <aside id="ad" class="hide"><small data-t="ad">Publicidade</small><div id="ad-box"></div></aside>
+</section>
+<section class="w bloco" id="parceiros" hidden></section>
+<section class="w bloco" id="projeto">
+  <h2 data-t="projT">Um mapa que vai crescer</h2>
+  <p class="how" data-t="proj">O mapa de São Paulo segue as linhas do trem e as estradas: são mais de 109 mil km² e cerca de 17 milhões de prédios, do rio Paraná até o mar. A sede de cada um dos 645 municípios do estado já está nele. O próximo passo é preencher o campo entre eles, aos poucos.</p>
+</section>
+</div>
 </main>
-<footer><div class="w"><nav><a href="guia-lisboa" data-t="g1">Guia de Lisboa</a><a href="guia-dois-corregos" data-t="g2">Guia de Dois Córregos</a><a href="guia-campinas" data-t="g4">Guia de Campinas</a><a href="guia-sao-paulo" data-t="g3">Guia de São Paulo</a><a href="guia-santos" data-t="g5">Guia de Santos</a><a href="guia-vale-do-paraiba" data-t="g6">Guia do Vale do Paraíba</a><a href="guia-sorocaba" data-t="g7">Guia de Sorocaba</a><a href="guia-araraquara" data-t="g8">Guia de Araraquara e Barretos</a><a href="guia-marilia" data-t="g9">Guia de Marília e Araçatuba</a><a href="guia-ribeirao-preto" data-t="g10">Guia: Ribeirão Preto</a><a href="guia-circuito-das-aguas" data-t="g11">Guia: Circuito das Águas</a><a href="guia-rio-preto" data-t="g12">Guia: Rio Preto</a><a href="guia-prudente" data-t="g13">Guia: Prudente</a><a href="guia-botucatu" data-t="g14">Guia: Botucatu</a><a href="guia-litoral-norte" data-t="g15">Guia: Litoral norte</a><a href="guia-vale-do-ribeira" data-t="g16">Guia: Vale do Ribeira</a><a href="guia-municipios" data-t="g17">Guia: municípios</a><a href="sobre" data-t="ab">Sobre</a><a href="/privacidade/" data-t="pv">Privacidade</a></nav><p><span data-t="cred">Mapas ©</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <span data-t="rel">relevo</span> Copernicus GLO-30 © DLR/Airbus, ESA · <span data-t="bld">prédios do interior</span> <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps</a> · <span data-t="soil">solo</span> © ESA WorldCover 2021 · <span data-t="insp">inspirado no</span> <a href="https://tinygyn.com" target="_blank" rel="noopener">tinygyn</a></p></div></footer>
-<script type="module" src="js/inicio.js"></script>
+<footer><div class="w">
+  <img src="img/logo-claro.svg" alt="Tiny World" width="178" height="46" loading="lazy">
+  <nav aria-label="Rodapé" data-en="aria-label|Footer">
+    <div><h3 data-t="fP">Projeto</h3><a href="sobre" data-t="ab">Sobre</a><a href="#como" data-t="como">Como jogar</a><a href="#destinos" data-t="regT">Regiões do mapa</a><a href="https://github.com/kinucris/tinylisbon/commits" target="_blank" rel="noopener" data-t="nov">Novidades</a><a href="https://github.com/kinucris/tinylisbon" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/kinucris/tinylisbon/issues" target="_blank" rel="noopener" data-t="ct">Contato</a><a href="/privacidade/" data-t="pv">Privacidade</a></div>
+    <div class="guias"><h3 data-t="fG">Guias turísticos</h3><div><a href="guia-lisboa">Lisboa</a><a href="guia-dois-corregos">Dois Córregos</a><a href="guia-campinas">Campinas</a><a href="guia-sao-paulo">São Paulo</a><a href="guia-santos">Santos</a><a href="guia-vale-do-paraiba">Vale do Paraíba</a><a href="guia-sorocaba">Sorocaba</a><a href="guia-araraquara">Araraquara e Barretos</a><a href="guia-marilia">Marília e Araçatuba</a><a href="guia-ribeirao-preto">Ribeirão Preto</a><a href="guia-circuito-das-aguas">Circuito das Águas</a><a href="guia-rio-preto">Rio Preto</a><a href="guia-prudente">Prudente</a><a href="guia-botucatu">Botucatu</a><a href="guia-litoral-norte">Litoral norte</a><a href="guia-vale-do-ribeira">Vale do Ribeira</a><a href="guia-municipios" data-t="gM">Os 645 municípios</a></div></div>
+    <div><h3 data-t="fD">Fontes dos dados</h3><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" data-t="cred">© colaboradores do OpenStreetMap</a><p><span data-t="bld">Prédios:</span> <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps</a></p><p><span data-t="rel">Relevo</span>: Copernicus GLO-30 © DLR/Airbus, ESA</p><p><span data-t="soil">Solo</span>: © ESA WorldCover 2021</p><p data-t="uf">Contorno do estado: IBGE</p><p><span data-t="insp">Inspirado no</span> <a href="https://tinygyn.com" target="_blank" rel="noopener">tinygyn</a></p></div>
+  </nav>
+</div></footer>
+<dialog id="ajustes" aria-labelledby="aj-t"><h2 id="aj-t" data-t="ajT">Configurações</h2>
+  <label><input type="checkbox" value="grande"><span data-t="ajG">Textos maiores</span></label><label><input type="checkbox" value="contraste"><span data-t="ajC">Mais contraste</span></label><label><input type="checkbox" value="quieto"><span data-t="ajQ">Menos movimento</span></label>
+  <button type="button" class="bt am" id="aj-ok">OK</button></dialog>
+<script type="module" src="js/inicio/pagina.js"></script>
 </body>
 </html>

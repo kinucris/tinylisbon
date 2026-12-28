@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tiny World">
@@ -23,57 +23,72 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"name":"Tiny World: Vale do Paraíba","url":"https://elvismoraes.com/tinyworldcity/valedoparaiba/","image":"https://elvismoraes.com/tinyworldcity/img/og/vale.jpg","inLanguage":["pt-BR","en"],"description":"Aparecida, São José dos Campos, Taubaté e Campos do Jordão em pixel art isométrica, desenhadas no navegador a partir de mapas abertos. Voe do rio Paraíba à serra da Mantiqueira.","applicationCategory":"GameApplication","operatingSystem":"Navegador (computador e celular)","gamePlatform":"Navegador","genre":["Exploração","Simulador de voo"],"playMode":"SinglePlayer","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"},"author":{"@type":"Person","@id":"https://elvismoraes.com/#elvis","name":"Elvis Moraes","url":"https://elvismoraes.com/"},"isPartOf":{"@id":"https://elvismoraes.com/tinyworldcity/#jogo"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tiny World","item":"https://elvismoraes.com/tinyworldcity/"},{"@type":"ListItem","position":2,"name":"Vale do Paraíba","item":"https://elvismoraes.com/tinyworldcity/valedoparaiba/"}]}]}</script>
 <!--/seo-->
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%233d7ea6'/><rect x='3' y='6' width='10' height='5' fill='%23f7c613'/><rect x='3' y='5' width='10' height='2' fill='%23fbf3d9'/><rect x='4' y='8' width='2' height='2' fill='%233d4652'/><rect x='7' y='8' width='2' height='2' fill='%233d4652'/><rect x='10' y='8' width='2' height='2' fill='%233d4652'/></svg>">
+<link rel="icon" type="image/svg+xml" href="../img/icone.svg">
+<!--tela-->
 <link rel="stylesheet" href="../css/jogo.css">
+<link rel="modulepreload" href="../js/main.js">
+<link rel="modulepreload" href="../js/toque.js">
+<link rel="modulepreload" href="../js/render.js">
+<link rel="modulepreload" href="../js/aircraft.js">
+<link rel="modulepreload" href="../js/life.js">
+<link rel="modulepreload" href="../js/terrain.js">
+<link rel="modulepreload" href="../js/game.js">
+<link rel="modulepreload" href="../js/rede.js">
+<link rel="modulepreload" href="../js/jogo/tela.js">
+<link rel="modulepreload" href="../js/jogo/ajustes.js">
+<link rel="modulepreload" href="../js/jogo/lugar.js">
+<link rel="modulepreload" href="../js/inicio/idioma.js">
+<link rel="modulepreload" href="../js/inicio/icones.js">
+<link rel="modulepreload" href="../js/inicio/dados.js">
+<link rel="modulepreload" href="../js/inicio/busca.js">
+<link rel="modulepreload" href="../js/inicio/pixel.js">
+<!--/tela-->
 </head>
 <body>
 <canvas id="view"></canvas>
 <div class="tilt-b" id="tilt-t"></div><div class="tilt-b" id="tilt-b"></div>
 <div id="pins"></div>
 
-<div id="top" class="panel">
-  <h1><a href="../" title="Escolher outra cidade">tiny<span>vale</span></a></h1>
-  <div id="search"><input id="q" placeholder="Procurar um lugar…" autocomplete="off"><ul id="res"></ul></div>
-  <kbd>/</kbd>
+<div id="top" class="fixo">
+  <h1><a href="../" title="Tiny World: escolher outra cidade"><img src="../img/logo.svg" width="148" height="37" alt="Tiny World"><span>Vale do Paraíba</span></a></h1>
 </div>
-
-<div id="tools" class="panel">
-  <button id="btn-home" title="Escolher outra cidade" data-k="M">🌍</button>
-  <hr>
-  <button id="btn-zin" title="Aproximar" data-k="+">＋</button>
-  <button id="btn-zout" title="Afastar" data-k="−">－</button>
-  <hr>
-  <button id="btn-night" title="Noite" data-k="N">🌙</button>
-  <button id="btn-tilt" title="Efeito maquete" data-k="T">🔍</button>
-  <button id="btn-coll" title="Coleção de peças paulistas" data-k="C">☕</button>
-  <button id="btn-share" title="Copiar link deste lugar" data-k="link">🔗</button>
-  <button id="btn-info" title="Sobre e teclas" data-k="?">ⓘ</button>
-</div>
-
-<div id="modes">
-  <button id="btn-fly" class="pri" title="Voar e coletar peças paulistas">✈️ Voar <span class="cnt" id="cnt">0</span> <kbd>P</kbd></button>
-  <button id="btn-tram" class="hide">🚋</button>
-</div>
-
-<div id="minip" class="panel"><canvas id="mini"></canvas></div>
-<div id="credit">Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · prédios <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps</a> · relevo © Copernicus · solo © ESA WorldCover</div>
+<div id="credit"><i data-l="Mapa |Map ">Mapa </i><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <i data-l="prédios |buildings ">prédios </i><a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture<i> Maps</i></a> · <i data-l="relevo |terrain ">relevo </i>© Copernicus · <i data-l="solo |land cover ">solo </i>© ESA<i> WorldCover</i></div>
 <div id="status">Carregando o Vale do Paraíba…</div>
-<div id="hud" class="panel hide"></div>
-<div id="toast" class="panel hide"></div>
-<div id="panel" class="panel hide"></div>
 
-<div id="card" class="panel hide"><button class="ib x" id="card-x" title="Fechar (Esc)">✕</button><div id="card-e"></div><h2 id="card-t"></h2><p id="card-p"></p></div>
-
-<div id="about" class="panel hide">
-  <button class="ib x" id="about-x" title="Fechar">✕</button>
-  <h2>Vale do Paraíba</h2>
-  <p>Um mapa só, pelos trilhos e pelas estradas. São mais de 105 mil km², com a sede dos 645 municípios do estado de São Paulo, do rio Paraná ao mar e de Santa Fé do Sul a Cananéia. Dá para voar de uma cidade a outra sem parar; entre os caminhos ainda há partes por desenhar. Tudo é desenhado no seu navegador a partir de dados abertos, com o relevo real.</p>
-  <p><b>O jogo:</b> 814 peças giram sobre lugares históricos: grãos de café no interior, no litoral e no Vale, e pisos paulistas, a calçada criada por Mirthes Bernardes, na capital. Aperte <kbd>P</kbd> para voar e entre no círculo dourado de cada uma. Cada peça abre a ficha do lugar e soma pontos; coletar duas em menos de um minuto dá bônus.</p>
-  <p><b>No celular:</b> toque em Voar e aponte o manche para onde quer ir. Os botões da direita sobem, descem e fazem as manobras; a barra de cima muda a velocidade.</p>
-  <p><b>Teclas:</b> <kbd>←↑→↓</kbd> mover ou pilotar · <kbd>P</kbd> voar · <kbd>1</kbd>–<kbd>4</kbd> velocidade · <kbd>R</kbd> giro · <kbd>L</kbd> looping · <kbd>V</kbd> aeronave · <kbd>Shift</kbd> acelerar · <kbd>Enter</kbd> ficha do lugar · <kbd>Tab</kbd> próximo lugar · <kbd>C</kbd> coleção · <kbd>N</kbd> noite · <kbd>T</kbd> maquete · <kbd>F</kbd> tela cheia · <kbd>/</kbd> procurar · <kbd>M</kbd> outra cidade · <kbd>Esc</kbd> sair</p>
-  <p style="font-size:12px;color:#7d7468">A altura vem dos dados para boa parte dos prédios da capital; onde falta, e em quase todo o interior, é estimada pela área. O desenho dos talhões é ilustrativo. Dados © colaboradores do OpenStreetMap e Overture Maps Foundation (ODbL), com contornos do Google Open Buildings (CC BY 4.0) e da Microsoft · Copernicus GLO-30 © DLR/Airbus, ESA · © ESA WorldCover project 2021, com dados Copernicus Sentinel (CC BY 4.0).</p>
+<div id="about" class="folha hide" role="dialog" aria-labelledby="about-t">
+  <button class="fx" data-fecha aria-label="Fechar">✕</button>
+  <h2 id="about-t">Vale do Paraíba</h2>
+  <div class="pt">
+    <p>Um mapa só, pelos trilhos e pelas estradas. São mais de 109 mil km², com a sede dos 645 municípios do estado de São Paulo, do rio Paraná ao mar e de Santa Fé do Sul a Cananéia. Dá para voar de uma cidade a outra sem parar; entre os caminhos ainda há partes por desenhar. Tudo é desenhado no seu navegador a partir de dados abertos, com o relevo real.</p>
+    <p><b>O jogo:</b> 814 peças giram sobre lugares históricos: grãos de café no interior, no litoral e no Vale, e pisos paulistas, a calçada criada por Mirthes Bernardes, na capital. Aperte Voar e entre no círculo dourado de cada uma. Cada peça abre a ficha do lugar e soma pontos; coletar duas em menos de um minuto dá bônus.</p>
+    <p><b>No celular:</b> toque em Voar e aponte o manche para onde quer ir. Os botões do outro lado sobem, descem e fazem as manobras. A velocidade fica junto do minimapa e o resto está no menu.</p>
+  <h3>Teclas</h3>
+  <dl class="teclas">
+    <dt><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd></dt><dd>pilotar ou mover o mapa</dd>
+    <dt><kbd>P</kbd></dt><dd>voar e pousar</dd>
+    <dt><kbd>Espaço</kbd></dt><dd>pausar</dd>
+    <dt><kbd>1</kbd> a <kbd>5</kbd></dt><dd>velocidade (5 é a de cruzeiro)</dd>
+    <dt><kbd>Shift</kbd></dt><dd>acelerar</dd>
+    <dt><kbd>R</kbd><kbd>L</kbd></dt><dd>giro e looping</dd>
+    <dt><kbd>V</kbd></dt><dd>trocar de aeronave</dd>
+    <dt><kbd>G</kbd><kbd>/</kbd></dt><dd>escolher destino, procurar</dd>
+    <dt><kbd>O</kbd></dt><dd>roteiros</dd>
+    <dt><kbd>Enter</kbd></dt><dd>ler sobre o lugar mais perto</dd>
+    <dt><kbd>Tab</kbd></dt><dd>próximo lugar</dd>
+    <dt><kbd>N</kbd><kbd>T</kbd><kbd>F</kbd></dt><dd>noite, maquete, tela cheia</dd>
+    <dt><kbd>H</kbd></dt><dd>modo cinema</dd>
+    <dt><kbd>I</kbd></dt><dd>cartão-postal; no modo cinema, foto</dd>
+    <dt><kbd>C</kbd></dt><dd>passaporte, conquistas e ranking</dd>
+    <dt><kbd>,</kbd></dt><dd>ajustes</dd>
+    <dt><kbd>B</kbd></dt><dd>ir para a barra de botões</dd>
+    <dt><kbd>M</kbd></dt><dd>página inicial</dd>
+    <dt><kbd>Esc</kbd></dt><dd>fechar ou pousar</dd>
+  </dl>
   <p>A lista dos lugares e as suas histórias estão no <a href="../guia-vale-do-paraiba">guia</a>.</p>
+  </div>
+  <p class="nota">A altura vem dos dados para boa parte dos prédios da capital; onde falta, e em quase todo o interior, é estimada pela área. O desenho dos talhões é ilustrativo. Dados © colaboradores do OpenStreetMap e Overture Maps Foundation (ODbL), com contornos do Google Open Buildings (CC BY 4.0) e da Microsoft · Copernicus GLO-30 © DLR/Airbus, ESA · © ESA WorldCover project 2021, com dados Copernicus Sentinel (CC BY 4.0).</p>
 </div>
+<noscript><p id="sem-js">O jogo precisa de JavaScript. As histórias dos lugares podem ser lidas no <a href="../guia-vale-do-paraiba">guia</a>.</p></noscript>
 
 <script type="module" src="../js/main.js"></script>
 </body>
